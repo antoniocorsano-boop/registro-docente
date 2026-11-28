@@ -282,7 +282,8 @@ jobs:
           EVIDENCE_DIR="../browser-evidence" \
           CANDIDATE_SHA="${CANDIDATE_SHA}" \
           ./node_modules/.bin/playwright test \
-            qualification-invariant-smoke.spec.cjs beta-close-cr06.spec.cjs \
+            qualification-invariant-smoke.spec.cjs \
+            beta-close-cr06.spec.cjs \
             --workers=1 \
             --reporter=line \
             --output=../browser-evidence/qualification-invariant-smoke-results

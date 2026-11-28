@@ -53,6 +53,15 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
         build01a_head="$CANDIDATE_SHA"
         if test "$CANDIDATE_SHA" != "$build01a" && git merge-base --is-ancestor "$build01a" "$CANDIDATE_SHA"; then
           build01a_head="$build01a"
+          frozen=5aea3c6e9deeb9b32fd8d3cff05ea613658af052
+          if test "$CANDIDATE_SHA" != "$frozen"; then
+            check_delta "$frozen" "$CANDIDATE_SHA" \
+              .github/workflows/browser-qualification.yml \
+              scripts/diagnostics/android-r3-admission.sh
+            test "$(git ls-tree "$CANDIDATE_SHA" -- .github/workflows/browser-qualification.yml)" = \
+              "$(printf '100644 blob %s\t%s' 'ad3d06e7bb3527ea79b4bea90fd0f5cf6579cb84' .github/workflows/browser-qualification.yml)"
+            test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
+          fi
           # Historical admission below remains bound to the frozen predecessor.
           local_paths=(
             .github/workflows/ap02-f2-native-device.yml
@@ -89,12 +98,12 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
             tests/browser/beta-close-cr06.spec.cjs
             tests/browser/fixtures/beta-close-cr06.fixture.mjs
           )
-          check_delta "$build01a" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${local_paths[@]}"
+          check_delta "$build01a" "$frozen" scripts/diagnostics/android-r3-admission.sh "${local_paths[@]}"
           # Bind the exact blob and mode of each other changed file.
           # This script's own blob is verified by the independent governance verifier.
-          delta_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${local_paths[@]}" | sha256sum)
+          delta_digest=$(git ls-tree -r "$frozen" -- "${local_paths[@]}" | sha256sum)
           test "${delta_digest%% *}" = 3c9c5bd7da1fe1f3b5cf94ec61fb5c05be1d2bd896d47d16dd4248a6ebd95823
-          test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
+          test "$(git ls-tree "$frozen" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
         fi
         check_delta "$build01" "$build01a_head" \
           mobile/android-probe/verification-metadata.xml \
