@@ -1,0 +1,141 @@
+name: OBS-18 — Android network isolation supplement
+on:
+  push:
+    branches: [qa/obs18-network-isolation]
+    paths:
+      - '.github/workflows/obs18-network-isolation.yml'
+      - 'scripts/diagnostics/obs18-network.py'
+permissions:
+  contents: read
+concurrency:
+  group: obs18-network-isolation
+  cancel-in-progress: false
+jobs:
+  android-network:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        api: [32, 36]
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      CANDIDATE_SHA: e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+      AP02_API: ${{ matrix.api }}
+      AP02_STARTUP_ONLY: 'true'
+      Q4_TRIAL: '1'
+      Q5_DUAL_QUALIFICATION: 'false'
+      Q5_DUAL_DIAGNOSTIC: 'false'
+    steps:
+      - name: Checkout supplemental control without credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Checkout frozen qualified candidate without credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          path: candidate
+          persist-credentials: false
+      - name: Verify the two identities
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = antoniocorsano-boop/registro-docente
+          test "$GITHUB_REF" = refs/heads/qa/obs18-network-isolation
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git -C ../control rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../control rev-parse HEAD^)" = "$CANDIDATE_SHA"
+          test "$(git -C ../control diff --name-only HEAD^ HEAD)" = $'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0 build-tools;36.0.0 emulator'
+      - name: Build exact real Web UI and separate debug-only Android laboratory
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          for input in mobile/android-probe/probe-npm.sh mobile/android-probe/build-contract.py mobile/android-probe/verification-metadata.xml; do
+            if ! git cat-file -e "HEAD:$input" 2>/dev/null || ! test -s "$input"; then
+              printf 'MISSING_ANDROID_BUILD_INPUT: %s\n' "$input" >&2
+              exit 1
+            fi
+          done
+          mkdir -p ap02-device-evidence
+          bun install --frozen-lockfile
+          bun run build
+          test -s dist/index.html
+          test -s dist/assets/$(ls dist/assets | head -n1)
+          bash mobile/android-probe/probe-npm.sh install
+          cd mobile/android-probe
+          npx --no-install cap add android
+          npx --no-install cap sync android
+          python3 build-contract.py prepare
+          node prepare-native-back.mjs
+          native=android/app/src/main/java/it/trama/registrodocente/prova
+          cp native/*.java "$native/"
+          python3 - <<'PY'
+          import pathlib,re
+          root=pathlib.Path('android/app')
+          def change(p,old,new):
+              f=root/p
+              value,n=re.subn(old,new,f.read_text())
+              assert n==1,(str(f),n)
+              f.write_text(value)
+          change('build.gradle',r'applicationId\s+"it\.trama\.registrodocente\.prova"',
+                 'applicationId "it.trama.registrodocente.lab.ap02v7"')
+          change('src/main/AndroidManifest.xml',r'android:name="\.MainActivity"',
+                 'android:name="it.trama.registrodocente.prova.MainActivity"')
+          change('src/main/AndroidManifest.xml',r'android:allowBackup="true"',
+                 'android:allowBackup="false" android:fullBackupContent="false"')
+          PY
+          (cd android; bash ./gradlew --no-daemon --dependency-verification strict assembleDebug)
+          apk="$RUNNER_TEMP/ap02-f2-device-lab.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/ap02-cert.txt"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep -F "package: name='it.trama.registrodocente.lab.ap02v7'"
+          unzip -p "$apk" assets/public/index.html | cmp - ../../dist/index.html
+          sha256sum "$apk" > ../../ap02-device-evidence/apk-hash.txt
+          printf 'candidate=%s\napi=%s\npackage=it.trama.registrodocente.lab.ap02v7\nproduction_release=false\nsynthetic_only=true\n' \
+            "$CANDIDATE_SHA" "$AP02_API" > ../../ap02-device-evidence/provenance.txt
+          printf 'AP02_LAB_APK=%s\n' "$apk" >> "$GITHUB_ENV"
+      - name: Enable emulator hardware acceleration
+        shell: bash
+        run: |
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+      - name: Isolate actual Android IP egress and qualify synthetic cold reopen
+        uses: ReactiveCircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: cd candidate && python3 ../control/scripts/diagnostics/obs18-network.py
+      - name: Upload exact-session attestation (including failure)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: obs18-network-api${{ matrix.api }}-${{ env.CANDIDATE_SHA }}-run${{ github.run_id }}-attempt${{ github.run_attempt }}
+          path: |
+            candidate/obs18-evidence/network-attestation.json
+            candidate/ap02-device-evidence/startup.json
+            candidate/ap02-device-evidence/provenance.txt
+            candidate/ap02-device-evidence/apk-hash.txt
+            candidate/ap02-device-evidence/environment.json
+          if-no-files-found: error
+          retention-days: 14
