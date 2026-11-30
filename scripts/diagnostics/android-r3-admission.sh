@@ -95,7 +95,24 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                 src/security/protectedBootstrap.ts
                 src/security/secureAppStorage.ts
               )
-              check_delta "$obs06" "$CANDIDATE_SHA" \
+              # OBS-14/AP-01 qualification-only suffix. The exact published
+              # OBS-10 tree remains the mandatory predecessor; no runtime or
+              # workflow modification is permitted in this suffix.
+              obs10=0c502802ef5e207f0130d00153736abbee772343
+              obs10_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs10" &&
+                 git merge-base --is-ancestor "$obs10" "$CANDIDATE_SHA"; then
+                check_delta "$obs10" "$CANDIDATE_SHA" \
+                  scripts/diagnostics/android-r3-admission.sh \
+                  tests/browser/ap01-initial-reservation.spec.cjs
+                test "$(git rev-parse "$obs10^{tree}")" = f5733e891e66c52b9860476242a87b0a74c02006
+                test "$(git ls-tree "$CANDIDATE_SHA" -- tests/browser/ap01-initial-reservation.spec.cjs)" = \
+                  "$(printf '100644 blob %s\t%s' '53df7bd8a58f7dffb47f376a1c39ae19c5c8b240' tests/browser/ap01-initial-reservation.spec.cjs)"
+                # The admission script's own blob remains subject to the
+                # independent governance verifier, as in previous suffixes.
+                obs10_head="$obs10"
+              fi
+              check_delta "$obs06" "$obs10_head" \
                 scripts/diagnostics/android-r3-admission.sh \
                 src/components/SecureRegistroRoot.tsx \
                 src/components/VaultGate.tsx \
@@ -104,7 +121,7 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                 src/security/secureAppStorage.ts \
                 src/security/secureVault.ts \
                 src/security/vaultStore.ts
-              obs10_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs10_paths[@]}" | sha256sum)
+              obs10_digest=$(git ls-tree -r "$obs10_head" -- "${obs10_paths[@]}" | sha256sum)
               test "${obs10_digest%% *}" = 5afc71e5f29ddbe1088587096adc9d1bacdce2e4ff9a8143bbf0280969700f2b
             fi
             test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
