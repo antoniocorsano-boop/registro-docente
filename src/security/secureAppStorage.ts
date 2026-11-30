@@ -27,6 +27,7 @@ export type VaultGateState =
   | 'SETUP_REQUIRED'
   | 'MIGRATION_REQUIRED'
   | 'LOCKED'
+  | 'RECOVERY_REQUIRED'
   | 'MIGRATING'
   | 'READY'
   | 'ERROR';
@@ -131,6 +132,15 @@ function requireCompleteSnapshot(snapshot: SecureAppSnapshot): CanonicalComplete
     }
   }
   return snapshot as CanonicalCompleteSecureAppSnapshot;
+}
+
+export async function verifyStagingSnapshot(values: Record<string, unknown>): Promise<void> {
+  const snapshot = requireCompleteSnapshot(values as unknown as SecureAppSnapshot);
+  assertNoUnsupportedDocumentHistory(snapshot);
+  if (!Array.isArray(snapshot.appData?.classes) || !Array.isArray(snapshot.udas) || !Array.isArray(snapshot.submissions) || !snapshot.settings || typeof snapshot.settings !== 'object' || !snapshot.customTests || typeof snapshot.customTests !== 'object' || !isCopilotStateV1(snapshot.copilotState)) throw new Error('Contenuto archivio non verificabile.');
+  await assertCouncilSnapshotIntegrity(snapshot.appData);
+  const canonical = canonicalizeCompleteSnapshot(snapshot);
+  if (!snapshotEquals(canonical, Object.fromEntries(SNAPSHOT_KEYS.map(k => [k,snapshot[k]])) as unknown as SecureAppSnapshot)) throw new Error('Contenuto archivio non canonico.');
 }
 
 export function decideVaultBootstrap(input: VaultBootstrapInput): VaultGateState {

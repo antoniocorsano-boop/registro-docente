@@ -12,6 +12,7 @@ import { cleanupVerifiedLegacyAfterActivation, migrateLegacyToVault } from '../s
 import {
   SecureAppStorage,
   decideVaultBootstrap,
+  verifyStagingSnapshot,
   type SecureAppSnapshot,
   type VaultGateState
 } from '../security/secureAppStorage';
@@ -140,6 +141,7 @@ export const SecureRegistroRoot: React.FC = () => {
       if (!current()) return;
       if (result.kind === 'error') throw result.fault;
       const observation = result.observation;
+      if (observation.kind === 'staging') { setGateState('RECOVERY_REQUIRED'); return; }
       if (observation.kind === 'active') {
         // The regular product entrypoint owns DB1; DB2 remains laboratory-only.
         if (observation.version !== 1) {
@@ -583,6 +585,23 @@ export const SecureRegistroRoot: React.FC = () => {
     }
   }, [beginArchiveOperation, getRuntime, loadReadySnapshot]);
 
+  const handleRecovery = useCallback(async (password: string) => {
+    const operation = await beginArchiveOperation();
+    const { attempt, assertAuthorized } = operation;
+    const { vault } = getRuntime();
+    try {
+      if (gateStateRef.current !== 'RECOVERY_REQUIRED') throw new Error('Recupero non autorizzato.');
+      await vault.recoverStaging(password, verifyStagingSnapshot, assertAuthorized);
+      await loadReadySnapshot(attempt, assertAuthorized);
+    } catch (error) {
+      vault.lock();
+      authenticatedEpochRef.current = null;
+      setSnapshot(null);
+      await inspectBootstrap();
+      throw error;
+    } finally { operation.end(); }
+  }, [beginArchiveOperation, getRuntime, loadReadySnapshot, inspectBootstrap]);
+
   const handleMigrate = useCallback(async (password: string) => {
     const operation = await beginArchiveOperation();
     const { attempt, assertAuthorized } = operation;
@@ -679,6 +698,7 @@ export const SecureRegistroRoot: React.FC = () => {
       onSetup={handleSetup}
       onUnlock={handleUnlock}
       onMigrate={handleMigrate}
+      onRecovery={handleRecovery}
       onRetry={handleRetry}
     >
       {snapshot && storageRef.current ? (

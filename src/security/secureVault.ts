@@ -8,6 +8,7 @@ import {
   wrapDataEncryptionKey
 } from './cryptoPrimitives';
 import { sameMetadata, type VaultStore } from './vaultStore';
+import { validMeta, validRecords } from './versionFencedVaultStore';
 import type { VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
 export interface VaultWriteEntry {
@@ -23,6 +24,7 @@ export class SecureVault {
   private assertSessionRevision(revision: number): void {
     if (revision !== this.sessionRevision) throw new Error('Sessione archivio revocata: vault bloccato.');
   }
+  private activeGeneration: VaultMetadataV1 | null = null;
   private initialReservation: VaultMetadataV1 | null = null;
   private mutationTail: Promise<void> = Promise.resolve();
 
@@ -109,6 +111,31 @@ export class SecureVault {
     await this.activate();
   }
 
+  async recoverStaging(password: string, verify: (values: Record<string, unknown>) => Promise<void>, assertAuthorized: () => void): Promise<void> {
+    this.lock();
+    const revision = this.sessionRevision;
+    const authorize = () => { this.assertSessionRevision(revision); assertAuthorized(); };
+    try {
+      authorize();
+      if (!this.store.readStagingInventory || !this.store.recoverStagingInventory) throw new Error('Recupero non disponibile.');
+      const inventory = await this.store.readStagingInventory();
+      const m = inventory.metadata;
+      if (m.state !== 'STAGING' || !validMeta({...m,state:'ACTIVE'}) || Object.keys(m).length !== 8 || Object.keys(m.kdf).length !== 3 || !validRecords(inventory.records) || inventory.records.some(r => Object.keys(r).length !== 4)) throw new Error('Riserva incompleta o non verificabile.');
+      authorize();
+      const kek = await deriveKeyEncryptionKey(password,m.salt);
+      const dek = await unwrapDataEncryptionKey(m.wrappedDek,m.wrapIv,kek);
+      const values = Object.fromEntries(await Promise.all(inventory.records.map(async r => [r.recordKey,await decryptJsonRecord(r,dek)])));
+      if (Object.values(values).some(v => v === null || v === undefined)) throw new Error('Riserva incompleta.');
+      authorize();
+      await verify(values);
+      authorize();
+      const active = await this.store.recoverStagingInventory(inventory,authorize);
+      authorize();
+      this.activeGeneration = structuredClone(active);
+      this.sessionDek = dek;
+    } catch (error) { this.lock(); throw error; }
+  }
+
   async unlock(password: string): Promise<void> {
     this.lock();
     const revision = this.sessionRevision;
@@ -136,12 +163,14 @@ export class SecureVault {
     const current = await this.store.getMetadata();
     this.assertSessionRevision(revision);
     if (!sameMetadata(current, metadata)) throw new Error('Metadata archivio non più attuale.');
+    this.activeGeneration = structuredClone(metadata);
     this.sessionDek = dek;
   }
 
   lock(): void {
     this.sessionRevision++;
     this.initialReservation = null;
+    this.activeGeneration = null;
     this.sessionDek = null;
   }
 
@@ -167,6 +196,7 @@ export class SecureVault {
   async putMany(entries: readonly VaultWriteEntry[], assertAuthorized?: () => void): Promise<void> {
     const revision = this.sessionRevision;
     this.requireUnlocked();
+    const reservation = this.initialReservation ?? this.activeGeneration;
     await this.enqueueMutation(async () => {
       this.assertSessionRevision(revision);
       assertAuthorized?.();
@@ -179,17 +209,18 @@ export class SecureVault {
       await this.store.putRecords(records, () => {
         assertAuthorized?.();
         this.assertSessionRevision(revision);
-      });
+      }, reservation ?? undefined);
     });
   }
 
   async delete(key: VaultRecordKey): Promise<void> {
     const revision = this.sessionRevision;
     this.requireUnlocked();
+    const reservation = this.initialReservation ?? this.activeGeneration;
     await this.enqueueMutation(async () => {
       this.assertSessionRevision(revision);
       this.requireUnlocked();
-      await this.store.deleteRecord(key, () => this.assertSessionRevision(revision));
+      await this.store.deleteRecord(key, () => this.assertSessionRevision(revision), reservation ?? undefined);
     });
   }
 
@@ -214,6 +245,15 @@ export class SecureVault {
           invoked = true;
           onCommitInvoked?.();
         });
+        const active = await this.store.getMetadata();
+        if (!active || !sameMetadata(active, { ...reservation, state: 'ACTIVE', updatedAt: active.updatedAt }) || this.initialReservation !== reservation) throw new Error('Metadata archivio non più attuale.');
+        this.activeGeneration = structuredClone(active);
+      } catch (error) {
+        this.activeGeneration = null;
+        // Revoke access without losing the owned reservation needed by pre-activation cleanup.
+        this.sessionRevision++;
+        this.sessionDek = null;
+        throw error;
       } finally {
         // Once ACTIVE was attempted, only the store's confirmed-abort path
         // may discard the reservation. A generic later catch cannot do so.
@@ -258,6 +298,7 @@ export class SecureVault {
     await this.store.replaceActiveMetadata(metadata, replacement, () => this.assertSessionRevision(revision));
     this.assertSessionRevision(revision);
     this.sessionRevision++;
+    this.activeGeneration = structuredClone(replacement);
     this.sessionDek = dek;
     });
   }

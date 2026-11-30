@@ -77,10 +77,36 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               tests/browser/beta-close-cr06.spec.cjs
               tests/browser/fixtures/beta-close-cr06.fixture.mjs
             )
-            check_delta "$browser_fix" "$CANDIDATE_SHA" \
-              scripts/diagnostics/android-r3-admission.sh "${obs06_paths[@]}"
             obs06_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs06_paths[@]}" | sha256sum)
-            test "${obs06_digest%% *}" = 57f1322e5746e1c75fae4792323b7acf5c9a86089e6e151d0363a9a57c33ca38
+            if test "${obs06_digest%% *}" = 57f1322e5746e1c75fae4792323b7acf5c9a86089e6e151d0363a9a57c33ca38; then
+              # Keep the qualified OBS-06 payload and its exact parent contract.
+              check_delta "$browser_fix" "$CANDIDATE_SHA" \
+                scripts/diagnostics/android-r3-admission.sh "${obs06_paths[@]}"
+            else
+              # OBS-10 must extend the exact published OBS-06 commit.
+              obs06=4a772f2f033b7ac3e7dba911259b054620642b1d
+              check_delta "$browser_fix" "$obs06" \
+                scripts/diagnostics/android-r3-admission.sh "${obs06_paths[@]}"
+              test "$(git rev-parse "$obs06^{tree}")" = e1ed31dc51aa59b7fb92d02a04689f848b475b7d
+              obs10_paths=(
+                "${obs06_paths[@]}"
+                src/components/SecureRegistroRoot.tsx
+                src/components/VaultGate.tsx
+                src/security/protectedBootstrap.ts
+                src/security/secureAppStorage.ts
+              )
+              check_delta "$obs06" "$CANDIDATE_SHA" \
+                scripts/diagnostics/android-r3-admission.sh \
+                src/components/SecureRegistroRoot.tsx \
+                src/components/VaultGate.tsx \
+                src/security/existingSessionVaultStore.ts \
+                src/security/protectedBootstrap.ts \
+                src/security/secureAppStorage.ts \
+                src/security/secureVault.ts \
+                src/security/vaultStore.ts
+              obs10_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs10_paths[@]}" | sha256sum)
+              test "${obs10_digest%% *}" = 5afc71e5f29ddbe1088587096adc9d1bacdce2e4ff9a8143bbf0280969700f2b
+            fi
             test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
             browser_fix_head="$browser_fix"
           fi

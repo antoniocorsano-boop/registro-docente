@@ -11,6 +11,7 @@ export interface VaultGateProps {
   onUnlock: (password: string) => Promise<void>;
   onMigrate: (password: string) => Promise<void>;
   onRetry: () => void;
+  onRecovery?: (password: string) => Promise<void>;
   errorMessage?: string | null;
   unlockOperation?: 'unlock' | 'resume';
 }
@@ -21,6 +22,7 @@ export const VaultGate: React.FC<VaultGateProps> = ({
   onSetup,
   onUnlock,
   onMigrate,
+  onRecovery,
   onRetry,
   errorMessage,
   unlockOperation = 'unlock'
@@ -88,6 +90,11 @@ export const VaultGate: React.FC<VaultGateProps> = ({
     description = 'I dati locali esistenti devono essere trasferiti nell’archivio protetto prima di aprire il Registro.';
     actionLabel = 'Proteggi i dati esistenti';
     action = onMigrate;
+  } else if (state === 'RECOVERY_REQUIRED') {
+    title = 'Recupera configurazione interrotta';
+    description = 'Inserisci la password originale. Il recupero avviene solo se tutti i dati cifrati sono completi e verificabili. Nessun dato viene cancellato automaticamente.';
+    actionLabel = 'Verifica e recupera archivio';
+    action = onRecovery ?? null;
   } else if (state === 'LOCKED') {
     title = 'Sblocca Registro';
     description = 'L’archivio locale è protetto. Inserisci la password per accedere al Registro.';

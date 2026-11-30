@@ -10,7 +10,11 @@ const METADATA_STORE = 'metadata';
 const RECORDS_STORE = 'records';
 const CURRENT_METADATA_KEY = 'current';
 
+export type StagingInventory = { metadata: VaultMetadataV1; records: EncryptedVaultRecord[] };
+
 export interface VaultStore {
+  readStagingInventory?(): Promise<StagingInventory>;
+  recoverStagingInventory?(expected: StagingInventory, assertAuthorized: () => void): Promise<VaultMetadataV1>;
   getMetadata(): Promise<VaultMetadataV1 | null>;
   claimInitialMetadata?(metadata: VaultMetadataV1): Promise<void>;
   putMetadata(metadata: VaultMetadataV1): Promise<void>;
@@ -20,8 +24,8 @@ export interface VaultStore {
   replaceActiveMetadata?(expected: VaultMetadataV1, replacement: VaultMetadataV1, assertAuthorized: () => void): Promise<void>;
   getRecord(key: VaultRecordKey): Promise<EncryptedVaultRecord | null>;
   putRecord(record: EncryptedVaultRecord): Promise<void>;
-  putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void>;
-  deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void): Promise<void>;
+  putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void, expectedReservation?: VaultMetadataV1): Promise<void>;
+  deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void, expectedReservation?: VaultMetadataV1): Promise<void>;
   listRecordKeys(): Promise<VaultRecordKey[]>;
   clearAll(): Promise<void>;
 }
@@ -108,7 +112,7 @@ export class IndexedDbVaultStore implements VaultStore {
     this.activeConnection = null;
   }
 
-  protected openDatabase(): Promise<IDBDatabase> {
+  protected openDatabase(recoveryExistingOnly = false): Promise<IDBDatabase> {
     if (this.connectionRetired) return Promise.reject(new Error('Sessione archivio non più attuale.'));
     if (this.databasePromise) return this.databasePromise;
 
@@ -123,7 +127,7 @@ export class IndexedDbVaultStore implements VaultStore {
       this.abandonOpen = () => fail(new Error('Sessione archivio non più attuale.'));
 
       request.onupgradeneeded = () => {
-        if (abandoned || this.connectionRetired || this.existingOnly) { request.transaction?.abort(); return; }
+        if (abandoned || this.connectionRetired || this.existingOnly || recoveryExistingOnly) { request.transaction?.abort(); return; }
         const db = request.result;
         if (!db.objectStoreNames.contains(METADATA_STORE)) {
           db.createObjectStore(METADATA_STORE);
@@ -145,6 +149,52 @@ export class IndexedDbVaultStore implements VaultStore {
     });
 
     return this.databasePromise;
+  }
+
+  /** Recovery never uses the initial activation cleanup path. */
+  private async stagingInventory(expected?: StagingInventory, authorize?: () => void): Promise<StagingInventory> {
+    const db = await this.openDatabase(true);
+    const refuse = () => new Error('Riserva STAGING non verificabile o non più attuale.');
+    if (db.version !== 1 || this.connectionRetired) throw refuse();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([METADATA_STORE, RECORDS_STORE], expected ? 'readwrite' : 'readonly');
+      let failure: unknown, result: StagingInventory;
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(failure ?? tx.error ?? refuse());
+      tx.onerror = () => { failure ??= tx.error; };
+      try {
+        const m = tx.objectStore(METADATA_STORE), r = tx.objectStore(RECORDS_STORE);
+        if (db.objectStoreNames.length !== 2 || m.keyPath !== null || m.autoIncrement || m.indexNames.length || r.keyPath !== 'recordKey' || r.autoIncrement || r.indexNames.length) throw refuse();
+        const keys = m.getAllKeys(), current = m.get(CURRENT_METADATA_KEY), records = r.getAll(), recordKeys = r.getAllKeys();
+        let pending = 4;
+        const check = () => {
+          if (--pending) return;
+          try {
+            const metadata = current.result as VaultMetadataV1;
+            const values = records.result as EncryptedVaultRecord[];
+            if (this.connectionRetired || keys.result.length !== 1 || keys.result[0] !== CURRENT_METADATA_KEY || !metadata || metadata.state !== 'STAGING' || recordKeys.result.length !== values.length || !recordKeys.result.every((key,i) => key === values[i].recordKey)) throw refuse();
+            result = { metadata, records: values };
+            if (expected) {
+              if (!sameMetadata(metadata, expected.metadata) || values.length !== expected.records.length || !values.every((v,i) => {
+                const e = expected.records[i];
+                return sameKeys(v,e) && v.recordKey === e.recordKey && v.schemaVersion === e.schemaVersion && v.iv instanceof Uint8Array && sameBytes(v.iv,e.iv) && v.ciphertext instanceof ArrayBuffer && sameBytes(new Uint8Array(v.ciphertext),new Uint8Array(e.ciphertext));
+              })) throw refuse();
+              authorize?.();
+              result.metadata = {...metadata,state:'ACTIVE',updatedAt:new Date().toISOString()};
+              m.put(result.metadata,CURRENT_METADATA_KEY);
+            }
+          } catch (error) { failure = error; tx.abort(); }
+        };
+        keys.onsuccess = current.onsuccess = records.onsuccess = recordKeys.onsuccess = check;
+      } catch (error) { failure = error; tx.abort(); }
+    });
+  }
+
+  readStagingInventory(): Promise<StagingInventory> { return this.stagingInventory(); }
+
+  async recoverStagingInventory(expected: StagingInventory, assertAuthorized: () => void): Promise<VaultMetadataV1> {
+    assertAuthorized();
+    return (await this.stagingInventory(expected, assertAuthorized)).metadata;
   }
 
   async getMetadata(): Promise<VaultMetadataV1 | null> {
@@ -310,7 +360,38 @@ export class IndexedDbVaultStore implements VaultStore {
     return this.putRecords([record]);
   }
 
-  async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
+  /** Session writes must prove generation ownership in the same transaction as the mutation. */
+  private async mutateReservedRecords(expected: VaultMetadataV1, action: (store: IDBObjectStore) => void, assertAuthorized?: () => void): Promise<void> {
+    const db = await this.openDatabase();
+    const refused = () => new Error('Generazione archivio non più attuale.');
+    assertAuthorized?.();
+    if (db.version !== 1 || this.connectionRetired) throw refused();
+    return new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([METADATA_STORE, RECORDS_STORE], 'readwrite');
+      let failure: unknown;
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(failure ?? tx.error ?? refused());
+      tx.onerror = () => { failure ??= tx.error ?? refused(); };
+      const abort = (error: unknown) => { failure = error; try { tx.abort(); } catch { reject(error); } };
+      try {
+        const meta = tx.objectStore(METADATA_STORE);
+        const current = meta.get(CURRENT_METADATA_KEY), count = meta.count();
+        let remaining = 2;
+        const check = () => {
+          if (--remaining !== 0) return;
+          try {
+            if (this.connectionRetired || (expected.state !== 'STAGING' && expected.state !== 'ACTIVE') || count.result !== 1 || !sameMetadata(current.result, expected)) throw refused();
+            assertAuthorized?.();
+            action(tx.objectStore(RECORDS_STORE));
+          } catch (error) { abort(error); }
+        };
+        current.onsuccess = count.onsuccess = check;
+      } catch (error) { abort(error); }
+    });
+  }
+
+  async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void, expectedReservation?: VaultMetadataV1): Promise<void> {
+    if (expectedReservation) return this.mutateReservedRecords(expectedReservation, store => { for (const record of records) store.put(record); }, assertAuthorized);
     const db = await this.openDatabase();
     assertAuthorized?.();
     if (this.connectionRetired) throw new Error('Sessione archivio non più attuale.');
@@ -324,7 +405,8 @@ export class IndexedDbVaultStore implements VaultStore {
     ]);
   }
 
-  async deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void): Promise<void> {
+  async deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void, expectedReservation?: VaultMetadataV1): Promise<void> {
+    if (expectedReservation) return this.mutateReservedRecords(expectedReservation, store => { store.delete(key); }, assertAuthorized);
     const db = await this.openDatabase();
     assertAuthorized?.();
     if (this.connectionRetired) throw new Error('Sessione archivio non più attuale.');

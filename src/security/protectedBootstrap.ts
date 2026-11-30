@@ -13,6 +13,7 @@ export class BootFault extends Error{
 export type BootObservation=
   | {kind:'absent'}
   | {kind:'empty';version:1}
+  | {kind:'staging';version:1}
   | {kind:'active';version:1|2}
   | {kind:'erased';version:2;marker:ErasedDb2};
 export type BootTrace=Readonly<{attempt:number;phase:BootPhase;code:BootCode}>;
@@ -102,7 +103,7 @@ function inspectExisting(factory:IDBFactory,version:1|2,signal:AbortSignal,expec
               const keys=mk.result,records=rk.result,metadata=mv.result;
               if(version===1&&keys.length===0&&records.length===0&&metadata===undefined){finish({kind:'empty',version:1});return;}
               if(keys.length!==1||keys[0]!=='current')throw fault(phase,'invalid-inventory');
-              if(metadata?.state==='STAGING')throw fault(phase,'staging');
+              if(metadata?.state==='STAGING'){ if(version===1){finish({kind:'staging',version:1});return;} throw fault(phase,'staging'); }
               if(version===2&&erased(metadata)&&records.length===0&&rv?.result.length===0){finish({kind:'erased',version:2,marker:metadata});return;}
               if(!validMeta(metadata))throw fault(phase,'invalid-inventory');
               if(version===2&&(!rv||!validRecords(rv.result)||records.length!==rv.result.length||!records.every((key,i)=>key===rv.result[i].recordKey)))throw fault(phase,'invalid-inventory');
