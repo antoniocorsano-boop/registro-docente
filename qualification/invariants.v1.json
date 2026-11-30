@@ -178,9 +178,12 @@
         "src/persistence/",
         "src/security/secureAppStorage.ts",
         "src/App.tsx",
-        "src/security/durableMutationCoordinator.test.ts"
+        "src/security/durableMutationCoordinator.test.ts",
+        "src/security/persist01FinalIntegrity.test.ts",
+        "src/security/persist01hStorageContract.test.ts"
       ],
       "tests": [
+        "src/security/persist01FinalIntegrity.test.ts",
         "src/security/persist01hCoordinatorContract.test.ts",
         "src/security/persist01hStorageContract.test.ts",
         "src/security/durableMutationCoordinator.test.ts"
@@ -3615,6 +3618,24 @@
         "src/security/ap01AtomicBootstrap.test.ts"
       ],
       "browserSmoke": []
+    },
+    {
+      "id": "OBS-06-PASSWORD-I01",
+      "owner": "OBS-06",
+      "statement": "Password replacement compares exact active metadata in the IndexedDB write transaction. Concurrent attempts using the same predecessor cannot both commit, and revocation before transactional admission preserves credentials and ciphertext. Reopening verifies that only the committed credential works and that the encrypted record inventory is unchanged.",
+      "impactPaths": [
+        "src/security/secureVault.ts",
+        "src/security/vaultStore.ts",
+        "src/security/secureVault.test.ts",
+        "tests/browser/beta-close-cr06.spec.cjs",
+        "tests/browser/fixtures/beta-close-cr06.fixture.mjs"
+      ],
+      "tests": [
+        "src/security/secureVault.test.ts"
+      ],
+      "browserSmoke": [
+        "tests/browser/beta-close-cr06.spec.cjs"
+      ]
     },
     {
       "id": "F3-CONT-01-I01",

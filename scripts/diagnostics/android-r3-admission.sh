@@ -54,13 +54,43 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
         if test "$CANDIDATE_SHA" != "$build01a" && git merge-base --is-ancestor "$build01a" "$CANDIDATE_SHA"; then
           build01a_head="$build01a"
           frozen=5aea3c6e9deeb9b32fd8d3cff05ea613658af052
-          if test "$CANDIDATE_SHA" != "$frozen"; then
-            check_delta "$frozen" "$CANDIDATE_SHA" \
+          browser_fix=4b5215b488d5d9eaff4e8948cb550bc65718bd6c
+          browser_fix_head="$CANDIDATE_SHA"
+          if test "$CANDIDATE_SHA" != "$browser_fix" &&
+             git merge-base --is-ancestor "$browser_fix" "$CANDIDATE_SHA"; then
+            obs06_paths=(
+              qualification/invariants.v1.json
+              src/security/ap01AtomicBootstrap.test.ts
+              src/security/backupRestore.test.ts
+              src/security/cdc02CouncilSnapshotsBackup.test.ts
+              src/security/existingSessionVaultStore.ts
+              src/security/legacyMigration.test.ts
+              src/security/lib01IntegratedContract.test.ts
+              src/security/persist01FinalIntegrity.test.ts
+              src/security/persist01hStorageContract.test.ts
+              src/security/planningPersistence.test.ts
+              src/security/secureAppStorage.test.ts
+              src/security/secureVault.test.ts
+              src/security/secureVault.ts
+              src/security/val01AssessmentEvidenceMutation.test.ts
+              src/security/vaultStore.ts
+              tests/browser/beta-close-cr06.spec.cjs
+              tests/browser/fixtures/beta-close-cr06.fixture.mjs
+            )
+            check_delta "$browser_fix" "$CANDIDATE_SHA" \
+              scripts/diagnostics/android-r3-admission.sh "${obs06_paths[@]}"
+            obs06_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs06_paths[@]}" | sha256sum)
+            test "${obs06_digest%% *}" = 57f1322e5746e1c75fae4792323b7acf5c9a86089e6e151d0363a9a57c33ca38
+            test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
+            browser_fix_head="$browser_fix"
+          fi
+          if test "$browser_fix_head" != "$frozen"; then
+            check_delta "$frozen" "$browser_fix_head" \
               .github/workflows/browser-qualification.yml \
               scripts/diagnostics/android-r3-admission.sh
-            test "$(git ls-tree "$CANDIDATE_SHA" -- .github/workflows/browser-qualification.yml)" = \
+            test "$(git ls-tree "$browser_fix_head" -- .github/workflows/browser-qualification.yml)" = \
               "$(printf '100644 blob %s\t%s' 'ad3d06e7bb3527ea79b4bea90fd0f5cf6579cb84' .github/workflows/browser-qualification.yml)"
-            test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
+            test "$(git ls-tree "$browser_fix_head" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
           fi
           # Historical admission below remains bound to the frozen predecessor.
           local_paths=(

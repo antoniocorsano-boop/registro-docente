@@ -10,7 +10,7 @@ import {createDurableMutationCoordinator} from '../persistence/durableMutationCo
 import {incrementBackupChanges} from '../persistence/backupCheckpoint';
 import {SecureAppStorage,type SecureMeta} from './secureAppStorage';
 import {SecureVault} from './secureVault';
-import type {VaultStore} from './vaultStore';
+import { sameMetadata, type VaultStore } from './vaultStore';
 import type {EncryptedVaultRecord,VaultMetadataV1,VaultRecordKey} from './vaultTypes';
 import {boardDocument,boardScope} from '../../tests/browser/fixtures/val01-s6c-data';
 
@@ -38,6 +38,28 @@ const derive=(a:AppData,r:EvidenceCommitRequest,c:unknown=confirmation)=>deriveC
 const json=(v:unknown)=>JSON.stringify(v);
 
 class SyntheticVaultStore implements VaultStore{
+  async claimInitialMetadata(metadata: VaultMetadataV1): Promise<void> {
+    if (metadata.state !== 'STAGING' || this.metadata || this.records.size) throw new Error('Archivio non vuoto.');
+    this.metadata = structuredClone(metadata);
+  }
+  async activateReservedMetadata(expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void): Promise<void> {
+    if (expected.state !== 'STAGING' || !sameMetadata(this.metadata, expected)) throw new Error('Riserva non attuale.');
+    assertAuthorized?.();
+    onCommitInvoked?.();
+    this.metadata = { ...structuredClone(expected), state: 'ACTIVE', updatedAt: new Date().toISOString() };
+  }
+  async discardReservedMetadata(expected: VaultMetadataV1): Promise<boolean> {
+    if (expected.state !== 'STAGING' || !sameMetadata(this.metadata, expected)) return false;
+    this.metadata = null;
+    this.records.clear();
+    return true;
+  }
+  async replaceActiveMetadata(expected: VaultMetadataV1, replacement: VaultMetadataV1, assertAuthorized: () => void): Promise<void> {
+    assertAuthorized();
+    if (!sameMetadata(this.metadata, expected)) throw new Error('Metadata archivio non più attuale.');
+    this.metadata = structuredClone(replacement);
+  }
+
  private metadata:VaultMetadataV1|null=null;
  private records=new Map<VaultRecordKey,EncryptedVaultRecord>();
  rejectNext=false;
@@ -46,12 +68,13 @@ class SyntheticVaultStore implements VaultStore{
  async putMetadata(v:VaultMetadataV1){this.metadata=v;}
  async getRecord(k:VaultRecordKey){return this.records.get(k)??null;}
  async putRecord(v:EncryptedVaultRecord){this.records.set(v.recordKey as VaultRecordKey,v);}
- async putRecords(values:EncryptedVaultRecord[]){
+ async putRecords(values:EncryptedVaultRecord[], assertAuthorized?: () => void){
+    assertAuthorized?.();
   this.batches++;
   if(this.rejectNext){this.rejectNext=false;throw Error('synthetic atomic failure');}
   for(const v of values)this.records.set(v.recordKey as VaultRecordKey,v);
  }
- async deleteRecord(k:VaultRecordKey){this.records.delete(k);}
+ async deleteRecord(k:VaultRecordKey, assertAuthorized?: () => void){ assertAuthorized?.();this.records.delete(k);}
  async listRecordKeys(){return [...this.records.keys()];}
  async clearAll(){this.metadata=null;this.records.clear();}
 }

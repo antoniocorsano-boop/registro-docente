@@ -9,7 +9,7 @@ import {
   type KeyValueStorage
 } from './legacyMigration';
 import { SecureVault } from './secureVault';
-import type { VaultStore } from './vaultStore';
+import { sameMetadata, type VaultStore } from './vaultStore';
 import type { EncryptedVaultRecord, VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 import {
   CUSTOM_TESTS_KEY,
@@ -35,6 +35,29 @@ class MemoryLegacyStorage implements KeyValueStorage {
 }
 
 class MemoryVaultStore implements VaultStore {
+  async claimInitialMetadata(metadata: VaultMetadataV1): Promise<void> {
+    if (metadata.state !== 'STAGING' || this.metadata || this.records.size) throw new Error('Archivio non vuoto.');
+    this.metadata = structuredClone(metadata);
+  }
+  async activateReservedMetadata(expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void): Promise<void> {
+    const current = await this.getMetadata();
+    if (expected.state !== 'STAGING' || !sameMetadata(current, expected) || !sameMetadata(this.metadata, expected)) throw new Error('Riserva non attuale.');
+    assertAuthorized?.();
+    onCommitInvoked?.();
+    this.metadata = { ...structuredClone(expected), state: 'ACTIVE', updatedAt: new Date().toISOString() };
+  }
+  async discardReservedMetadata(expected: VaultMetadataV1): Promise<boolean> {
+    if (expected.state !== 'STAGING' || !sameMetadata(this.metadata, expected)) return false;
+    this.metadata = null;
+    this.records.clear();
+    return true;
+  }
+  async replaceActiveMetadata(expected: VaultMetadataV1, replacement: VaultMetadataV1, assertAuthorized: () => void): Promise<void> {
+    assertAuthorized();
+    if (!sameMetadata(this.metadata, expected)) throw new Error('Metadata archivio non più attuale.');
+    this.metadata = structuredClone(replacement);
+  }
+
   private metadata: VaultMetadataV1 | null = null;
   private readonly records = new Map<VaultRecordKey, EncryptedVaultRecord>();
 
@@ -54,11 +77,12 @@ class MemoryVaultStore implements VaultStore {
     this.records.set(record.recordKey as VaultRecordKey, record);
   }
 
-  async putRecords(records: EncryptedVaultRecord[]): Promise<void> {
-    for (const record of records) await this.putRecord(record);
+  async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
+    assertAuthorized?.();
+    for (const record of records) this.records.set(record.recordKey as VaultRecordKey, record);
   }
 
-  async deleteRecord(key: VaultRecordKey): Promise<void> {
+  async deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void): Promise<void> { assertAuthorized?.();
     this.records.delete(key);
   }
 
@@ -496,9 +520,9 @@ describe('S-R02 revocable candidate legacy migration', () => {
   test('M1-C/2 ambiguous ACTIVE acknowledgement preserves the committed ciphertext and legacy source', async () => {
     const source = makeMigrationStorage();
     class LostAcknowledgementStore extends MemoryVaultStore {
-      override async putMetadata(metadata: VaultMetadataV1) {
-        await super.putMetadata(metadata);
-        if (metadata.state === 'ACTIVE') throw new Error('Synthetic ACTIVE acknowledgement lost.');
+      override async activateReservedMetadata(expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void) {
+        await super.activateReservedMetadata(expected, assertAuthorized, onCommitInvoked);
+        throw new Error('Synthetic ACTIVE acknowledgement lost.');
       }
     }
     const store = new LostAcknowledgementStore();
@@ -521,9 +545,10 @@ describe('S-R02 revocable candidate legacy migration', () => {
   test('M1-C/2 rejected ACTIVE write preserves STAGING for protected re-observation', async () => {
     const source = makeMigrationStorage();
     class RejectedCommitStore extends MemoryVaultStore {
-      override async putMetadata(metadata: VaultMetadataV1) {
-        if (metadata.state === 'ACTIVE') throw new Error('Synthetic ACTIVE write refused.');
-        await super.putMetadata(metadata);
+      override async activateReservedMetadata(_expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void) {
+        assertAuthorized?.();
+        onCommitInvoked?.();
+        throw new Error('Synthetic ACTIVE write refused.');
       }
     }
     const store = new RejectedCommitStore();

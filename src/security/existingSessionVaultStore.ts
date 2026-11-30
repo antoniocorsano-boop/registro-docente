@@ -145,17 +145,26 @@ export class ExistingSessionVaultStore extends IndexedDbVaultStore{
       const req=r.getAllKeys();req.onsuccess=()=>set(req.result as VaultRecordKey[]);
     });
   }
-  override putRecords(records:EncryptedVaultRecord[]):Promise<void>{
-    if(this.expectedVersion===1)return super.putRecords(records);
+  override putRecords(records:EncryptedVaultRecord[],assertAuthorized?:()=>void):Promise<void>{
+    if(this.expectedVersion===1)return super.putRecords(records,assertAuthorized);
     const expected=['appData','settings','udas','customTests','submissions','planning','library','professionalMemory','copilotState','meta'];
     if(new Set(records.map(r=>r.recordKey)).size!==records.length||records.some(r=>!expected.includes(r.recordKey)||r.schemaVersion!==1||!(r.iv instanceof Uint8Array)||r.iv.byteLength!==12||!(r.ciphertext instanceof ArrayBuffer)||r.ciphertext.byteLength<16))return Promise.reject(refused());
-    return this.guarded<void>('readwrite',({r},set)=>{for(const record of records)r.put(record);set(undefined);});
+    return this.guarded<void>('readwrite',({r},set)=>{assertAuthorized?.();for(const record of records)r.put(record);set(undefined);});
   }
   override putMetadata(metadata:VaultMetadataV1):Promise<void>{
     return this.expectedVersion===1?super.putMetadata(metadata):Promise.reject(refused());
   }
-  override deleteRecord(key:VaultRecordKey):Promise<void>{
-    return this.expectedVersion===1?super.deleteRecord(key):Promise.reject(refused());
+  override deleteRecord(key:VaultRecordKey,assertAuthorized?:()=>void):Promise<void>{
+    return this.expectedVersion===1?super.deleteRecord(key,assertAuthorized):Promise.reject(refused());
+  }
+  override replaceActiveMetadata(expected:VaultMetadataV1,replacement:VaultMetadataV1,assertAuthorized:()=>void):Promise<void>{
+    return this.expectedVersion===1?super.replaceActiveMetadata(expected,replacement,assertAuthorized):Promise.reject(refused());
+  }
+  override activateReservedMetadata(expected:VaultMetadataV1,assertAuthorized?:()=>void,onCommitInvoked?:()=>void):Promise<void>{
+    return this.expectedVersion===1?super.activateReservedMetadata(expected,assertAuthorized,onCommitInvoked):Promise.reject(refused());
+  }
+  override discardReservedMetadata(expected:VaultMetadataV1):Promise<boolean>{
+    return this.expectedVersion===1?super.discardReservedMetadata(expected):Promise.reject(refused());
   }
   override clearAll():Promise<void>{
     return this.expectedVersion===1?super.clearAll():Promise.reject(refused());

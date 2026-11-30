@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { SecureVault } from './secureVault';
 import { createDurableMutationCoordinator } from '../persistence/durableMutationCoordinator';
-import { IndexedDbVaultStore, type VaultStore } from './vaultStore';
+import { IndexedDbVaultStore, sameMetadata, type VaultStore } from './vaultStore';
 import type { EncryptedVaultRecord, VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
 class MemoryVaultStore implements VaultStore {
@@ -17,6 +17,31 @@ class MemoryVaultStore implements VaultStore {
     this.metadata = metadata;
   }
 
+  async claimInitialMetadata(metadata: VaultMetadataV1): Promise<void> {
+    if (metadata.state !== 'STAGING' || this.metadata || this.records.size) throw new Error('Archivio non vuoto.');
+    this.metadata = structuredClone(metadata);
+  }
+
+  async activateReservedMetadata(expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void): Promise<void> {
+    if (expected.state !== 'STAGING' || !sameMetadata(this.metadata, expected)) throw new Error('Riserva non attuale.');
+    assertAuthorized?.();
+    onCommitInvoked?.();
+    this.metadata = { ...structuredClone(expected), state: 'ACTIVE', updatedAt: new Date().toISOString() };
+  }
+
+  async discardReservedMetadata(expected: VaultMetadataV1): Promise<boolean> {
+    if (expected.state !== 'STAGING' || !sameMetadata(this.metadata, expected)) return false;
+    this.metadata = null;
+    this.records.clear();
+    return true;
+  }
+
+  async replaceActiveMetadata(expected: VaultMetadataV1, replacement: VaultMetadataV1, assertAuthorized: () => void): Promise<void> {
+    assertAuthorized();
+    if (!sameMetadata(this.metadata, expected)) throw new Error('Metadata archivio non più attuale.');
+    await this.putMetadata(replacement);
+  }
+
   async getRecord(key: VaultRecordKey): Promise<EncryptedVaultRecord | null> {
     return this.records.get(key) ?? null;
   }
@@ -25,14 +50,16 @@ class MemoryVaultStore implements VaultStore {
     this.records.set(record.recordKey as VaultRecordKey, record);
   }
 
-  async putRecords(records: EncryptedVaultRecord[]): Promise<void> {
+  async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
+    assertAuthorized?.();
     this.putRecordsCalls += 1;
     records.forEach(record => {
       this.records.set(record.recordKey as VaultRecordKey, record);
     });
   }
 
-  async deleteRecord(key: VaultRecordKey): Promise<void> {
+  async deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void): Promise<void> {
+    assertAuthorized?.();
     this.records.delete(key);
   }
 
@@ -66,7 +93,9 @@ class BlockingVaultStore extends MemoryVaultStore {
     await super.putRecord(record);
   }
 
-  override async putRecords(records: EncryptedVaultRecord[]): Promise<void> {
+  override async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
+    // This barrier models completion of an already admitted transaction.
+    assertAuthorized?.();
     await this.blockFirstWrite();
     await super.putRecords(records);
   }
@@ -79,12 +108,12 @@ class BlockingVaultStore extends MemoryVaultStore {
 class RejectOnceBatchStore extends MemoryVaultStore {
   private rejectNext = true;
 
-  override async putRecords(records: EncryptedVaultRecord[]): Promise<void> {
+  override async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
     if (this.rejectNext) {
       this.rejectNext = false;
       throw new Error('forced batch failure');
     }
-    await super.putRecords(records);
+    await super.putRecords(records, assertAuthorized);
   }
 }
 
@@ -133,7 +162,13 @@ describe('SEC-1 vault storage boundary', () => {
   test('pins one IndexedDB transaction for a logical record batch', async () => {
     const source = await Bun.file('src/security/vaultStore.ts').text();
 
-    expect(source).toContain('putRecords(records: EncryptedVaultRecord[])');
+    const batch = source.split('async putRecords(')[1].split('async deleteRecord(')[0];
+    expect(batch).toContain('records: EncryptedVaultRecord[], assertAuthorized?: () => void');
+    expect(batch.split('db.transaction(').length - 1).toBe(1);
+    expect(batch.indexOf('assertAuthorized?.()') >= 0 && batch.indexOf('assertAuthorized?.()') < batch.indexOf('db.transaction(')).toBe(true);
+    expect(batch).toContain('const done = transactionDone(tx)');
+    expect(batch).toContain('await Promise.all([\n      done,');
+    expect(batch).toContain('records.map(record => requestToPromise(store.put(record)))');
     expect(source).toContain("db.transaction(RECORDS_STORE, 'readwrite')");
     expect(source).toContain('return this.putRecords([record])');
     expect(source).not.toContain('for (const record of records) {\n      await this.putRecord(record)');
@@ -330,5 +365,127 @@ describe('SEC-1 SecureVault lifecycle', () => {
     await activeVault.initializeActive('password');
     await expect(activeVault.discardStaging()).rejects.toThrow('ACTIVE');
     expect((await activeStore.getMetadata())?.state).toBe('ACTIVE');
+  });
+});
+
+describe('OBS-05 session revocation', () => {
+  test('revocation remains effective during asynchronous authentication', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.initializeActive('synthetic-password');
+    vault.lock();
+    const pending = vault.unlock('synthetic-password');
+    vault.lock();
+    await expect(pending).rejects.toThrow();
+    expect(vault.isUnlocked()).toBe(false);
+    await vault.unlock('synthetic-password');
+    expect(vault.isUnlocked()).toBe(true);
+  });
+  test('revocation remains effective during password change', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.initializeActive('synthetic-password');
+    const pending = vault.changePassword('synthetic-password', 'synthetic-new-password');
+    vault.lock();
+    await expect(pending).rejects.toThrow();
+    expect(vault.isUnlocked()).toBe(false);
+    await vault.unlock('synthetic-password');
+    expect(vault.isUnlocked()).toBe(true);
+  });
+  test('revocation remains effective during staging creation', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    const pending = vault.createStaging('synthetic-password');
+    vault.lock();
+    await expect(pending).rejects.toThrow();
+    expect(vault.isUnlocked()).toBe(false);
+    expect(await store.getMetadata()).toBeNull();
+  });
+});
+
+describe('OBS-05 R22 archive continuity', () => {
+  test('revoked password change preserves ciphertext and original credentials', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.initializeActive('synthetic-old');
+    await vault.put('appData', { synthetic: 42 });
+    const before = structuredClone(await store.getRecord('appData'));
+    const metadata = structuredClone(await store.getMetadata());
+    const pending = vault.changePassword('synthetic-old', 'synthetic-new');
+    vault.lock();
+    await expect(pending).rejects.toThrow();
+    await expect(vault.get('appData')).rejects.toThrow();
+    await expect(vault.put('appData', { synthetic: 99 })).rejects.toThrow();
+    expect(await store.getMetadata()).toEqual(metadata);
+    expect(await store.getRecord('appData')).toEqual(before);
+    await vault.unlock('synthetic-old');
+    expect(await vault.get('appData')).toEqual({ synthetic: 42 });
+    await vault.changePassword('synthetic-old', 'synthetic-new');
+    vault.lock();
+    await expect(vault.unlock('synthetic-old')).rejects.toThrow();
+    await vault.unlock('synthetic-new');
+    expect(await vault.get('appData')).toEqual({ synthetic: 42 });
+    expect(await store.getRecord('appData')).toEqual(before);
+  });
+  test('revocation after metadata commit does not reopen session or lose archive', async () => {
+    class CommitStore extends MemoryVaultStore {
+      afterCommit?: () => void;
+      override async putMetadata(metadata: VaultMetadataV1) {
+        await super.putMetadata(metadata);
+        this.afterCommit?.();
+      }
+    }
+    const store = new CommitStore();
+    const vault = new SecureVault(store);
+    await vault.initializeActive('synthetic-old');
+    await vault.put('appData', { synthetic: 42 });
+    const before = structuredClone(await store.getRecord('appData'));
+    store.afterCommit = () => vault.lock();
+    await expect(vault.changePassword('synthetic-old', 'synthetic-new')).rejects.toThrow();
+    expect(vault.isUnlocked()).toBe(false);
+    expect(await store.getRecord('appData')).toEqual(before);
+    await expect(vault.unlock('synthetic-old')).rejects.toThrow();
+    await vault.unlock('synthetic-new');
+    expect(await vault.get('appData')).toEqual({ synthetic: 42 });
+  });
+});
+
+
+describe('OBS-05 R25', () => {
+  test('late read cannot disclose plaintext after lock', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.initializeActive('synthetic');
+    await vault.put('meta', { synthetic: 1 });
+    const pending = vault.get('meta');
+    vault.lock();
+    await expect(pending).rejects.toThrow();
+  });
+  test('concurrent password changes cannot both succeed with the old password', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.initializeActive('synthetic-old');
+    const results = await Promise.allSettled([
+      vault.changePassword('synthetic-old', 'synthetic-first'),
+      vault.changePassword('synthetic-old', 'synthetic-second')
+    ]);
+    expect(results.map(r => r.status)).toEqual(['fulfilled', 'rejected']);
+    vault.lock();
+    await vault.unlock('synthetic-first');
+  });
+  test('queued write cannot cross a lock and reauthentication', async () => {
+    const store = new BlockingVaultStore();
+    const vault = new SecureVault(store);
+    await vault.initializeActive('synthetic');
+    const first = vault.put('meta', { synthetic: 1 });
+    await store.firstEntered;
+    const second = vault.put('meta', { synthetic: 2 });
+    const result = second.then(() => false, () => true);
+    vault.lock();
+    await vault.unlock('synthetic');
+    store.release();
+    await first;
+    expect(await result).toBe(true);
+    expect(await vault.get('meta')).toEqual({ synthetic: 1 });
   });
 });

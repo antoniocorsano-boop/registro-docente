@@ -71,5 +71,97 @@ test('migration preserves source on confirmed abort and can then retry', async (
     await store.retireConnection();
   }
 });
+async function encryptedSnapshot(store) {
+  return await Promise.all((await store.listRecordKeys()).sort().map(async key => {
+    const record = await store.getRecord(key);
+    return [key, record.recordKey, record.schemaVersion, [...record.iv], [...new Uint8Array(record.ciphertext)]];
+  }));
+}
+
+async function verifyReopenedArchive(expectedRecords, validPassword, invalidPasswords) {
+  const store = new IndexedDbVaultStore(indexedDB, true);
+  try {
+    const reopened = fresh(store);
+    for (const invalid of invalidPasswords) await reject(() => reopened.unlock(invalid));
+    await reopened.unlock(validPassword);
+    equal(await reopened.get('appData'), initialData);
+    equal(await encryptedSnapshot(store), expectedRecords, 'ciphertext or record inventory changed');
+    reopened.lock();
+  } finally {
+    await store.retireConnection();
+  }
+}
+
+test('OBS-06 concurrent password changes can commit only once', async () => {
+  let observed = 0;
+  let release;
+  const bothRead = new Promise(resolve => { release = resolve; });
+  let armed = false;
+  class ConcurrentStore extends IndexedDbVaultStore {
+    async getMetadata() {
+      const metadata = await super.getMetadata();
+      if (armed) {
+        if (++observed === 2) release();
+        await bothRead;
+      }
+      return metadata;
+    }
+  }
+  const first = new ConcurrentStore();
+  const second = new ConcurrentStore();
+  try {
+    const firstVault = await attempt(first);
+    const secondVault = fresh(second);
+    await secondVault.unlock(password);
+    const originalRecords = await encryptedSnapshot(first);
+    const passwords = ['synthetic-first-replacement', 'synthetic-second-replacement'];
+    armed = true;
+    const outcomes = await Promise.allSettled([
+      firstVault.changePassword(password, passwords[0]),
+      secondVault.changePassword(password, passwords[1]),
+    ]);
+    equal(observed, 2);
+    equal(outcomes.filter(outcome => outcome.status === 'fulfilled').length, 1);
+    const winner = outcomes.findIndex(outcome => outcome.status === 'fulfilled');
+    firstVault.lock();
+    secondVault.lock();
+    await first.retireConnection();
+    await second.retireConnection();
+    await verifyReopenedArchive(originalRecords, passwords[winner], [password, passwords[1 - winner]]);
+  } finally {
+    await first.retireConnection();
+    await second.retireConnection();
+  }
+});
+
+test('OBS-06 revocation before transactional admission preserves credentials and ciphertext', async () => {
+  const store = new IndexedDbVaultStore();
+  try {
+    const vault = await attempt(store);
+    const originalRecords = await encryptedSnapshot(store);
+    const originalMetadata = snapshotMetadata(await store.getMetadata());
+    const replacement = 'synthetic-revoked-replacement';
+    let read = 0;
+    IDBObjectStore.prototype.get = function (...args) {
+      const request = get0.apply(this, args);
+      if (this.name === 'metadata' && this.transaction.mode === 'readwrite') {
+        request.addEventListener('success', () => {
+          read++;
+          vault.lock();
+        }, { once: true });
+      }
+      return request;
+    };
+    await reject(() => vault.changePassword(password, replacement));
+    equal(read, 1, 'revocation did not reach the real transaction boundary');
+    equal(vault.isUnlocked(), false);
+    IDBObjectStore.prototype.get = get0;
+    equal(snapshotMetadata(await store.getMetadata()), originalMetadata);
+    await store.retireConnection();
+    await verifyReopenedArchive(originalRecords, password, [replacement]);
+  } finally {
+    await store.retireConnection();
+  }
+});
 export const names=tests.map(t=>t.name);
 export async function run(i){try{await tests[i].fn();return {name:tests[i].name,pass:true}}catch(e){return {name:tests[i].name,pass:false,error:String(e),stack:e.stack}}finally{IDBObjectStore.prototype.put=put0;IDBObjectStore.prototype.get=get0;IDBObjectStore.prototype.clear=clear0}}

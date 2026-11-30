@@ -7,7 +7,7 @@ import {
   unwrapDataEncryptionKey,
   wrapDataEncryptionKey
 } from './cryptoPrimitives';
-import type { VaultStore } from './vaultStore';
+import { sameMetadata, type VaultStore } from './vaultStore';
 import type { VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
 export interface VaultWriteEntry {
@@ -18,6 +18,11 @@ export interface VaultWriteEntry {
 
 export class SecureVault {
   private sessionDek: CryptoKey | null = null;
+  private sessionRevision = 0;
+
+  private assertSessionRevision(revision: number): void {
+    if (revision !== this.sessionRevision) throw new Error('Sessione archivio revocata: vault bloccato.');
+  }
   private initialReservation: VaultMetadataV1 | null = null;
   private mutationTail: Promise<void> = Promise.resolve();
 
@@ -47,6 +52,7 @@ export class SecureVault {
   }
 
   async createStaging(password: string, assertAuthorized?: () => void): Promise<void> {
+    const revision = this.sessionRevision;
     assertAuthorized?.();
     const existing = await this.store.getMetadata();
     if (existing) {
@@ -79,11 +85,22 @@ export class SecureVault {
     };
 
     assertAuthorized?.();
-    if (this.reserveInitial) {
-      const reservation = structuredClone(metadata);
-      await this.reserveInitial(metadata);
-      this.initialReservation = reservation;
-    } else await this.store.putMetadata(metadata);
+    this.assertSessionRevision(revision);
+    const reserve = this.reserveInitial ?? this.store.claimInitialMetadata?.bind(this.store);
+    if (!reserve || !this.store.activateReservedMetadata || !this.store.discardReservedMetadata) {
+      throw new Error('Riserva atomica non disponibile.');
+    }
+    const reservation = structuredClone(metadata);
+    await reserve(metadata);
+    try {
+      assertAuthorized?.();
+      this.assertSessionRevision(revision);
+    } catch (error) {
+      try { await this.store.discardReservedMetadata(reservation); } catch { /* protected recovery */ }
+      throw error;
+    }
+    this.initialReservation = reservation;
+    this.assertSessionRevision(revision);
     this.sessionDek = dek;
   }
 
@@ -93,6 +110,8 @@ export class SecureVault {
   }
 
   async unlock(password: string): Promise<void> {
+    this.lock();
+    const revision = this.sessionRevision;
     const metadata = await this.store.getMetadata();
     if (!metadata) {
       throw new Error('Secure Local Vault non configurato.');
@@ -101,20 +120,27 @@ export class SecureVault {
       throw new Error(`Secure Local Vault in stato ${metadata.state}: non può essere usato come ACTIVE.`);
     }
 
+    let dek: CryptoKey;
     try {
       const kek = await deriveKeyEncryptionKey(password, metadata.salt);
-      this.sessionDek = await unwrapDataEncryptionKey(
+      dek = await unwrapDataEncryptionKey(
         metadata.wrappedDek,
         metadata.wrapIv,
         kek
       );
     } catch {
+      this.assertSessionRevision(revision);
       this.sessionDek = null;
       throw new Error('Password errata o metadata del vault manomesso.');
     }
+    const current = await this.store.getMetadata();
+    this.assertSessionRevision(revision);
+    if (!sameMetadata(current, metadata)) throw new Error('Metadata archivio non più attuale.');
+    this.sessionDek = dek;
   }
 
   lock(): void {
+    this.sessionRevision++;
     this.initialReservation = null;
     this.sessionDek = null;
   }
@@ -124,10 +150,14 @@ export class SecureVault {
   }
 
   async get<T>(key: VaultRecordKey): Promise<T | null> {
+    const revision = this.sessionRevision;
     const dek = this.requireUnlocked();
     const record = await this.store.getRecord(key);
+    this.assertSessionRevision(revision);
     if (!record) return null;
-    return decryptJsonRecord<T>(record, dek);
+    const value = await decryptJsonRecord<T>(record, dek);
+    this.assertSessionRevision(revision);
+    return value;
   }
 
   async put<T>(key: VaultRecordKey, value: T, schemaVersion = 1): Promise<void> {
@@ -135,23 +165,31 @@ export class SecureVault {
   }
 
   async putMany(entries: readonly VaultWriteEntry[], assertAuthorized?: () => void): Promise<void> {
+    const revision = this.sessionRevision;
     this.requireUnlocked();
     await this.enqueueMutation(async () => {
+      this.assertSessionRevision(revision);
       assertAuthorized?.();
       const dek = this.requireUnlocked();
       const records = await Promise.all(
         entries.map(entry => encryptJsonRecord(entry.key, entry.schemaVersion ?? 1, entry.value, dek))
       );
       assertAuthorized?.();
-      await this.store.putRecords(records);
+      this.assertSessionRevision(revision);
+      await this.store.putRecords(records, () => {
+        assertAuthorized?.();
+        this.assertSessionRevision(revision);
+      });
     });
   }
 
   async delete(key: VaultRecordKey): Promise<void> {
+    const revision = this.sessionRevision;
     this.requireUnlocked();
     await this.enqueueMutation(async () => {
+      this.assertSessionRevision(revision);
       this.requireUnlocked();
-      await this.store.deleteRecord(key);
+      await this.store.deleteRecord(key, () => this.assertSessionRevision(revision));
     });
   }
 
@@ -163,7 +201,7 @@ export class SecureVault {
   async activate(assertAuthorized?: () => void, onCommitInvoked?: () => void): Promise<void> {
     assertAuthorized?.();
     this.requireUnlocked();
-    if (this.reserveInitial && this.store.activateReservedMetadata && this.store.discardReservedMetadata) {
+    if (this.store.activateReservedMetadata && this.store.discardReservedMetadata) {
       const reservation = this.initialReservation;
       if (!reservation) throw new Error('Riserva iniziale non disponibile.');
       let invoked = false;
@@ -183,24 +221,13 @@ export class SecureVault {
       }
       return;
     }
-    const metadata = await this.store.getMetadata();
-    if (!metadata) {
-      throw new Error('Secure Local Vault non configurato.');
-    }
-    if (metadata.state !== 'STAGING') {
-      throw new Error(`Attivazione non ammessa per vault ${metadata.state}.`);
-    }
-
-    assertAuthorized?.();
-    onCommitInvoked?.();
-    await this.store.putMetadata({
-      ...metadata,
-      state: 'ACTIVE',
-      updatedAt: new Date().toISOString()
-    });
+    throw new Error('Attivazione atomica non disponibile.');
   }
 
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
+    const revision = this.sessionRevision;
+    await this.enqueueMutation(async () => {
+    this.assertSessionRevision(revision);
     const metadata = await this.store.getMetadata();
     if (!metadata || metadata.state !== 'ACTIVE') {
       throw new Error('Cambio password disponibile solo per vault ACTIVE.');
@@ -211,6 +238,7 @@ export class SecureVault {
       const oldKek = await deriveKeyEncryptionKey(oldPassword, metadata.salt);
       dek = await unwrapDataEncryptionKey(metadata.wrappedDek, metadata.wrapIv, oldKek);
     } catch {
+      this.assertSessionRevision(revision);
       throw new Error('Password corrente errata.');
     }
 
@@ -218,19 +246,24 @@ export class SecureVault {
     const newKek = await deriveKeyEncryptionKey(newPassword, salt);
     const wrapped = await wrapDataEncryptionKey(dek, newKek);
 
-    await this.store.putMetadata({
+    this.assertSessionRevision(revision);
+    const replacement: VaultMetadataV1 = {
       ...metadata,
       salt,
       wrappedDek: wrapped.wrappedKey,
       wrapIv: wrapped.iv,
       updatedAt: new Date().toISOString()
-    });
-
+    };
+    if (!this.store.replaceActiveMetadata) throw new Error('Cambio password atomico non disponibile.');
+    await this.store.replaceActiveMetadata(metadata, replacement, () => this.assertSessionRevision(revision));
+    this.assertSessionRevision(revision);
+    this.sessionRevision++;
     this.sessionDek = dek;
+    });
   }
 
   async discardStaging(): Promise<void> {
-    if (this.reserveInitial && this.store.discardReservedMetadata) {
+    if (this.store.discardReservedMetadata) {
       const reservation = this.initialReservation;
       try {
         if (!reservation || !await this.store.discardReservedMetadata(reservation)) {
@@ -241,16 +274,6 @@ export class SecureVault {
       }
       return;
     }
-    const metadata = await this.store.getMetadata();
-    if (!metadata) {
-      this.lock();
-      return;
-    }
-    if (metadata.state === 'ACTIVE') {
-      throw new Error('Un vault ACTIVE non può essere eliminato tramite discardStaging.');
-    }
-
-    await this.store.clearAll();
-    this.lock();
+    throw new Error('Scarto atomico non disponibile.');
   }
 }

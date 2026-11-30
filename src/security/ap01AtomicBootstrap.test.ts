@@ -10,7 +10,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { SecureVault } from './secureVault';
 import type { VaultMetadataV1 } from './vaultTypes';
-import type { VaultStore } from './vaultStore';
+import { sameMetadata, type VaultStore } from './vaultStore';
 
 type Shared = {
   metadata: VaultMetadataV1 | null;
@@ -44,7 +44,22 @@ function storeFor(shared: Shared) {
       }
       // This synchronous decision represents the single readwrite IDB
       // transaction implemented by the production claimInitialMetadata.
-      shared.metadata = candidate;
+      shared.metadata = structuredClone(candidate);
+    },
+    async activateReservedMetadata(expected: VaultMetadataV1, authorize?: () => void): Promise<void> {
+      authorize?.();
+      if (!shared.metadata || shared.metadata.state !== 'STAGING' || !sameMetadata(shared.metadata, expected)) {
+        throw new Error('AP-01: reservation no longer owned.');
+      }
+      shared.metadata = { ...shared.metadata, state: 'ACTIVE' };
+    },
+    async discardReservedMetadata(expected: VaultMetadataV1): Promise<boolean> {
+      if (!shared.metadata || shared.metadata.state !== 'STAGING' || !sameMetadata(shared.metadata, expected)) {
+        return false;
+      }
+      shared.metadata = null;
+      shared.records = 0;
+      return true;
     }
   };
   return store as typeof store & VaultStore;
