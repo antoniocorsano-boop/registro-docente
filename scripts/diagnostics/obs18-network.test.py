@@ -1,0 +1,114 @@
+"""Local protocol regressions; real loopback TCP, simulated Android transport."""
+import importlib.util
+import pathlib
+import re
+import socket
+import subprocess
+import threading
+import unittest
+from unittest.mock import patch
+
+here = pathlib.Path(__file__).parent
+spec = importlib.util.spec_from_file_location('obs18', here / 'obs18-network.py')
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+
+class Protocol(unittest.TestCase):
+    def setUp(self):
+        self.server = m.Canary()
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def reply(self, args, *, exchange=False, echoed=False, rc=0, guest_rc=0, start=True, end=True, stderr=''):
+        token = re.search(r"printf '%s\\n' ([0-9a-f]{32});", args[-1]).group(1)
+        if exchange:
+            with socket.create_connection(self.server.server_address, timeout=2) as connection:
+                connection.sendall((token+'\n').encode())
+                with connection.makefile('rb') as stream:
+                    assert stream.readline().decode().strip() == token
+        stdout = ('OBS18_NC_START\n' if start else '') + (token+'\n' if echoed else '') + (f'OBS18_NC_EXIT:{guest_rc}\n' if end else '')
+        return subprocess.CompletedProcess(args, rc, stdout, stderr)
+
+    def sample(self, **kw):
+        with patch.object(m,'run',side_effect=lambda *args,**unused: self.reply(args,**kw)):
+            return m.attempt_canary(self.server)
+
+    def accepted(self, expected, **kw):
+        report={}
+        with patch.object(m,'run',side_effect=lambda *args,**unused: self.reply(args,**kw)), patch.object(m.time,'sleep'):
+            return m.canary(self.server,expected,report,'positiveBefore' if expected else 'negativeBefore')
+
+    def test_host_real_tcp(self):
+        self.assertTrue(m.host_control(self.server))
+
+    def test_valid_exchange(self):
+        self.assertTrue(self.accepted(True,exchange=True,echoed=True))
+
+    def test_valid_exchange_despite_nc_exit(self):
+        self.assertTrue(self.accepted(True,exchange=True,echoed=True,guest_rc=1))
+
+    def test_echo_without_host_rejected(self):
+        with self.assertRaises(RuntimeError): self.accepted(True,echoed=True)
+
+    def test_host_without_echo_rejected(self):
+        with self.assertRaises(RuntimeError): self.accepted(True,exchange=True)
+
+    def test_missing_exit_rejected(self):
+        with self.assertRaises(RuntimeError): self.accepted(False,end=False,guest_rc=1)
+
+    def test_unsupported_nc_rejected(self):
+        with self.assertRaisesRegex(RuntimeError,'NC_UNSUPPORTED'): self.accepted(False,guest_rc=1,stderr='nc: invalid option')
+
+    def test_adb_failure_rejected(self):
+        with self.assertRaisesRegex(RuntimeError,'ADB_TRANSPORT_FAILED'): self.accepted(False,rc=1,guest_rc=1)
+
+    def test_timeout_not_counted_as_block(self):
+        with patch.object(m,'run',side_effect=subprocess.TimeoutExpired('adb',18)), self.assertRaisesRegex(RuntimeError,'ADB_TIMEOUT'):
+            m.canary(self.server,False,{},'negativeBefore')
+
+    def test_valid_denied_control(self):
+        self.assertTrue(self.accepted(False,guest_rc=1,stderr='Connection timed out'))
+
+    def test_leak_rejected_even_without_guest_echo(self):
+        with self.assertRaises(RuntimeError): self.accepted(False,exchange=True,guest_rc=1)
+
+    def test_zero_exit_no_exchange_rejected(self):
+        with self.assertRaises(RuntimeError): self.accepted(False,guest_rc=0)
+
+    def test_positive_retries_bounded(self):
+        report={}
+        with patch.object(m,'run',side_effect=lambda *a,**k:self.reply(a,guest_rc=1,stderr='Connection refused')) as run, patch.object(m.time,'sleep'), self.assertRaisesRegex(RuntimeError,'TCP_REFUSED'):
+            m.canary(self.server,True,report,'positiveBefore')
+        self.assertEqual(run.call_count,3)
+        self.assertEqual(len(report['canaryDiagnostics']['positiveBefore']),3)
+
+    def test_negative_never_retried(self):
+        with patch.object(m,'run',side_effect=lambda *a,**k:self.reply(a,guest_rc=0)) as run, self.assertRaises(RuntimeError):
+            m.canary(self.server,False,{},'negativeBefore')
+        self.assertEqual(run.call_count,1)
+
+    def test_targeted_guard_and_generic_guard_required(self):
+        port=12345; target=m.target_text(port)
+        for rows, expected in [([target,m.RULE_TEXT],True),([m.RULE_TEXT,target],False),([target],False),([target,m.RULE_TEXT,target],False),(['-A OUTPUT -j ACCEPT',target,m.RULE_TEXT],False)]:
+            with self.subTest(rows=rows),patch.object(m,'rules',return_value=rows):
+                self.assertEqual(m.guarded('iptables',port),expected)
+
+    def test_targeted_counter_not_generic(self):
+        with patch.object(m,'firewall',return_value='num pkts bytes target\n1 0 0 DROP all -- * *\n2 97 4000 DROP all -- * !lo'),patch.object(m,'guarded',return_value=True):
+            self.assertEqual(m.counter('iptables',12345),0)
+
+    def test_counter_rejects_bad_guard(self):
+        with patch.object(m,'firewall',return_value='1 7 400 DROP all -- * *'),patch.object(m,'guarded',return_value=False),self.assertRaises(RuntimeError):
+            m.counter('iptables',12345)
+
+    def test_startup_contract(self):
+        valid=dict(candidate=m.CANDIDATE,api=32,mode='startup-only',trial=1,syntheticOnly=True,productionRelease=False,fullF2Qualified=False,setupHome=True,coldAuthenticatedHome=True,forcedStop=True,absenceSamples=2)
+        m.validate_startup(valid,m.CANDIDATE,32)
+        for key in valid:
+            invalid=valid.copy(); del invalid[key]
+            with self.subTest(key=key),self.assertRaises(RuntimeError):m.validate_startup(invalid,m.CANDIDATE,32)
+
+if __name__=='__main__': unittest.main(verbosity=2)

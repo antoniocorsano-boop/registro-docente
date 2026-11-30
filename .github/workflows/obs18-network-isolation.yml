@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/obs18-network-isolation.yml'
       - 'scripts/diagnostics/obs18-network.py'
+      - 'scripts/diagnostics/obs18-network.test.py'
 permissions:
   contents: read
 concurrency:
@@ -35,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: control
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Checkout frozen qualified candidate without credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -50,8 +51,14 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/obs18-network-isolation
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git -C ../control rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C ../control rev-parse HEAD^)" = "$CANDIDATE_SHA"
-          test "$(git -C ../control diff --name-only HEAD^ HEAD)" = $'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py'
+          test "$(git -C ../control rev-parse HEAD^)" = b43189adf7708f465dd2ea9dea69e5b11f73489b
+          test "$(git -C ../control rev-parse HEAD^^)" = "$CANDIDATE_SHA"
+          expected=$'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py\nscripts/diagnostics/obs18-network.test.py'
+          test "$(git -C ../control diff --name-only HEAD^ HEAD)" = "$expected"
+          test "$(git -C ../control diff --name-only "$CANDIDATE_SHA" HEAD)" = "$expected"
+      - name: Require supplemental protocol contracts before Android build
+        shell: bash
+        run: python3 ../control/scripts/diagnostics/obs18-network.test.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
