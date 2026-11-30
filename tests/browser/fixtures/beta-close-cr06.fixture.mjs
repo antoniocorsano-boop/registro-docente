@@ -71,11 +71,32 @@ test('migration preserves source on confirmed abort and can then retry', async (
     await store.retireConnection();
   }
 });
+async function openExistingPhysicalVault() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('registro-docente-secure-vault');
+    request.onupgradeneeded = () => request.transaction.abort();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
 async function encryptedSnapshot(store) {
-  return await Promise.all((await store.listRecordKeys()).sort().map(async key => {
-    const record = await store.getRecord(key);
-    return [key, record.recordKey, record.schemaVersion, [...record.iv], [...new Uint8Array(record.ciphertext)]];
-  }));
+  const logical = (await store.listRecordKeys()).sort();
+  const db = await openExistingPhysicalVault();
+  try {
+    const tx = db.transaction('records', 'readonly');
+    const done = txDone(tx);
+    const records = tx.objectStore('records');
+    const keys = records.getAllKeys(), values = records.getAll();
+    await done;
+    // IndexedDB returns keys and values in the same key order in one transaction.
+    equal(keys.result, logical, 'physical record inventory differs from logical inventory');
+    equal(values.result.length, logical.length, 'physical record inventory length differs');
+    return keys.result.map((key, index) => {
+      const record = values.result[index];
+      equal(record.recordKey, key, 'physical record key mismatch');
+      return [key, record.recordKey, record.schemaVersion, [...record.iv], [...new Uint8Array(record.ciphertext)]];
+    });
+  } finally { db.close(); }
 }
 
 async function verifyReopenedArchive(expectedRecords, validPassword, invalidPasswords) {
@@ -162,6 +183,42 @@ test('OBS-06 revocation before transactional admission preserves credentials and
   } finally {
     await store.retireConnection();
   }
+});
+test('OBS-24 throwing activation hook retains exact owner for physical discard', async () => {
+  const store = new IndexedDbVaultStore();
+  try {
+    const vault = await stage(store);
+    const before = snapshotMetadata(await store.getMetadata());
+    let activeWrites = 0, hooks = 0;
+    IDBObjectStore.prototype.put = function (v, ...args) {
+      if (this.name === 'metadata' && v?.state === 'ACTIVE') activeWrites++;
+      return put0.call(this, v, ...args);
+    };
+    await reject(() => vault.activate(auth, () => { hooks++; throw Error('synthetic precommit hook'); }), /synthetic precommit hook/);
+    equal(hooks, 1); equal(activeWrites, 0); equal(vault.isUnlocked(), false);
+    equal(snapshotMetadata(await store.getMetadata()), before);
+    await inspect(store, 'STAGING', 2);
+    await vault.discardStaging();
+    await inspect(store, null, 0);
+  } finally { await store.retireConnection(); }
+});
+test('OBS-24 encrypted snapshot rejects unknown physical record', async () => {
+  const store = new IndexedDbVaultStore();
+  try {
+    await attempt(store);
+    const before = await encryptedSnapshot(store);
+    const db = await openExistingPhysicalVault();
+    try {
+      const record = await store.getRecord('appData');
+      // Synthetic unexpected key, bypass the logical key filter only in this test.
+      const insert = db.transaction('records', 'readwrite');
+      const inserted = txDone(insert);
+      insert.objectStore('records').put({ ...record, recordKey: 'synthetic-unknown-record' });
+      await inserted;
+      equal((await store.listRecordKeys()).length, before.length, 'logical filter should hide unknown key');
+      await reject(() => encryptedSnapshot(store), /physical record inventory/);
+    } finally { db.close(); }
+  } finally { await store.retireConnection(); }
 });
 export const names=tests.map(t=>t.name);
 export async function run(i){try{await tests[i].fn();return {name:tests[i].name,pass:true}}catch(e){return {name:tests[i].name,pass:false,error:String(e),stack:e.stack}}finally{IDBObjectStore.prototype.put=put0;IDBObjectStore.prototype.get=get0;IDBObjectStore.prototype.clear=clear0}}

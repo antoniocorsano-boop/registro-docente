@@ -410,9 +410,11 @@ describe('S-R02 revocable candidate legacy migration', () => {
         if (value?.state === 'STAGING') auth.revoke();
         return value;
       }
-      override async putMetadata(metadata: VaultMetadataV1) {
-        if (metadata.state === 'ACTIVE') this.activeWrites++;
-        await super.putMetadata(metadata);
+      override async activateReservedMetadata(expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void) {
+        await super.activateReservedMetadata(expected, assertAuthorized, () => {
+          this.activeWrites++;
+          onCommitInvoked?.();
+        });
       }
     }
     const store = new ActivationReadStore();
@@ -436,9 +438,11 @@ describe('S-R02 revocable candidate legacy migration', () => {
         if (value?.state === 'STAGING') values.set(STORAGE_KEY, JSON.stringify({classes: [], currentClassId: 'synthetic-change'}));
         return value;
       }
-      override async putMetadata(metadata: VaultMetadataV1) {
-        if (metadata.state === 'ACTIVE') this.activeWrites++;
-        await super.putMetadata(metadata);
+      override async activateReservedMetadata(expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void) {
+        await super.activateReservedMetadata(expected, assertAuthorized, () => {
+          this.activeWrites++;
+          onCommitInvoked?.();
+        });
       }
     }
     const store = new ChangedSourceStore();

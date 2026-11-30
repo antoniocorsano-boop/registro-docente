@@ -3564,6 +3564,7 @@
         "src/App.tsx",
         "src/components/PrivacyView.tsx",
         "src/security/secureAppStorage.ts",
+        "src/security/assessmentRestorePolicy.ts",
         "src/security/ap02V7OperationalBackup.test.ts",
         "src/security/ap02F1HistoricalRestore.test.ts",
         "tests/browser/ap02-f2-android-v7-ui.spec.cjs",
@@ -3611,13 +3612,17 @@
       "impactPaths": [
         "src/components/SecureRegistroRoot.tsx",
         "src/security/secureVault.ts",
+        "src/security/vaultStore.ts",
+        "tests/browser/ap01-initial-reservation.spec.cjs",
         "src/security/ap01AtomicBootstrap.test.ts",
         "qualification/invariants.v1.json"
       ],
       "tests": [
         "src/security/ap01AtomicBootstrap.test.ts"
       ],
-      "browserSmoke": []
+      "browserSmoke": [
+        "tests/browser/ap01-initial-reservation.spec.cjs"
+      ]
     },
     {
       "id": "OBS-06-PASSWORD-I01",

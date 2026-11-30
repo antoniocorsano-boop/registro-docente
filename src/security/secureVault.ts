@@ -242,8 +242,8 @@ export class SecureVault {
           this.requireUnlocked();
           if (this.initialReservation !== reservation) throw new Error('Riserva iniziale non più attuale.');
         }, () => {
-          invoked = true;
           onCommitInvoked?.();
+          invoked = true;
         });
         const active = await this.store.getMetadata();
         if (!active || !sameMetadata(active, { ...reservation, state: 'ACTIVE', updatedAt: active.updatedAt }) || this.initialReservation !== reservation) throw new Error('Metadata archivio non più attuale.');

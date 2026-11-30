@@ -99,14 +99,31 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               # OBS-10 tree remains the mandatory predecessor; no runtime or
               # workflow modification is permitted in this suffix.
               obs10=0c502802ef5e207f0130d00153736abbee772343
-              obs10_head="$CANDIDATE_SHA"
-              if test "$CANDIDATE_SHA" != "$obs10" &&
-                 git merge-base --is-ancestor "$obs10" "$CANDIDATE_SHA"; then
-                check_delta "$obs10" "$CANDIDATE_SHA" \
+              obs15=e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+              obs15_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs15" && git merge-base --is-ancestor "$obs15" "$CANDIDATE_SHA"; then
+                obs24_paths=(
+                  qualification/invariants.v1.json
+                  src/security/legacyMigration.test.ts
+                  src/security/secureVault.test.ts
+                  src/security/secureVault.ts
+                  tests/browser/beta-close-cr06.spec.cjs
+                  tests/browser/fixtures/beta-close-cr06.fixture.mjs
+                )
+                test "$(git rev-parse "$obs15^{tree}")" = b2948cf6e1601b1bf9dda1c0f8ffccb1fdaff8a3
+                check_delta "$obs15" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs24_paths[@]}"
+                obs24_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs24_paths[@]}" | sha256sum)
+                test "${obs24_digest%% *}" = 9a728c6881061b19e152e73640f0b501df9622db684cef0fd5ed7bb5c2f6c4c8
+                obs15_head="$obs15"
+              fi
+              obs10_head="$obs15_head"
+              if test "$obs15_head" != "$obs10" &&
+                 git merge-base --is-ancestor "$obs10" "$obs15_head"; then
+                check_delta "$obs10" "$obs15_head" \
                   scripts/diagnostics/android-r3-admission.sh \
                   tests/browser/ap01-initial-reservation.spec.cjs
                 test "$(git rev-parse "$obs10^{tree}")" = f5733e891e66c52b9860476242a87b0a74c02006
-                test "$(git ls-tree "$CANDIDATE_SHA" -- tests/browser/ap01-initial-reservation.spec.cjs)" = \
+                test "$(git ls-tree "$obs15_head" -- tests/browser/ap01-initial-reservation.spec.cjs)" = \
                   "$(printf '100644 blob %s\t%s' '53df7bd8a58f7dffb47f376a1c39ae19c5c8b240' tests/browser/ap01-initial-reservation.spec.cjs)"
                 # The admission script's own blob remains subject to the
                 # independent governance verifier, as in previous suffixes.

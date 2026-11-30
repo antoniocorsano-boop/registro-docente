@@ -209,6 +209,23 @@ describe('SEC-1 SecureVault lifecycle', () => {
     await expect(retryVault.activate()).rejects.toThrow('bloccato');
   });
 
+  test('OBS-24 throwing precommit hook preserves only the exact owned staging reservation for cleanup', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.createStaging('synthetic-obs24-password');
+    await vault.put('appData', { synthetic: true });
+    const owned = await store.getMetadata();
+    let hooks = 0;
+    await expect(vault.activate(undefined, () => { hooks++; throw new Error('synthetic hook failure'); })).rejects.toThrow('synthetic hook failure');
+    expect(hooks).toBe(1);
+    expect(vault.isUnlocked()).toBe(false);
+    expect(await store.getMetadata()).toEqual(owned);
+    expect(await store.listRecordKeys()).toEqual(['appData']);
+    await vault.discardStaging();
+    expect(await store.getMetadata()).toBeNull();
+    expect(await store.listRecordKeys()).toEqual([]);
+  });
+
   test('changes password by rewrapping the DEK without reciphering records', async () => {
     const store = new MemoryVaultStore();
     const vault = new SecureVault(store);
