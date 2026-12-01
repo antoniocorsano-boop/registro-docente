@@ -2,7 +2,7 @@
 """Dedicated disposable Android emulator only. No product changes, no Internet probe."""
 import hashlib, json, os, pathlib, re, secrets, socket, socketserver, subprocess, threading, time
 
-CANDIDATE = '80b9a4ceccf383b592b8be5966dcfda441c28563'
+CANDIDATE = '8c28e74d7c2fbbcf1f156e0fe985af5cdc843f2c'
 RULE = ['!', '-o', 'lo', '-j', 'DROP']
 RULE_TEXT = '-A OUTPUT ! -o lo -j DROP'
 TOOLS = ('iptables', 'ip6tables')

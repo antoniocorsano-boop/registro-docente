@@ -1,4 +1,4 @@
-name: OBS-29 — Android network isolation supplement
+name: OBS-41 — Android network isolation supplement
 on:
   push:
     branches: [qa/obs18-network-isolation]
@@ -19,12 +19,12 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        api: [32]
+        api: [32, 36]
     defaults:
       run:
         working-directory: candidate
     env:
-      CANDIDATE_SHA: 80b9a4ceccf383b592b8be5966dcfda441c28563
+      CANDIDATE_SHA: 8c28e74d7c2fbbcf1f156e0fe985af5cdc843f2c
       AP02_API: ${{ matrix.api }}
       AP02_STARTUP_ONLY: 'true'
       Q4_TRIAL: '1'
@@ -36,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: control
-          fetch-depth: 5
+          fetch-depth: 6
           persist-credentials: false
       - name: Checkout frozen qualified candidate without credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -52,13 +52,15 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/obs18-network-isolation
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git -C ../control rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C ../control rev-parse HEAD^)" = 0fb8c749c232a4c2962af508dc5762765ebef075
-          test "$(git -C ../control rev-parse HEAD^^^^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
-          test "$(git rev-parse HEAD^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
-          test "$(git rev-parse HEAD^{tree})" = 601288b5380665bd3d34a6b63e393581c894e974
+          test "$(git -C ../control rev-parse HEAD^)" = f9f6950b635248df2d1414011a4af502bffb53e9
+          test "$(git -C ../control rev-parse HEAD^^^^^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+          test "$(git rev-parse HEAD^)" = 669f428a403db5f8cee6edf8ea1802be4cd7178f
+          test "$(git rev-parse HEAD^{tree})" = 8fd86d23477fd805466f29a3fef7d685513e1503
           expected=$'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py\nscripts/diagnostics/obs18-network.test.py'
-          test "$(git -C ../control diff --name-only HEAD^ HEAD)" = "$expected"
-          test "$(git -C ../control diff --name-only HEAD^^^^ HEAD)" = "$expected"
+          delta=$'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py'
+          test "$(git -C ../control diff --name-only HEAD^ HEAD)" = "$delta"
+          test "$(git -C ../control rev-parse HEAD:scripts/diagnostics/obs18-network.test.py)" = f349615c8bc05141cc385752adaf880c6b0fe68c
+          test "$(git -C ../control diff --name-only HEAD^^^^^ HEAD)" = "$expected"
       - name: Require supplemental protocol contracts before Android build
         shell: bash
         run: python3 ../control/scripts/diagnostics/obs18-network.test.py
