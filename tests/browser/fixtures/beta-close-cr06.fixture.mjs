@@ -402,3 +402,5 @@ export async function run(i){try{await tests[i].fn();return {name:tests[i].name,
 export { names as obs50Names, run as runObs50 } from './obs50-transaction.fixture.mjs';
 export { names as obs49ReadNames, run as runObs49Read } from './obs49-read.fixture.mjs';
 export { names as obs49AuthNames, run as runObs49Auth } from './obs49-auth.fixture.mjs';
+
+export { obs51Names, runObs51, obs52Names, runObs52 } from './obs50-transaction.fixture.mjs';

@@ -37,6 +37,8 @@ for (const group of [
   { title: 'OBS-49 DB1 read and revocation', names: 'obs49ReadNames', run: 'runObs49Read', count: 5 },
   { title: 'OBS-49 DB1 authentication and password replacement', names: 'obs49AuthNames', run: 'runObs49Auth', count: 4 },
   { title: 'OBS-50 DB1 read completion, DB2 and migration', names: 'obs50Names', run: 'runObs50', count: 19 },
+  { title: 'OBS-51 DB1 mutation and recovery boundaries', names: 'obs51Names', run: 'runObs51', count: 20 },
+  { title: 'OBS-52 migration ownership and password fence', names: 'obs52Names', run: 'runObs52', count: 6 },
 ]) {
   test(group.title, async ({ browser }) => {
     test.setTimeout(180_000);

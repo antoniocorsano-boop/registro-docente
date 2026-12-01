@@ -3641,6 +3641,31 @@
       ]
     },
     {
+      "id": "OBS-52-MIGRATION-QUALIFICATION-I01",
+      "owner": "OBS-52",
+      "statement": "The existing CR06 gate preserves all 65 previously consolidated physical scenarios and additionally exercises the 20 OBS-51 and six OBS-52 scenarios on isolated browser storage. Two supervised migration owners may not both upgrade; changed credentials invalidate a stale grant; foreign write, activation and discard during legacy STAGING are refused; source bytes survive pre-admission revocation and owned cleanup. Synthetic adapters attest only logical session, reset, ownership and coordinator boundaries, not physical durability. V7 recovery rotation is distinct from ordinary password change. No release authorization follows from local evidence.",
+      "impactPaths": [
+        "src/security/secureVault.test.ts",
+        "src/security/val01MigrationSessionBoundary.test.ts",
+        "src/security/obs51SyntheticLifecycle.test.ts",
+        "src/security/syntheticVaultLifecycle.test-helper.ts",
+        "tests/browser/beta-close-cr06.spec.cjs",
+        "tests/browser/fixtures/beta-close-cr06.fixture.mjs",
+        "tests/browser/fixtures/obs50-transaction.fixture.mjs",
+        "tests/browser/val01-s6d-db2-persistence.spec.cjs",
+        "qualification/invariants.v1.json"
+      ],
+      "tests": [
+        "src/security/secureVault.test.ts",
+        "src/security/val01MigrationSessionBoundary.test.ts",
+        "src/security/obs51SyntheticLifecycle.test.ts"
+      ],
+      "browserSmoke": [
+        "tests/browser/beta-close-cr06.spec.cjs",
+        "tests/browser/val01-s6d-db2-persistence.spec.cjs"
+      ]
+    },
+    {
       "id": "OBS-50-READ-COMPLETION-I01",
       "owner": "OBS-50",
       "statement": "DB1 metadata, record and key inventory reads await both the request and its readonly transaction completion. A read aborted after request success must not publish the result, authorize migration activation or allow removal of legacy source. On failure preserve the original source and permit authorized retry; DB2 existing-session guarded operations, physical inventory and exact migration ownership remain protected. Local evidence is not admission.",

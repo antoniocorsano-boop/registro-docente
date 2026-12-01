@@ -106,8 +106,27 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               obs36=669f428a403db5f8cee6edf8ea1802be4cd7178f
               obs39=8c28e74d7c2fbbcf1f156e0fe985af5cdc843f2c
               obs44=d3cadb5088673a36ceed0c399b19f8887e944689
-              obs44_head="$CANDIDATE_SHA"
-              if test "$CANDIDATE_SHA" != "$obs44" && git merge-base --is-ancestor "$obs44" "$CANDIDATE_SHA"; then
+              obs50=3a00415af0c703b5d22a8ae4beb36ae987a4d873
+              obs50_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs50" && git merge-base --is-ancestor "$obs50" "$CANDIDATE_SHA"; then
+                obs52_paths=(
+                  qualification/invariants.v1.json
+                  src/security/obs51SyntheticLifecycle.test.ts
+                  src/security/secureVault.test.ts
+                  src/security/val01MigrationSessionBoundary.test.ts
+                  tests/browser/beta-close-cr06.spec.cjs
+                  tests/browser/fixtures/beta-close-cr06.fixture.mjs
+                  tests/browser/fixtures/obs50-transaction.fixture.mjs
+                )
+                test "$(git rev-parse "$obs50^{tree}")" = 1cf4427adbf350fa00e436429c673ee35c04ef89
+                check_delta "$obs50" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs52_paths[@]}"
+                obs52_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs52_paths[@]}" | sha256sum)
+                test "${obs52_digest%% *}" = 4145fce706f2f2883bc0a37e3cd75438e7a01512251658df96d78f7df5680a4b
+                # Bind this verifier's own blob in the independent governance policy.
+                obs50_head="$obs50"
+              fi
+              obs44_head="$obs50_head"
+              if test "$obs50_head" != "$obs44" && git merge-base --is-ancestor "$obs44" "$obs50_head"; then
                 obs50_paths=(
                   qualification/invariants.v1.json
                   src/security/planningPersistence.test.ts
@@ -122,8 +141,8 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                   tests/browser/fixtures/obs50-transaction.fixture.mjs
                 )
                 test "$(git rev-parse "$obs44^{tree}")" = 43e18d0b8282565e454764acaab8a8edf9822ea6
-                check_delta "$obs44" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs50_paths[@]}"
-                obs50_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs50_paths[@]}" | sha256sum)
+                check_delta "$obs44" "$obs50_head" scripts/diagnostics/android-r3-admission.sh "${obs50_paths[@]}"
+                obs50_digest=$(git ls-tree -r "$obs50_head" -- "${obs50_paths[@]}" | sha256sum)
                 test "${obs50_digest%% *}" = 870dc7ac929233ad9baf9627d1577d6332585590fd8da27042ebe30d376534c1
                 # The independent governance verifier must bind this script's own blob.
                 obs44_head="$obs44"

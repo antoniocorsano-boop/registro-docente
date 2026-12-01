@@ -102,4 +102,11 @@ describe('VAL-01 D1b.4b isolated migration session boundary',()=>{
     expect(await run(createMigrationSessionBoundary(g.ports))).toBe('blocked-reopen-required');
     expect(g.events).not.toContain('migrate');
   });
+  test('OBS-52 an inspected terminal attempt requires a fresh logical owner; old coordinator remains sealed',async()=>{
+    const old=fixture();old.ports.migration.migrate=async()=>{throw Error('synthetic uncertain outcome');};
+    const first=createMigrationSessionBoundary(old.ports);expect(await run(first)).toBe('inspect-reopen-required');expect(await run(first)).toBe('not-started');await expect(old.queue.enqueueTask(()=>1)).rejects.toThrow();
+    // The classification port models a fresh inspection, not proof of actual durable rollback.
+    const fresh=fixture();const second=createMigrationSessionBoundary(fresh.ports);expect(await run(second)).toBe('migrated-reopen-required');expect(fresh.events).toEqual(['classify','read','prepare','confirm','retire','migrate','invalidate']);expect(await run(second)).toBe('not-started');expect(await run(first)).toBe('not-started');
+  });
+
 });

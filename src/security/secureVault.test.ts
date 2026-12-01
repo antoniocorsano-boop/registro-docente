@@ -538,3 +538,119 @@ describe('OBS-05 R25', () => {
     expect(await vault.get('meta')).toEqual({ synthetic: 1 });
   });
 });
+
+// OBS-52: logical session boundaries over the existing memory adapter.
+// A fresh SecureVault is not a new IndexedDB connection or process restart.
+describe('OBS-52 synthetic session boundaries', () => {
+  const password = 'synthetic-obs52';
+  function deferred() {
+    let release!: () => void;
+    const promise = new Promise<void>(resolve => { release = resolve; });
+    return {promise, release};
+  }
+  test('two authenticated instances read independently; revoked pending read never delivers', async () => {
+    const entered = deferred(), release = deferred();
+    class ReadBarrier extends MemoryVaultStore {
+      holdNext = false;
+      override async getRecord(key: VaultRecordKey) {
+        const record = await super.getRecord(key);
+        if (this.holdNext) { this.holdNext = false; entered.release(); await release.promise; }
+        return record;
+      }
+    }
+    const store = new ReadBarrier(), a = new SecureVault(store), b = new SecureVault(store);
+    await a.initializeActive(password); await a.put('meta', {changes:52}); await b.unlock(password);
+    const image = structuredClone(await store.getRecord('meta'));
+    store.holdNext = true;
+    const pending = a.get('meta').then(value => ({value}), error => ({error:String(error)}));
+    await entered.promise;
+    try { a.lock(); await expect(b.get('meta')).resolves.toEqual({changes:52}); }
+    finally { release.release(); }
+    expect(await pending).toHaveProperty('error'); expect(a.isUnlocked()).toBe(false); expect(b.isUnlocked()).toBe(true);
+    expect(await store.getRecord('meta')).toEqual(image);
+    const fresh = new SecureVault(store); await fresh.unlock(password); await expect(fresh.get('meta')).resolves.toEqual({changes:52});
+  });
+  test('failed adapter read never returns data; fresh authentication can read unchanged record', async () => {
+    class RejectRead extends MemoryVaultStore {
+      failNext = false;
+      override async getRecord(key: VaultRecordKey) {
+        if (this.failNext) { this.failNext=false; throw Error('synthetic read failure'); }
+        return super.getRecord(key);
+      }
+    }
+    const store=new RejectRead(), a=new SecureVault(store);
+    await a.initializeActive(password); await a.put('meta',{changes:52}); const image=structuredClone(await store.getRecord('meta'));
+    store.failNext=true; await expect(a.get('meta')).rejects.toThrow('synthetic read failure');
+    expect(await store.getRecord('meta')).toEqual(image); a.lock();
+    const b=new SecureVault(store); await b.unlock(password); await expect(b.get('meta')).resolves.toEqual({changes:52});
+  });
+  test('revocation at last metadata read during unlock rejects stale authentication but independent owner remains valid', async () => {
+    const entered=deferred(),release=deferred();
+    class UnlockBarrier extends MemoryVaultStore {
+      remaining=0;
+      override async getMetadata(){const m=await super.getMetadata(); if(this.remaining>0&&--this.remaining===0){entered.release();await release.promise;}return m;}
+    }
+    const store=new UnlockBarrier(),a=new SecureVault(store),b=new SecureVault(store);await a.initializeActive(password);await a.put('meta',{changes:52});a.lock();
+    const before=structuredClone(await store.getMetadata());store.remaining=2;
+    const pending=a.unlock(password).then(()=>true,()=>false);await entered.promise;
+    try{a.lock();await b.unlock(password);expect(b.isUnlocked()).toBe(true);}finally{release.release();}
+    expect(await pending).toBe(false);expect(a.isUnlocked()).toBe(false);expect(await store.getMetadata()).toEqual(before);await expect(b.get('meta')).resolves.toEqual({changes:52});
+  });
+  test('single, batch and deletion persist across fresh logical vault instances; locked delete never reaches adapter',async()=>{
+    class DeleteProbe extends MemoryVaultStore {
+      deletes=0; rejectNext=false;
+      override async deleteRecord(key:VaultRecordKey,authorized?:()=>void){this.deletes++;if(this.rejectNext){this.rejectNext=false;throw Error('synthetic delete failure');}await super.deleteRecord(key,authorized);}
+    }
+    const s=new DeleteProbe(),a=new SecureVault(s);await a.initializeActive(password);await a.put('meta',{changes:52});a.lock();
+    await expect(a.delete('meta')).rejects.toThrow('bloccato');expect(s.deletes).toBe(0);
+    const b=new SecureVault(s);await b.unlock(password);await expect(b.get('meta')).resolves.toEqual({changes:52});
+    await b.putMany([{key:'meta',value:{changes:53}},{key:'appData',value:{synthetic:true}}]);b.lock();
+    const c=new SecureVault(s);await c.unlock(password);await expect(c.get('meta')).resolves.toEqual({changes:53});await expect(c.get('appData')).resolves.toEqual({synthetic:true});
+    const before=structuredClone(await s.getRecord('meta'));s.rejectNext=true;await expect(c.delete('meta')).rejects.toThrow('synthetic delete failure');expect(await s.getRecord('meta')).toEqual(before);await c.delete('meta');c.lock();
+    const d=new SecureVault(s);await d.unlock(password);await expect(d.get('meta')).resolves.toBeNull();await expect(d.get('appData')).resolves.toEqual({synthetic:true});expect(s.deletes).toBe(2);
+  });
+  test('adapter without recovery capability refuses competing attempts and preserves owned staging', async()=>{
+    const store=new MemoryVaultStore(),owner=new SecureVault(store),a=new SecureVault(store),b=new SecureVault(store);
+    await owner.createStaging(password);await owner.put('meta',{changes:52});const before=structuredClone(await store.getMetadata()),record=structuredClone(await store.getRecord('meta'));let verify=0;
+    const [x,y]=await Promise.allSettled([a.recoverStaging(password,async()=>{verify++;},()=>{}),b.discardIncompleteStaging(password,()=>{})]);
+    expect(x.status).toBe('rejected');expect(y.status).toBe('rejected');expect(verify).toBe(0);expect(a.isUnlocked()).toBe(false);expect(b.isUnlocked()).toBe(false);expect(await store.getMetadata()).toEqual(before);expect(await store.getRecord('meta')).toEqual(record);
+    await owner.discardStaging();expect(await store.getMetadata()).toBeNull();expect(await store.listRecordKeys()).toEqual([]);
+    const fresh=new SecureVault(store);await fresh.initializeActive(password);expect(fresh.isUnlocked()).toBe(true);
+  });
+  test('revocation after encryption prevents single-write adapter admission',async()=>{
+    const entered=deferred(),release=deferred(),store=new MemoryVaultStore(),vault=new SecureVault(store);
+    await vault.initializeActive(password);await vault.put('meta',{changes:52});const image=structuredClone(await store.getRecord('meta')),calls=store.putRecordsCalls;
+    const encrypt=crypto.subtle.encrypt;
+    crypto.subtle.encrypt=async function(...args:Parameters<SubtleCrypto['encrypt']>){const data=await encrypt.apply(this,args);entered.release();await release.promise;return data;};
+    const pending=vault.put('meta',{changes:53}).then(()=>true,()=>false);
+    try{await entered.promise;vault.lock();release.release();expect(await pending).toBe(false);expect(store.putRecordsCalls).toBe(calls);expect(await store.getRecord('meta')).toEqual(image);}
+    finally{crypto.subtle.encrypt=encrypt;release.release();}
+    const fresh=new SecureVault(store);await fresh.unlock(password);await expect(fresh.get('meta')).resolves.toEqual({changes:52});
+  });
+  test('logical reopen distinguishes staging, active and discarded reservations',async()=>{
+    const s=new MemoryVaultStore(),owner=new SecureVault(s),observer=new SecureVault(s);await owner.createStaging(password);await owner.put('meta',{changes:52});const staging=structuredClone(await s.getMetadata());
+    await expect(observer.unlock(password)).rejects.toThrow('STAGING');expect(await s.getMetadata()).toEqual(staging);
+    await owner.activate();const active=structuredClone(await s.getMetadata());owner.lock();const fresh=new SecureVault(s);await fresh.unlock(password);await expect(fresh.get('meta')).resolves.toEqual({changes:52});await expect(observer.discardStaging()).rejects.toThrow();expect(await s.getMetadata()).toEqual(active);
+    const t=new MemoryVaultStore(),a=new SecureVault(t);await a.createStaging(password);await a.put('meta',{changes:52});await a.discardStaging();const b=new SecureVault(t);await expect(b.unlock(password)).rejects.toThrow();expect(await t.listRecordKeys()).toEqual([]);await b.initializeActive(password);expect(b.isUnlocked()).toBe(true);
+  });
+  test('explicit synthetic reset failure before mutation preserves the model; successful reset requires a fresh logical setup',async()=>{
+    class ResetProbe extends MemoryVaultStore {
+      rejectNext=true; resets=0;
+      override async clearAll(){this.resets++;if(this.rejectNext){this.rejectNext=false;throw Error('synthetic reset failure before mutation');}await super.clearAll();}
+    }
+    const s=new ResetProbe(),a=new SecureVault(s);await a.initializeActive(password);await a.put('meta',{changes:52});
+    const before=structuredClone(await s.getMetadata()),record=structuredClone(await s.getRecord('meta'));
+    await expect(a.clearAll()).rejects.toThrow('synthetic reset failure');expect(a.isUnlocked()).toBe(false);expect(s.resets).toBe(1);expect(await s.getMetadata()).toEqual(before);expect(await s.getRecord('meta')).toEqual(record);
+    const b=new SecureVault(s);await b.unlock(password);await expect(b.get('meta')).resolves.toEqual({changes:52});await b.clearAll();expect(b.isUnlocked()).toBe(false);expect(s.resets).toBe(2);expect(await s.getMetadata()).toBeNull();expect(await s.listRecordKeys()).toEqual([]);
+    const fresh=new SecureVault(s);await expect(fresh.unlock(password)).rejects.toThrow();await fresh.initializeActive(password);await expect(fresh.get('meta')).resolves.toBeNull();
+  });
+  test('owned synthetic discard delayed before mutation cannot clear a different reservation',async()=>{
+    const entered=deferred(),release=deferred();
+    class DiscardBarrier extends MemoryVaultStore { override async discardReservedMetadata(expected:VaultMetadataV1){entered.release();await release.promise;return super.discardReservedMetadata(expected);} }
+    const s=new DiscardBarrier(),owner=new SecureVault(s),other=new SecureVault(s);await owner.createStaging(password);await owner.put('meta',{changes:52});const before=structuredClone(await s.getMetadata());const pending=owner.discardStaging();await entered.promise;
+    try{await expect(other.createStaging(password)).rejects.toThrow();await expect(other.discardStaging()).rejects.toThrow();expect(await s.getMetadata()).toEqual(before);expect(await s.listRecordKeys()).toEqual(['meta']);}
+    finally{release.release();}
+    await pending;expect(await s.getMetadata()).toBeNull();expect(await s.listRecordKeys()).toEqual([]);await other.createStaging(password);expect((await s.getMetadata())?.state).toBe('STAGING');expect(sameMetadata(await s.getMetadata(),before)).toBe(false);
+  });
+
+});
