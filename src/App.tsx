@@ -189,6 +189,8 @@ import {
 } from './semanticMemory/sessionBootstrap';
 import { buildRegistroSemanticMemorySnapshot } from './semanticMemory/projections';
 import { syncRegistroSemanticMemory } from './semanticMemory/sync';
+import { createSemanticConnectionFence } from './semanticMemory/connectionFence';
+import { subscribeEmbeddingSessionRevocation } from './security/embeddingSession';
 
 import {
   SPECIALIST_TARGET_HISTORY_KEY,
@@ -773,6 +775,7 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
   const professionalMemoryRef = useRef(professionalMemory);
   const copilotStateRef = useRef(copilotState);
   const semanticMemoryPortRef = useRef<LocalSemanticMemoryPort | null>(null);
+  const [semanticFence] = useState(createSemanticConnectionFence);
   const missionExecutionGrantsRef = useRef(new Map<string, CopilotMissionExecutionGrantV1>());
   const testsRef = useRef(tests);
   const submissionsRef = useRef(submissions);
@@ -837,6 +840,10 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
   const handleConnectSemanticMemory = useCallback(async ({
     endpoint
   }: SemanticMemoryConnectInput): Promise<boolean> => {
+    let lease: ReturnType<typeof semanticFence.admit>;
+    try { lease = semanticFence.admit(); } catch { return false; }
+    semanticMemoryPortRef.current = null;
+    setIsSemanticMemorySyncing(false);
     setSemanticMemorySession({
       status: 'connecting',
       endpoint: null,
@@ -846,9 +853,10 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
     });
     try {
       const bootstrap = await activateSemanticMemorySession({ endpointUrl: endpoint });
+      semanticFence.check(lease);
       const client = createSemanticMemoryHttpClient({ endpointUrl: endpoint, token: bootstrap.token });
       const health = bootstrap.health;
-      semanticMemoryPortRef.current = client;
+      semanticMemoryPortRef.current = semanticFence.bind(client, lease);
       setSemanticMemorySession({
         status: health.status,
         endpoint: new URL(endpoint).origin,
@@ -858,6 +866,8 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
       });
       return true;
     } catch (error) {
+      if (!semanticFence.isCurrent(lease)) return false;
+      semanticFence.revoke();
       semanticMemoryPortRef.current = null;
       setSemanticMemorySession({
         status: 'error',
@@ -873,9 +883,10 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
       });
       return false;
     }
-  }, []);
+  }, [semanticFence]);
 
   const handleDisconnectSemanticMemory = useCallback(() => {
+    semanticFence.revoke();
     semanticMemoryPortRef.current = null;
     setSemanticMemorySession({
       status: 'disconnected',
@@ -885,9 +896,11 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
       sync: null
     });
     setIsSemanticMemorySyncing(false);
-  }, []);
+  }, [semanticFence]);
 
-  const invalidateSemanticMemorySession = useCallback(() => {
+  const invalidateSemanticMemorySession = useCallback((port: LocalSemanticMemoryPort) => {
+    if (!semanticFence.isPortCurrent(port)) return;
+    semanticFence.revoke();
     semanticMemoryPortRef.current = null;
     setSemanticMemorySession({
       status: 'disconnected',
@@ -898,13 +911,27 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
       errorCode: 'SESSION_EXPIRED'
     });
     setIsSemanticMemorySyncing(false);
-  }, []);
+  }, [semanticFence]);
+
+  const isSemanticMemoryPortCurrent = useCallback((port: LocalSemanticMemoryPort) =>
+    semanticFence.isPortCurrent(port), [semanticFence]);
+
+  useLayoutEffect(() => {
+    const unsubscribe = subscribeEmbeddingSessionRevocation(handleDisconnectSemanticMemory);
+    return () => {
+      unsubscribe();
+      semanticFence.revoke();
+      semanticMemoryPortRef.current = null;
+    };
+  }, [handleDisconnectSemanticMemory, semanticFence]);
 
   const handleSyncSemanticMemory = useCallback(async (): Promise<void> => {
     const port = semanticMemoryPortRef.current;
     const endpoint = semanticMemorySession.endpoint;
     const usable = semanticMemorySession.status === 'ready' || semanticMemorySession.status === 'degraded';
-    if (!port || !endpoint || !usable || isSemanticMemorySyncing) return;
+    if (!port || !endpoint || !usable) return;
+    const operation = semanticFence.beginSync(port);
+    if (!operation) return;
 
     setIsSemanticMemorySyncing(true);
     try {
@@ -912,13 +939,16 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
         librarySources: libraryRef.current.sources,
         professionalMemory: professionalMemoryRef.current
       });
+      semanticFence.checkSync(operation);
       const result = await syncRegistroSemanticMemory({
         port,
         endpoint,
-        projections
+        projections,
+        assertCurrent: () => semanticFence.checkSync(operation)
       });
+      if (!semanticFence.isSyncCurrent(operation)) return;
       if (result.status === 'failed' && result.errorCode === 'HTTP_401') {
-        invalidateSemanticMemorySession();
+        invalidateSemanticMemorySession(port);
         return;
       }
       setSemanticMemorySession(previous => ({
@@ -930,15 +960,16 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
           : { errorCode: undefined })
       }));
     } catch {
+      if (!semanticFence.isSyncCurrent(operation)) return;
       setSemanticMemorySession(previous => ({
         ...previous,
         sync: null,
         errorCode: 'SYNC_FAILED'
       }));
     } finally {
-      setIsSemanticMemorySyncing(false);
+      if (semanticFence.finishSync(operation)) setIsSemanticMemorySyncing(false);
     }
-  }, [invalidateSemanticMemorySession, isSemanticMemorySyncing, semanticMemorySession.endpoint, semanticMemorySession.status]);
+  }, [invalidateSemanticMemorySession, semanticFence, semanticMemorySession.endpoint, semanticMemorySession.status]);
 
   // Consume only an actual owned Tabellone inline-detail entry, then perform
   // the requested explicit navigation from its preceding collapsed route.
@@ -4076,6 +4107,7 @@ export default function App({ initialSnapshot, secureStorage, onFactoryReset, on
             }
             semanticMemorySessionErrorCode={semanticMemorySession.errorCode ?? null}
             onSemanticMemorySessionExpired={invalidateSemanticMemorySession}
+            isSemanticMemoryPortCurrent={isSemanticMemoryPortCurrent}
             onAddSource={handleAddLibrarySource}
             onUpdateSource={handleUpdateLibrarySource}
             onLinkSource={handleLinkLibrarySource}

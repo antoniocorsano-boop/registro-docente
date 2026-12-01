@@ -4062,6 +4062,49 @@
         "tests/browser/mobile01-m1-offline-pdf.spec.cjs",
         "tests/browser/mobile01-m2c-native-pdf.spec.cjs"
       ]
+    },
+    {
+      "id": "R1-OBS64-LSM-I01",
+      "owner": "R1-TEC/OBS-64",
+      "statement": "Local semantic memory connects only under the current authenticated archive generation and an explicit activation. Disconnection or archive revocation invalidates bootstrap, transport, synchronization and result publication; old callbacks cannot expire or release a successor. Only one synchronization per connection is admitted. No late receipt clears or updates the local CAS ledger; an already admitted remote mutation may commit, and a subsequent conflict requires reconciliation rather than an overwrite. Existing local-only, classification, privacy and transport contracts remain mandatory.",
+      "impactPaths": [
+        "qualification/invariants.v1.json",
+        "src/App.tsx",
+        "src/components/LibraryView.tsx",
+        "src/security/embeddingSession.ts",
+        "src/semanticMemory/connectionFence.ts",
+        "src/semanticMemory/sync.ts",
+        "src/security/obs64SemanticConnection.test.ts",
+        "tests/browser/lsm-01c-consumer.spec.cjs"
+      ],
+      "tests": [
+        "src/security/obs64SemanticConnection.test.ts",
+        "src/security/lsm01cHttpClient.test.ts",
+        "src/security/lsm01cUiAdoptionContract.test.ts",
+        "src/security/lsm01dSessionBootstrapContract.test.ts",
+        "src/security/lsm01dSessionExpiryContract.test.ts",
+        "src/security/r1EmbeddingSession.test.ts"
+      ],
+      "browserSmoke": [
+        "tests/browser/lsm-01c-consumer.spec.cjs",
+        "tests/browser/r1-tec-bfcache.spec.cjs"
+      ]
+    },
+    {
+      "id": "R1-OBS64-CRYPTO-I01",
+      "owner": "R1-TEC/OBS-64",
+      "statement": "Owned temporary password, raw DEK and plaintext record buffers are overwritten after the relevant WebCrypto operation settles or JSON parsing exits, including rejection. Existing AES-GCM/PBKDF2 parameters, extractability contract, ciphertext/AAD formats, wrapping and restoration remain unchanged. This mitigates managed-buffer lifetime, not physical runtime memory erasure.",
+      "impactPaths": [
+        "qualification/invariants.v1.json",
+        "src/security/cryptoPrimitives.ts",
+        "src/security/obs64CryptoBufferLifetime.test.ts"
+      ],
+      "tests": [
+        "src/security/obs64CryptoBufferLifetime.test.ts",
+        "src/security/cryptoPrimitives.test.ts",
+        "src/security/secureVault.test.ts",
+        "src/security/backupRestore.test.ts"
+      ]
     }
   ]
 }

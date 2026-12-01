@@ -738,3 +738,81 @@ test('LSM-01C-B Library classifies an unknown professional source locally withou
   expect(copilotPostRequests).toEqual([]);
 });
 
+
+// OBS-64: exercise the real settings / protected root on synthetic data.
+// A local transport double deliberately holds responses; no external service.
+async function installObs64Transport(page) {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    const calls = [], pending = [], index = new Map();
+    const state = window.obs64 = { calls, pending, hold: null, serial: 0, committed: 0,
+      release() { const next = pending.shift(); if (!next) throw Error('missing response barrier'); next(); } };
+    const health = { schema:'trama.semantic-memory-health/v1',status:'ready',protocolVersion:1,modelId:'fixture',dimensions:768,indexRevision:'1' };
+    window.fetch = async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : input, location.href);
+      if (url.origin !== 'http://127.0.0.1:8765') return original(input, init);
+      const path = url.pathname;
+      const auth = new Headers(init?.headers).get('authorization');
+      const body = init?.body ? JSON.parse(init.body) : null;
+      calls.push({path, auth, revision:body?.expectedRevision ?? null});
+      if (state.hold === path) { state.hold = null; await new Promise(resolve => pending.push(resolve)); }
+      if (path === '/v1/session') return Response.json({schema:'trama.semantic-memory-session/v1',token:`obs64-synthetic-${++state.serial}`,expiresAt:new Date(Date.now()+60_000).toISOString(),health});
+      if (path === '/v1/health') return Response.json(health);
+      if (path === '/v1/projections/upsert') {
+        const p = body.projection;
+        const current = index.get(p.sourceId) ?? null;
+        if (body.expectedRevision !== current) return new Response(null,{status:409});
+        index.set(p.sourceId,p.revision);state.committed++;
+        return Response.json({schema:'trama.semantic-memory-upsert-receipt/v1',status:current===null?'inserted':'replaced',source:{sourceAppId:p.sourceAppId,sourceType:p.sourceType,sourceId:p.sourceId},revision:p.revision});
+      }
+      throw Error('Unexpected synthetic endpoint');
+    };
+  });
+}
+async function classifyObs64Source(page, title) {
+  await addNamedSyntheticSource(page,title,'Materiale professionale sintetico OBS64.');
+  const card = await sourceCard(page,title);
+  await card.getByText('Gestisci',{exact:true}).click();
+  page.once('dialog', dialog => void dialog.accept());
+  await card.getByRole('button',{name:'Classifica come materiale professionale',exact:true}).click();
+  await expect(card.getByText('Professionale',{exact:true})).toBeVisible();
+}
+
+test('OBS-64 disconnect during synchronization stops the old port and preserves conservative CAS', async ({page}) => {
+  await installObs64Transport(page);await setupFreshVault(page);await openLibrary(page);
+  await classifyObs64Source(page,'Fonte sintetica OBS64 A');await classifyObs64Source(page,'Fonte sintetica OBS64 B');
+  await openSettings(page);const settings=page.getByTestId('semantic-memory-settings');
+  await settings.getByRole('button',{name:'Attiva memoria locale',exact:true}).click();
+  await expect(settings.getByText('Memoria locale connessa e pronta.',{exact:true})).toBeVisible();
+  await page.evaluate(()=>window.obs64.hold='/v1/projections/upsert');
+  await settings.getByRole('button',{name:'Sincronizza',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.obs64.pending.length)).toBe(1);
+  await settings.getByRole('button',{name:'Disattiva',exact:true}).click();
+  await expect(settings.getByText('Non attiva. Puoi continuare a cercare nella Biblioteca.',{exact:true})).toBeVisible();
+  await page.evaluate(()=>window.obs64.release());
+  await expect.poll(()=>page.evaluate(()=>window.obs64.committed)).toBe(1);
+  // New activation must not consume the old connection's late receipt.
+  await settings.getByRole('button',{name:'Attiva memoria locale',exact:true}).click();
+  await expect(settings.getByText('Memoria locale connessa e pronta.',{exact:true})).toBeVisible();
+  await settings.getByRole('button',{name:'Sincronizza',exact:true}).click();
+  await expect(settings.getByText('L’indice locale è cambiato fuori da questa sessione: serve una nuova riconciliazione.',{exact:true})).toBeVisible({timeout:5000});
+  const result=await page.evaluate(()=>({calls:window.obs64.calls.filter(x=>x.path==='/v1/projections/upsert'),committed:window.obs64.committed,ledger:Object.keys(localStorage).filter(x=>x.startsWith('registro.semantic-memory-sync-ledger.v1:'))}));
+  expect(result.calls).toEqual([{path:'/v1/projections/upsert',auth:'Bearer obs64-synthetic-1',revision:null},{path:'/v1/projections/upsert',auth:'Bearer obs64-synthetic-2',revision:null}]);
+  expect(result.committed).toBe(1);expect(result.ledger).toEqual([]);
+});
+
+test('OBS-64 persisted page transitions revoke a delayed bootstrap and require explicit reactivation', async ({page}) => {
+  await installObs64Transport(page);await setupFreshVault(page);await openSettings(page);
+  const settings=page.getByTestId('semantic-memory-settings');
+  await page.evaluate(()=>window.obs64.hold='/v1/session');
+  await settings.getByRole('button',{name:'Attiva memoria locale',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.obs64.pending.length)).toBe(1);
+  await page.evaluate(()=>{window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});
+  await page.evaluate(()=>window.obs64.release());
+  await expect(settings.getByRole('button',{name:'Attiva memoria locale',exact:true})).toBeEnabled({timeout:5000});
+  await expect(settings.getByRole('button',{name:'Sincronizza',exact:true})).toBeDisabled();
+  expect(await page.evaluate(()=>window.obs64.calls.map(x=>x.path))).toEqual(['/v1/session']);
+  await settings.getByRole('button',{name:'Attiva memoria locale',exact:true}).click();
+  await expect(settings.getByText('Memoria locale connessa e pronta.',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>window.obs64.calls.map(x=>x.path))).toEqual(['/v1/session','/v1/session']);
+});

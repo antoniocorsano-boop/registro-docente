@@ -39,13 +39,13 @@ export async function deriveKeyEncryptionKey(
   salt: Uint8Array
 ): Promise<CryptoKey> {
   const cryptoApi = getCrypto();
-  const keyMaterial = await cryptoApi.subtle.importKey(
-    'raw',
-    toArrayBuffer(encoder.encode(password)),
-    'PBKDF2',
-    false,
-    ['deriveKey']
-  );
+  const passwordBytes = encoder.encode(password);
+  let keyMaterial: CryptoKey;
+  try {
+    keyMaterial = await cryptoApi.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveKey']);
+  } finally {
+    passwordBytes.fill(0);
+  }
 
   return cryptoApi.subtle.deriveKey(
     {
@@ -68,13 +68,12 @@ export async function wrapDataEncryptionKey(
   const cryptoApi = getCrypto();
   const iv = createIv();
   const rawDek = await cryptoApi.subtle.exportKey('raw', dek);
-  const wrappedKey = await cryptoApi.subtle.encrypt(
-    { name: 'AES-GCM', iv: toArrayBuffer(iv) },
-    kek,
-    rawDek
-  );
-
-  return { iv, wrappedKey };
+  try {
+    const wrappedKey = await cryptoApi.subtle.encrypt({ name: 'AES-GCM', iv: toArrayBuffer(iv) }, kek, rawDek);
+    return { iv, wrappedKey };
+  } finally {
+    new Uint8Array(rawDek).fill(0);
+  }
 }
 
 export async function unwrapDataEncryptionKey(
@@ -89,13 +88,11 @@ export async function unwrapDataEncryptionKey(
     wrappedKey
   );
 
-  return cryptoApi.subtle.importKey(
-    'raw',
-    rawDek,
-    { name: 'AES-GCM', length: 256 },
-    true,
-    ['encrypt', 'decrypt']
-  );
+  try {
+    return await cryptoApi.subtle.importKey('raw', rawDek, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  } finally {
+    new Uint8Array(rawDek).fill(0);
+  }
 }
 
 export async function encryptJsonRecord<T>(
@@ -106,22 +103,17 @@ export async function encryptJsonRecord<T>(
 ): Promise<EncryptedVaultRecord> {
   const cryptoApi = getCrypto();
   const iv = createIv();
-  const ciphertext = await cryptoApi.subtle.encrypt(
-    {
+  const plaintext = encoder.encode(JSON.stringify(value));
+  try {
+    const ciphertext = await cryptoApi.subtle.encrypt({
       name: 'AES-GCM',
       iv: toArrayBuffer(iv),
       additionalData: toArrayBuffer(additionalData(recordKey, schemaVersion))
-    },
-    dek,
-    toArrayBuffer(encoder.encode(JSON.stringify(value)))
-  );
-
-  return {
-    recordKey,
-    schemaVersion,
-    iv,
-    ciphertext
-  };
+    }, dek, plaintext);
+    return { recordKey, schemaVersion, iv, ciphertext };
+  } finally {
+    plaintext.fill(0);
+  }
 }
 
 export async function decryptJsonRecord<T>(
@@ -138,5 +130,9 @@ export async function decryptJsonRecord<T>(
     record.ciphertext
   );
 
-  return JSON.parse(decoder.decode(plaintext)) as T;
+  try {
+    return JSON.parse(decoder.decode(plaintext)) as T;
+  } finally {
+    new Uint8Array(plaintext).fill(0);
+  }
 }
