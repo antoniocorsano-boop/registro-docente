@@ -245,7 +245,10 @@ export class IndexedDbVaultStore implements VaultStore {
   async getMetadata(): Promise<VaultMetadataV1 | null> {
     const db = await this.openDatabase();
     const tx = db.transaction(METADATA_STORE, 'readonly');
-    const result = await requestToPromise(tx.objectStore(METADATA_STORE).get(CURRENT_METADATA_KEY));
+    const [result] = await Promise.all([
+      requestToPromise(tx.objectStore(METADATA_STORE).get(CURRENT_METADATA_KEY)),
+      transactionDone(tx)
+    ]);
     return (result as VaultMetadataV1 | undefined) ?? null;
   }
 
@@ -397,7 +400,10 @@ export class IndexedDbVaultStore implements VaultStore {
   async getRecord(key: VaultRecordKey): Promise<EncryptedVaultRecord | null> {
     const db = await this.openDatabase();
     const tx = db.transaction(RECORDS_STORE, 'readonly');
-    const result = await requestToPromise(tx.objectStore(RECORDS_STORE).get(key));
+    const [result] = await Promise.all([
+      requestToPromise(tx.objectStore(RECORDS_STORE).get(key)),
+      transactionDone(tx)
+    ]);
     return (result as EncryptedVaultRecord | undefined) ?? null;
   }
 
@@ -464,7 +470,10 @@ export class IndexedDbVaultStore implements VaultStore {
   async listRecordKeys(): Promise<VaultRecordKey[]> {
     const db = await this.openDatabase();
     const tx = db.transaction(RECORDS_STORE, 'readonly');
-    const keys = await requestToPromise(tx.objectStore(RECORDS_STORE).getAllKeys());
+    const [keys] = await Promise.all([
+      requestToPromise(tx.objectStore(RECORDS_STORE).getAllKeys()),
+      transactionDone(tx)
+    ]);
     return keys.filter(isVaultRecordKey);
   }
 

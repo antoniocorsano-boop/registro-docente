@@ -397,3 +397,8 @@ test('OBS-44 version-fenced and existing-session adapters cannot initiate STAGIN
 });
 export const names=tests.map(t=>t.name);
 export async function run(i){try{await tests[i].fn();return {name:tests[i].name,pass:true}}catch(e){return {name:tests[i].name,pass:false,error:String(e),stack:e.stack}}finally{IDBObjectStore.prototype.put=put0;IDBObjectStore.prototype.get=get0;IDBObjectStore.prototype.clear=clear0}}
+
+// Supplementary scenarios are bundled through the existing canonical CR06 workflow.
+export { names as obs50Names, run as runObs50 } from './obs50-transaction.fixture.mjs';
+export { names as obs49ReadNames, run as runObs49Read } from './obs49-read.fixture.mjs';
+export { names as obs49AuthNames, run as runObs49Auth } from './obs49-auth.fixture.mjs';
