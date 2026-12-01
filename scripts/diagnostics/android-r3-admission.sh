@@ -101,8 +101,20 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               obs10=0c502802ef5e207f0130d00153736abbee772343
               obs15=e0fde8e2a5f0ccc15f38c7091471e17106bef50d
               obs24=80b9a4ceccf383b592b8be5966dcfda441c28563
-              obs24_head="$CANDIDATE_SHA"
-              if test "$CANDIDATE_SHA" != "$obs24" && git merge-base --is-ancestor "$obs24" "$CANDIDATE_SHA"; then
+              # OBS-39 changes only the deterministic historical browser test
+              # and this admission verifier, after the exact OBS-36 tree.
+              obs36=669f428a403db5f8cee6edf8ea1802be4cd7178f
+              obs36_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs36" && git merge-base --is-ancestor "$obs36" "$CANDIDATE_SHA"; then
+                test "$(git rev-parse "$obs36^{tree}")" = 99b40097311ff3dbcee4d6b86fae784a83dd569d
+                check_delta "$obs36" "$CANDIDATE_SHA" \
+                  scripts/diagnostics/android-r3-admission.sh tests/browser/ux-trust-01-qualification.spec.cjs
+                test "$(git ls-tree "$CANDIDATE_SHA" -- tests/browser/ux-trust-01-qualification.spec.cjs)" = \
+                  "$(printf '100644 blob %s\t%s' '2b00542e3101a368224385ea580fdcfa78862409' tests/browser/ux-trust-01-qualification.spec.cjs)"
+                obs36_head="$obs36"
+              fi
+              obs24_head="$obs36_head"
+              if test "$obs36_head" != "$obs24" && git merge-base --is-ancestor "$obs24" "$obs36_head"; then
                 obs36_paths=(
                   qualification/invariants.v1.json
                   src/security/existingSessionVaultStore.ts
@@ -110,8 +122,8 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                   tests/browser/val01-s6d-db2-persistence.spec.cjs
                 )
                 test "$(git rev-parse "$obs24^{tree}")" = 601288b5380665bd3d34a6b63e393581c894e974
-                check_delta "$obs24" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs36_paths[@]}"
-                obs36_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs36_paths[@]}" | sha256sum)
+                check_delta "$obs24" "$obs36_head" scripts/diagnostics/android-r3-admission.sh "${obs36_paths[@]}"
+                obs36_digest=$(git ls-tree -r "$obs36_head" -- "${obs36_paths[@]}" | sha256sum)
                 test "${obs36_digest%% *}" = 251b45984eb671508683ea8345b1dbcf001c00c696dabf3d31d72d8842f46252
                 obs24_head="$obs24"
               fi
