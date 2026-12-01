@@ -169,4 +169,70 @@ class Protocol(unittest.TestCase):
             m.blocked_probe(self.server,{},'negativeAfter','iptables')
         self.assertEqual(probe.call_count,1)
 
+    def test_post_cleanup_partial_exchange_then_success(self):
+        partial=dict(category='HOST_TOKEN_OR_GUEST_ECHO_MISSING',transportOk=True,guestExit=1,hostConnections=1,hostReceived=False,guestEcho=False)
+        success=dict(category='EXCHANGE_CONFIRMED',transportOk=True,guestExit=0,hostConnections=1,hostReceived=True,guestEcho=True)
+        report={}
+        with patch.object(m,'attempt_canary',side_effect=[partial,success]), patch.object(m.time,'sleep'):
+            self.assertTrue(m.canary(self.server,True,report,'positiveAfterCleanup',m.TARGET6))
+        self.assertEqual(len(report['canaryDiagnostics']['positiveAfterCleanup']),2)
+
+    def test_post_cleanup_never_accepts_echo_without_host(self):
+        bad=dict(category='TCP_NOT_OBSERVED',transportOk=True,guestExit=1,hostConnections=0,hostReceived=False,guestEcho=True)
+        with patch.object(m,'attempt_canary',return_value=bad) as probe, self.assertRaises(RuntimeError):
+            m.canary(self.server,True,{},'positiveAfterCleanup',m.TARGET6)
+        self.assertEqual(probe.call_count,1)
+
+    def test_post_cleanup_partial_exhausted(self):
+        bad=dict(category='HOST_TOKEN_OR_GUEST_ECHO_MISSING',transportOk=True,guestExit=1,hostConnections=1,hostReceived=False,guestEcho=False)
+        with patch.object(m,'attempt_canary',return_value=bad) as probe, patch.object(m.time,'sleep'), self.assertRaises(RuntimeError):
+            m.canary(self.server,True,{},'positiveAfterCleanup',m.TARGET6)
+        self.assertEqual(probe.call_count,3)
+
+    def test_post_cleanup_transport_error_not_retried(self):
+        bad=dict(category='ADB_TRANSPORT_FAILED',transportOk=False,guestExit=None,hostConnections=0,hostReceived=False,guestEcho=False)
+        with patch.object(m,'attempt_canary',return_value=bad) as probe, self.assertRaises(RuntimeError):
+            m.canary(self.server,True,{},'positiveAfterCleanup',m.TARGET6)
+        self.assertEqual(probe.call_count,1)
+
+    def test_readiness_transient_then_valid(self):
+        identity=dict(serial='emulator-5554',bootId='boot-a',api=36)
+        offline=subprocess.CalledProcessError(1,['adb','get-state'],stderr='error: device offline')
+        report={}
+        with patch.object(m,'probe_readiness',side_effect=[offline,identity]), patch.object(m.time,'sleep'):
+            self.assertEqual(m.await_readiness(36,report,'beforeRoot'),identity)
+        self.assertEqual([x['status'] for x in report['readiness']['beforeRoot']],['TRANSIENT','READY'])
+
+    def test_readiness_unrecognized_failure_not_retried(self):
+        error=subprocess.CalledProcessError(1,['adb','shell'],stderr='permission denied')
+        with patch.object(m,'probe_readiness',side_effect=error) as probe, self.assertRaises(subprocess.CalledProcessError):
+            m.await_readiness(36,{},'beforeRoot')
+        self.assertEqual(probe.call_count,1)
+
+    def test_readiness_changed_identity_rejected(self):
+        before=dict(serial='emulator-5554',bootId='boot-a',api=36)
+        after=dict(serial='emulator-5554',bootId='boot-b',api=36)
+        with patch.object(m,'probe_readiness',return_value=after) as probe, self.assertRaisesRegex(RuntimeError,'SESSION_CHANGED'):
+            m.await_readiness(36,{},'afterRoot',before)
+        self.assertEqual(probe.call_count,1)
+
+    def test_readiness_bounded(self):
+        error=subprocess.CalledProcessError(1,['adb','get-state'],stderr='error: no devices/emulators found')
+        with patch.object(m,'probe_readiness',side_effect=error) as probe, patch.object(m.time,'sleep'), self.assertRaisesRegex(RuntimeError,'READINESS_EXHAUSTED'):
+            m.await_readiness(36,{},'beforeRoot')
+        self.assertEqual(probe.call_count,6)
+
+    def test_readiness_wrong_emulator_refused(self):
+        with patch.object(m,'adb',side_effect=['device','physical-phone']), self.assertRaisesRegex(RuntimeError,'NOT_EMULATOR'):
+            m.probe_readiness(36,False)
+
+    def test_readiness_requires_boot_completed(self):
+        with patch.object(m,'adb',side_effect=['device','emulator-5554']), patch.object(m,'shell',side_effect=['1','0']), self.assertRaisesRegex(RuntimeError,'BOOT_NOT_READY'):
+            m.probe_readiness(36,False)
+
+    def test_full_dual_stack_required(self):
+        with self.assertRaisesRegex(RuntimeError,'IPV6_NOT_QUALIFIED'):
+            m.require_ipv6(None)
+        self.assertIs(m.require_ipv6(self.server),self.server)
+
 if __name__=='__main__': unittest.main(verbosity=2)

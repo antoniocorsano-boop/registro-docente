@@ -137,13 +137,15 @@ def attempt_canary(server, target=TARGET):
                 hostReceived=hit, guestEcho=reply, guestExit=remote_exit,
                 adbExit=adb_exit, timedOut=timed_out)
 
-def canary(server, expected, report, stage, target=TARGET):
+def canary(server, expected, report, stage, target=TARGET, verify=None):
     report.setdefault('canaryDiagnostics', {})[stage] = diagnostics = []
-    # Retry only the pre-isolation positive check, never a denied control.
-    limit = 3 if stage == 'positiveBefore' else 1
+    # Positive controls outside isolation only. Negative controls are never retried here.
+    limit = 3 if expected and stage in ('positiveBefore', 'positiveAfterCleanup') else 1
     for attempt in range(limit):
+        if verify: verify()
         sample = attempt_canary(server, target)
         diagnostics.append(sample)
+        if verify: verify()
         if expected:
             # The actual token exchange is decisive even if nc itself exits
             # non-zero after the peer closes. ADB must complete normally.
@@ -154,6 +156,15 @@ def canary(server, expected, report, stage, target=TARGET):
         if valid:
             return True
         if attempt + 1 < limit:
+            if stage == 'positiveAfterCleanup':
+                # OBS-41 API32: accepted TCP connection without a complete token exchange.
+                # Retry only a known incomplete exchange or explicit unavailable route.
+                partial = (sample['category'] == 'HOST_TOKEN_OR_GUEST_ECHO_MISSING'
+                           and sample['hostConnections'] == 1 and not sample['guestEcho'])
+                route = (sample['category'] == 'TCP_ROUTE_UNAVAILABLE' and sample['hostConnections'] == 0
+                         and not sample['hostReceived'] and not sample['guestEcho'])
+                require(sample['transportOk'] and sample['guestExit'] != 0 and (partial or route),
+                        'CANARY_' + stage + '_' + sample['category'])
             time.sleep(2 * (attempt + 1))
     require(False, 'CANARY_' + stage + '_' + diagnostics[-1]['category'])
 
@@ -211,6 +222,47 @@ def identity():
     return {'serial': adb('get-serialno'), 'bootId': shell('cat','/proc/sys/kernel/random/boot_id'),
             'api': int(shell('getprop','ro.build.version.sdk'))}
 
+def require_ipv6(server):
+    require(server is not None, 'IPV6_NOT_QUALIFIED')
+    return server
+
+
+def probe_readiness(api, root_required):
+    require(adb('get-state') == 'device', 'ADB_NOT_READY')
+    serial = adb('get-serialno')
+    require(re.fullmatch(r'emulator-\d+', serial), 'NOT_EMULATOR')
+    require(shell('getprop','ro.kernel.qemu') == '1', 'NOT_QEMU')
+    require(shell('getprop','sys.boot_completed') == '1', 'BOOT_NOT_READY')
+    if root_required:
+        require(shell('id','-u') == '0', 'ROOT_NOT_READY')
+    observed = identity()
+    require(observed['serial'] == serial and observed['api'] == api and bool(observed['bootId']), 'IDENTITY_MISMATCH')
+    return observed
+
+
+def await_readiness(api, report, stage, expected=None):
+    samples = report.setdefault('readiness', {})[stage] = []
+    for index in range(6):
+        try:
+            observed = probe_readiness(api, stage == 'afterRoot')
+            require(expected is None or observed == expected, 'SESSION_CHANGED')
+            samples.append({'status':'READY','identity':observed})
+            return observed
+        except subprocess.CalledProcessError as exc:
+            # Never include raw command output; record the classified failure and exit code.
+            transient = bool(re.search(r'device offline|no devices/emulators found|device [\'"]?emulator-\d+[\'"]? not found|device not found|closed|transport error', text_output(exc.stderr).lower()))
+            samples.append({'status':'TRANSIENT' if transient else 'FAIL','exitCode':exc.returncode,'reason':'ADB_UNAVAILABLE' if transient else 'COMMAND_FAILED'})
+            if not transient: raise
+        except subprocess.TimeoutExpired:
+            samples.append({'status':'TRANSIENT','reason':'ADB_TIMEOUT'})
+        except RuntimeError as exc:
+            transient = str(exc) in ('ADB_NOT_READY','BOOT_NOT_READY','ROOT_NOT_READY')
+            samples.append({'status':'TRANSIENT' if transient else 'FAIL','reason':str(exc)})
+            if not transient: raise
+        if index < 5: time.sleep(2 * (index + 1))
+    require(False, 'READINESS_EXHAUSTED_' + stage)
+
+
 def validate_startup(report, candidate, api):
     expected = {'candidate': candidate, 'api': api, 'mode': 'startup-only', 'trial': 1,
                 'syntheticOnly': True, 'productionRelease': False, 'fullF2Qualified': False,
@@ -220,7 +272,7 @@ def validate_startup(report, candidate, api):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    report = {'schemaVersion': 4, 'candidate': CANDIDATE, 'controlCommit': os.environ['GITHUB_SHA'],
+    report = {'schemaVersion': 5, 'candidate': CANDIDATE, 'controlCommit': os.environ['GITHUB_SHA'],
               'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
               'api': int(os.environ['AP02_API']), 'scope': 'disposable-emulator-guest-IP-egress',
               'syntheticOnly': True, 'productionRelease': False, 'status': 'FAIL',
@@ -232,13 +284,14 @@ def main():
         require(run('git','rev-parse','HEAD').stdout.strip() == CANDIDATE, 'WRONG_CANDIDATE')
         require(report['api'] in (32,36), 'WRONG_API')
         require(os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('GITHUB_REF') == 'refs/heads/qa/obs18-network-isolation', 'WRONG_LAB')
-        require(adb('get-serialno').startswith('emulator-'), 'NOT_EMULATOR')
-        require(shell('getprop','ro.kernel.qemu') == '1', 'NOT_QEMU')
-        adb('root'); adb('wait-for-device', timeout=60)
-        require(shell('id','-u') == '0', 'ROOT_UNAVAILABLE')
-        original = identity()
-        require(original['api'] == report['api'] and bool(original['bootId']), 'IDENTITY_MISMATCH')
+        report['stage'] = 'beforeRoot'
+        before_root = await_readiness(report['api'], report, 'beforeRoot')
+        report['stage'] = 'rootRequest'
+        adb('root')  # Exactly one request, never retry a mutation with uncertain outcome.
+        report['stage'] = 'afterRoot'
+        original = await_readiness(report['api'], report, 'afterRoot', before_root)
         report['session'] = original
+        report['stage'] = 'initialControls'
         apk = pathlib.Path(os.environ['AP02_LAB_APK'])
         report['apkSha256'] = hashlib.sha256(apk.read_bytes()).hexdigest()
         for tool in TOOLS:
@@ -248,8 +301,10 @@ def main():
         report['hostListenerBefore'] = host_control(server)
         report['positiveBefore'] = canary(server, True, report, 'positiveBefore')
         server6 = prepare_ipv6(report)
+        require_ipv6(server6)
         port6 = server6.server_address[1] if server6 else None
         ports = {'iptables': port, 'ip6tables': port6}
+        report['stage'] = 'installGuards'
         require(target_text(port) not in rules('iptables'), 'PREEXISTING_TARGET_GUARD')
         for tool in TOOLS:
             # Register cleanup before issuing the mutation, even if acknowledgement fails.
@@ -263,6 +318,7 @@ def main():
             firewall('ip6tables', '-I', 'OUTPUT', '1', *target_rule(port6, TARGET6))
         require(all(guarded(tool, ports[tool]) for tool in TOOLS), 'GUARD_PREFIX_UNVERIFIED')
         report['guardBefore'] = {tool: guarded(tool, ports[tool]) for tool in TOOLS}
+        report['stage'] = 'negativeBefore'
         report['ipv4DropCounterBeforeFlow'] = blocked_probe(server, report, 'negativeBefore', 'iptables')
         report['negativeBefore'] = True
         if server6:
@@ -272,6 +328,7 @@ def main():
         # This is not a repeat of full F2 and does not count as a new F2 PASS.
         # Sample the kernel's first OUTPUT rule throughout the journey. Any lost guard
         # aborts the synthetic flow; the positive/negative controls bracket it.
+        report['stage'] = 'startupFlow'
         with subprocess.Popen(['node','scripts/diagnostics/ap02-native-device-v7.mjs'],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as process:
             samples = 0
@@ -293,13 +350,17 @@ def main():
         require(identity() == original, 'SESSION_CHANGED')
         report['guardAfter'] = {tool: guarded(tool, ports[tool]) for tool in TOOLS}
         require(all(report['guardAfter'].values()), 'GUARD_CHANGED')
+        report['stage'] = 'negativeAfter'
         report['ipv4DropCounterAfterFlow'] = blocked_probe(server, report, 'negativeAfter', 'iptables')
         report['negativeAfter'] = True
         if server6:
             report['ipv6']['dropCounterAfterFlow'] = blocked_probe(server6, report['ipv6'], 'negativeAfter', 'ip6tables', TARGET6)
             report['ipv6']['negativeAfter'] = True
+        report['stage'] = 'cleanup'
         report['status'] = 'PASS'
     except Exception as exc:
+        if isinstance(exc, subprocess.CalledProcessError):
+            report['commandFailure'] = {'exitCode':exc.returncode, 'operation':str(exc.cmd[1]) if isinstance(exc.cmd,(list,tuple)) and len(exc.cmd)>1 and exc.cmd[1] in ('get-state','get-serialno','shell','root','rev-parse') else 'other'}
         report['failure'] = type(exc).__name__ + ':' + (str(exc) if isinstance(exc, RuntimeError) else 'COMMAND_OR_EVIDENCE_FAILED')
     finally:
         cleanup = True
@@ -313,13 +374,20 @@ def main():
         report['cleanup'] = cleanup
         if report['status'] == 'PASS' and cleanup:
             try:
+                report['stage'] = 'positiveAfterCleanup'
+                def verify_restored():
+                    require(identity() == original, 'SESSION_CHANGED_AFTER_CLEANUP')
+                    for tool, _, rule_text in installed:
+                        require(rule_text not in rules(tool), 'GUARD_REAPPEARED_AFTER_CLEANUP')
+                verify_restored()
                 report['hostListenerAfter'] = host_control(server)
-                report['positiveAfterCleanup'] = canary(server, True, report, 'positiveAfterCleanup')
+                report['positiveAfterCleanup'] = canary(server, True, report, 'positiveAfterCleanup', verify=verify_restored)
                 if server6:
                     report['ipv6']['hostListenerAfter'] = host_control(server6)
-                    report['ipv6']['positiveAfterCleanup'] = canary(server6, True, report['ipv6'], 'positiveAfterCleanup', TARGET6)
+                    report['ipv6']['positiveAfterCleanup'] = canary(server6, True, report['ipv6'], 'positiveAfterCleanup', TARGET6, verify=verify_restored)
                 require(identity() == report['session'], 'SESSION_CHANGED_AFTER_CLEANUP')
                 if server6: report['ipv6']['status'] = 'PASS'
+                report['stage'] = 'complete'
             except Exception as exc:
                 report['status'] = 'FAIL'; report['failure'] = 'POST_CLEANUP_CONTROL_FAILED:' + (str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__)
         if not cleanup:

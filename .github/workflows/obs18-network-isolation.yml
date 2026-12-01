@@ -1,4 +1,4 @@
-name: OBS-41 — Android network isolation supplement
+name: OBS-42 — Android network isolation supplement
 on:
   push:
     branches: [qa/obs18-network-isolation]
@@ -36,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: control
-          fetch-depth: 6
+          fetch-depth: 7
           persist-credentials: false
       - name: Checkout frozen qualified candidate without credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -52,15 +52,13 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/obs18-network-isolation
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git -C ../control rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C ../control rev-parse HEAD^)" = f9f6950b635248df2d1414011a4af502bffb53e9
-          test "$(git -C ../control rev-parse HEAD^^^^^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+          test "$(git -C ../control rev-parse HEAD^)" = 6cd81520060fcf4b28b71dcb1f6edcd7411180eb
+          test "$(git -C ../control rev-parse HEAD^^^^^^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
           test "$(git rev-parse HEAD^)" = 669f428a403db5f8cee6edf8ea1802be4cd7178f
           test "$(git rev-parse HEAD^{tree})" = 8fd86d23477fd805466f29a3fef7d685513e1503
           expected=$'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py\nscripts/diagnostics/obs18-network.test.py'
-          delta=$'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py'
-          test "$(git -C ../control diff --name-only HEAD^ HEAD)" = "$delta"
-          test "$(git -C ../control rev-parse HEAD:scripts/diagnostics/obs18-network.test.py)" = f349615c8bc05141cc385752adaf880c6b0fe68c
-          test "$(git -C ../control diff --name-only HEAD^^^^^ HEAD)" = "$expected"
+          test "$(git -C ../control diff --name-only HEAD^ HEAD)" = "$expected"
+          test "$(git -C ../control diff --name-only HEAD^^^^^^ HEAD)" = "$expected"
       - name: Require supplemental protocol contracts before Android build
         shell: bash
         run: python3 ../control/scripts/diagnostics/obs18-network.test.py
