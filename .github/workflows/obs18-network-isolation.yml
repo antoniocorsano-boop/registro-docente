@@ -1,4 +1,4 @@
-name: OBS-18 — Android network isolation supplement
+name: OBS-29 — Android network isolation supplement
 on:
   push:
     branches: [qa/obs18-network-isolation]
@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: candidate
     env:
-      CANDIDATE_SHA: e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+      CANDIDATE_SHA: 80b9a4ceccf383b592b8be5966dcfda441c28563
       AP02_API: ${{ matrix.api }}
       AP02_STARTUP_ONLY: 'true'
       Q4_TRIAL: '1'
@@ -36,13 +36,14 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: control
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - name: Checkout frozen qualified candidate without credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ env.CANDIDATE_SHA }}
           path: candidate
+          fetch-depth: 2
           persist-credentials: false
       - name: Verify the two identities
         run: |
@@ -51,11 +52,13 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/obs18-network-isolation
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git -C ../control rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C ../control rev-parse HEAD^)" = b43189adf7708f465dd2ea9dea69e5b11f73489b
-          test "$(git -C ../control rev-parse HEAD^^)" = "$CANDIDATE_SHA"
+          test "$(git -C ../control rev-parse HEAD^)" = c7a25f2348de28b478a7ea2cd3ce19f56184d324
+          test "$(git -C ../control rev-parse HEAD^^^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+          test "$(git rev-parse HEAD^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+          test "$(git rev-parse HEAD^{tree})" = 601288b5380665bd3d34a6b63e393581c894e974
           expected=$'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py\nscripts/diagnostics/obs18-network.test.py'
           test "$(git -C ../control diff --name-only HEAD^ HEAD)" = "$expected"
-          test "$(git -C ../control diff --name-only "$CANDIDATE_SHA" HEAD)" = "$expected"
+          test "$(git -C ../control diff --name-only HEAD^^^ HEAD)" = "$expected"
       - name: Require supplemental protocol contracts before Android build
         shell: bash
         run: python3 ../control/scripts/diagnostics/obs18-network.test.py

@@ -2,17 +2,18 @@
 """Dedicated disposable Android emulator only. No product changes, no Internet probe."""
 import hashlib, json, os, pathlib, re, secrets, socket, socketserver, subprocess, threading, time
 
-CANDIDATE = 'e0fde8e2a5f0ccc15f38c7091471e17106bef50d'
+CANDIDATE = '80b9a4ceccf383b592b8be5966dcfda441c28563'
 RULE = ['!', '-o', 'lo', '-j', 'DROP']
 RULE_TEXT = '-A OUTPUT ! -o lo -j DROP'
 TOOLS = ('iptables', 'ip6tables')
 TARGET = '10.0.2.2'
+TARGET6 = 'fec0::2'  # Private QEMU SLIRP candidate; only a real exchange can qualify it.
 
-def target_rule(port):
-    return ['-d', TARGET + '/32', '-p', 'tcp', '-m', 'tcp', '--dport', str(port), '-j', 'DROP']
+def target_rule(port, target=TARGET):
+    return ['-d', target + ('/128' if ':' in target else '/32'), '-p', 'tcp', '-m', 'tcp', '--dport', str(port), '-j', 'DROP']
 
-def target_text(port):
-    return '-A OUTPUT ' + ' '.join(target_rule(port))
+def target_text(port, target=TARGET):
+    return '-A OUTPUT ' + ' '.join(target_rule(port, target))
 OUT = pathlib.Path('obs18-evidence')
 
 def require(condition, reason):
@@ -38,7 +39,7 @@ def rules(tool):
 
 def guarded(tool, port=None):
     current = rules(tool)
-    expected = [target_text(port), RULE_TEXT] if tool == 'iptables' and port is not None else [RULE_TEXT]
+    expected = [target_text(port, TARGET if tool == 'iptables' else TARGET6), RULE_TEXT] if port is not None else [RULE_TEXT]
     return current[:len(expected)] == expected and all(current.count(rule) == 1 for rule in expected)
 
 def counter(tool, port=None):
@@ -50,8 +51,9 @@ def counter(tool, port=None):
 class Canary(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
-    def __init__(self):
-        super().__init__(('127.0.0.1', 0), Handler)
+    def __init__(self, ipv6=False):
+        self.address_family = socket.AF_INET6 if ipv6 else socket.AF_INET
+        super().__init__(('::1' if ipv6 else '127.0.0.1', 0), Handler)
         self.hits = set()
         self.connections = 0
         self.lock = threading.Lock()
@@ -78,7 +80,7 @@ class Handler(socketserver.StreamRequestHandler):
 
 def host_control(server):
     token = secrets.token_hex(16).encode()
-    with socket.create_connection(server.server_address, timeout=4) as connection:
+    with socket.create_connection(server.server_address[:2], timeout=4) as connection:
         connection.settimeout(4)
         connection.sendall(token + b'\n')
         with connection.makefile('rb') as stream:
@@ -91,12 +93,12 @@ def host_control(server):
 def text_output(value):
     return value.decode('utf-8', 'replace') if isinstance(value, bytes) else value or ''
 
-def attempt_canary(server):
+def attempt_canary(server, target=TARGET):
     token = secrets.token_hex(16)
     # Hold the input open beyond the connect/read budgets; the guest must
     # complete a real bidirectional TCP exchange before EOF. Do not use adb reverse.
     cmd = ("printf 'OBS18_NC_START\\n'; "
-           f"(printf '%s\\n' {token}; sleep 6) | toybox nc -w 4 -W 4 -q 2 {TARGET} {server.server_address[1]}; "
+           f"(printf '%s\\n' {token}; sleep 6) | toybox nc -w 4 -W 4 -q 2 {target} {server.server_address[1]}; "
            "rc=$?; printf '\\nOBS18_NC_EXIT:%s\\n' \"$rc\" ")
     with server.lock:
         initial = server.connections
@@ -135,12 +137,12 @@ def attempt_canary(server):
                 hostReceived=hit, guestEcho=reply, guestExit=remote_exit,
                 adbExit=adb_exit, timedOut=timed_out)
 
-def canary(server, expected, report, stage):
+def canary(server, expected, report, stage, target=TARGET):
     report.setdefault('canaryDiagnostics', {})[stage] = diagnostics = []
     # Retry only the pre-isolation positive check, never a denied control.
     limit = 3 if stage == 'positiveBefore' else 1
     for attempt in range(limit):
-        sample = attempt_canary(server)
+        sample = attempt_canary(server, target)
         diagnostics.append(sample)
         if expected:
             # The actual token exchange is decisive even if nc itself exits
@@ -155,6 +157,32 @@ def canary(server, expected, report, stage):
             time.sleep(2 * (attempt + 1))
     require(False, 'CANARY_' + stage + '_' + diagnostics[-1]['category'])
 
+def prepare_ipv6(report):
+    report['ipv6'] = {'status': 'NOT_QUALIFIED', 'target': TARGET6}
+    evidence = report['ipv6']
+    route = run('adb', 'shell', '-T', 'ip -6 route get ' + TARGET6, timeout=15, check=False)
+    evidence['routeAvailable'] = route.returncode == 0 and bool(re.search(r'\bdev\s+(?!lo\b)\S+', route.stdout))
+    if not evidence['routeAvailable']:
+        evidence['reason'] = 'NO_NON_LOOPBACK_ROUTE_TO_PRIVATE_ALIAS'
+        return None
+    try:
+        server = Canary(ipv6=True)
+    except OSError:
+        evidence['reason'] = 'HOST_IPV6_LISTENER_UNAVAILABLE'
+        return None
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        evidence['hostListenerBefore'] = host_control(server)
+        evidence['positiveBefore'] = canary(server, True, evidence, 'positiveBefore', TARGET6)
+        evidence['status'] = 'POSITIVE_CONFIRMED'
+        report['ipv6PositiveCanary'] = True
+        return server
+    except (RuntimeError, OSError):
+        evidence['reason'] = 'PRIVATE_ALIAS_EXCHANGE_NOT_ESTABLISHED'
+        server.shutdown(); server.server_close()
+        return None
+
+
 def identity():
     return {'serial': adb('get-serialno'), 'bootId': shell('cat','/proc/sys/kernel/random/boot_id'),
             'api': int(shell('getprop','ro.build.version.sdk'))}
@@ -168,13 +196,14 @@ def validate_startup(report, candidate, api):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    report = {'schemaVersion': 2, 'candidate': CANDIDATE, 'controlCommit': os.environ['GITHUB_SHA'],
+    report = {'schemaVersion': 3, 'candidate': CANDIDATE, 'controlCommit': os.environ['GITHUB_SHA'],
               'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
               'api': int(os.environ['AP02_API']), 'scope': 'disposable-emulator-guest-IP-egress',
               'syntheticOnly': True, 'productionRelease': False, 'status': 'FAIL',
               'fullF2Qualified': False, 'ipv6PositiveCanary': False}
     installed = []
     server = None
+    server6 = None
     try:
         require(run('git','rev-parse','HEAD').stdout.strip() == CANDIDATE, 'WRONG_CANDIDATE')
         require(report['api'] in (32,36), 'WRONG_API')
@@ -194,6 +223,9 @@ def main():
         port = server.server_address[1]
         report['hostListenerBefore'] = host_control(server)
         report['positiveBefore'] = canary(server, True, report, 'positiveBefore')
+        server6 = prepare_ipv6(report)
+        port6 = server6.server_address[1] if server6 else None
+        ports = {'iptables': port, 'ip6tables': port6}
         require(target_text(port) not in rules('iptables'), 'PREEXISTING_TARGET_GUARD')
         for tool in TOOLS:
             # Register cleanup before issuing the mutation, even if acknowledgement fails.
@@ -201,12 +233,21 @@ def main():
             firewall(tool, '-I', 'OUTPUT', '1', *RULE)
         installed.append(('iptables', target_rule(port), target_text(port)))
         firewall('iptables', '-I', 'OUTPUT', '1', *target_rule(port))
-        require(all(guarded(tool, port) for tool in TOOLS), 'GUARD_PREFIX_UNVERIFIED')
-        report['guardBefore'] = {tool: guarded(tool, port) for tool in TOOLS}
+        if server6:
+            require(target_text(port6, TARGET6) not in rules('ip6tables'), 'PREEXISTING_IPV6_TARGET_GUARD')
+            installed.append(('ip6tables', target_rule(port6, TARGET6), target_text(port6, TARGET6)))
+            firewall('ip6tables', '-I', 'OUTPUT', '1', *target_rule(port6, TARGET6))
+        require(all(guarded(tool, ports[tool]) for tool in TOOLS), 'GUARD_PREFIX_UNVERIFIED')
+        report['guardBefore'] = {tool: guarded(tool, ports[tool]) for tool in TOOLS}
         before = counter('iptables', port)
         report['negativeBefore'] = canary(server, False, report, 'negativeBefore')
         report['ipv4DropCounterBeforeFlow'] = counter('iptables', port) - before
         require(report['ipv4DropCounterBeforeFlow'] > 0, 'NO_IPV4_DROP_BEFORE_FLOW')
+        if server6:
+            count6 = counter('ip6tables', port6)
+            report['ipv6']['negativeBefore'] = canary(server6, False, report['ipv6'], 'negativeBefore', TARGET6)
+            report['ipv6']['dropCounterBeforeFlow'] = counter('ip6tables', port6) - count6
+            require(report['ipv6']['dropCounterBeforeFlow'] > 0, 'NO_IPV6_DROP_BEFORE_FLOW')
         # Reuse the qualified startup-only journey: actual professional vault, cold process restart, authenticated Home.
         # This is not a repeat of full F2 and does not count as a new F2 PASS.
         # Sample the kernel's first OUTPUT rule throughout the journey. Any lost guard
@@ -218,7 +259,7 @@ def main():
             try:
                 while process.poll() is None:
                     require(time.monotonic() < deadline, 'STARTUP_DEADLINE')
-                    require(all(guarded(tool, port) for tool in TOOLS), 'GUARD_LOST_DURING_FLOW')
+                    require(all(guarded(tool, ports[tool]) for tool in TOOLS), 'GUARD_LOST_DURING_FLOW')
                     samples += 1
                     time.sleep(2)
                 require(process.returncode == 0 and samples > 0, 'STARTUP_FLOW_FAILED')
@@ -230,12 +271,17 @@ def main():
         validate_startup(startup, CANDIDATE, report['api'])
         report['startup'] = startup
         require(identity() == original, 'SESSION_CHANGED')
-        report['guardAfter'] = {tool: guarded(tool, port) for tool in TOOLS}
+        report['guardAfter'] = {tool: guarded(tool, ports[tool]) for tool in TOOLS}
         require(all(report['guardAfter'].values()), 'GUARD_CHANGED')
         before = counter('iptables', port)
         report['negativeAfter'] = canary(server, False, report, 'negativeAfter')
         report['ipv4DropCounterAfterFlow'] = counter('iptables', port) - before
         require(report['ipv4DropCounterAfterFlow'] > 0, 'NO_IPV4_DROP_AFTER_FLOW')
+        if server6:
+            count6 = counter('ip6tables', port6)
+            report['ipv6']['negativeAfter'] = canary(server6, False, report['ipv6'], 'negativeAfter', TARGET6)
+            report['ipv6']['dropCounterAfterFlow'] = counter('ip6tables', port6) - count6
+            require(report['ipv6']['dropCounterAfterFlow'] > 0, 'NO_IPV6_DROP_AFTER_FLOW')
         report['status'] = 'PASS'
     except Exception as exc:
         report['failure'] = type(exc).__name__ + ':' + (str(exc) if isinstance(exc, RuntimeError) else 'COMMAND_OR_EVIDENCE_FAILED')
@@ -253,11 +299,17 @@ def main():
             try:
                 report['hostListenerAfter'] = host_control(server)
                 report['positiveAfterCleanup'] = canary(server, True, report, 'positiveAfterCleanup')
+                if server6:
+                    report['ipv6']['hostListenerAfter'] = host_control(server6)
+                    report['ipv6']['positiveAfterCleanup'] = canary(server6, True, report['ipv6'], 'positiveAfterCleanup', TARGET6)
                 require(identity() == report['session'], 'SESSION_CHANGED_AFTER_CLEANUP')
+                if server6: report['ipv6']['status'] = 'PASS'
             except Exception as exc:
                 report['status'] = 'FAIL'; report['failure'] = 'POST_CLEANUP_CONTROL_FAILED:' + (str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__)
         if not cleanup:
             report['status'] = 'FAIL'; report['failure'] = 'CLEANUP_FAILED'
+        if server6:
+            server6.shutdown(); server6.server_close()
         if server:
             server.shutdown(); server.server_close()
         (OUT/'network-attestation.json').write_text(json.dumps(report,indent=2)+'\n')

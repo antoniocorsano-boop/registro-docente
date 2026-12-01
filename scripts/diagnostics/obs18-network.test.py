@@ -111,4 +111,36 @@ class Protocol(unittest.TestCase):
             invalid=valid.copy(); del invalid[key]
             with self.subTest(key=key),self.assertRaises(RuntimeError):m.validate_startup(invalid,m.CANDIDATE,32)
 
+    def test_ipv6_target_guard(self):
+        port = 12345
+        self.assertIn('fec0::2/128', m.target_rule(port, m.TARGET6))
+        with patch.object(m, 'rules', return_value=[m.target_text(port, m.TARGET6), m.RULE_TEXT]):
+            self.assertTrue(m.guarded('ip6tables', port))
+        with patch.object(m, 'rules', return_value=[m.RULE_TEXT]):
+            self.assertFalse(m.guarded('ip6tables', port))
+            self.assertTrue(m.guarded('ip6tables'))
+
+    def test_ipv6_no_route_is_not_pass(self):
+        for stdout, rc in [('', 1), ('local fec0::2 dev lo', 0)]:
+            report = {'ipv6PositiveCanary': False}
+            with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], rc, stdout, '')):
+                self.assertIsNone(m.prepare_ipv6(report))
+            self.assertFalse(report['ipv6PositiveCanary'])
+            self.assertEqual(report['ipv6']['status'], 'NOT_QUALIFIED')
+
+    def test_ipv6_host_loopback(self):
+        server = m.Canary(ipv6=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try: self.assertTrue(m.host_control(server))
+        finally: server.shutdown(); server.server_close()
+
+    def test_ipv6_positive_only_does_not_qualify(self):
+        report = {'ipv6PositiveCanary': False}
+        with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], 0, 'fec0::2 dev wlan0', '')), patch.object(m, 'host_control', return_value=True), patch.object(m, 'canary', return_value=True):
+            server = m.prepare_ipv6(report)
+        try:
+            self.assertTrue(report['ipv6PositiveCanary'])
+            self.assertEqual(report['ipv6']['status'], 'POSITIVE_CONFIRMED')
+        finally: server.shutdown(); server.server_close()
+
 if __name__=='__main__': unittest.main(verbosity=2)
