@@ -107,8 +107,19 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               obs39=8c28e74d7c2fbbcf1f156e0fe985af5cdc843f2c
               obs44=d3cadb5088673a36ceed0c399b19f8887e944689
               obs50=3a00415af0c703b5d22a8ae4beb36ae987a4d873
-              obs50_head="$CANDIDATE_SHA"
-              if test "$CANDIDATE_SHA" != "$obs50" && git merge-base --is-ancestor "$obs50" "$CANDIDATE_SHA"; then
+              # OBS-54 is a qualification-only direct successor of exact OBS-52.
+              obs52=021d52c5e93dfdf59c46c4a8195f934fb097b74b
+              obs52_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs52" && git merge-base --is-ancestor "$obs52" "$CANDIDATE_SHA"; then
+                test "$(git rev-parse "$obs52^{tree}")" = b84199f5a9e55631fb90a6c0acde5831972fc838
+                check_delta "$obs52" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh tests/browser/r1-tec-bfcache.spec.cjs
+                obs54_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- tests/browser/r1-tec-bfcache.spec.cjs | sha256sum)
+                test "${obs54_digest%% *}" = bd66ca74f090a7280a6aeabe0b321385bffa7cd51a04f2939c279145c70329cf
+                # Bind the verifier's own blob in the independent governance policy.
+                obs52_head="$obs52"
+              fi
+              obs50_head="$obs52_head"
+              if test "$obs52_head" != "$obs50" && git merge-base --is-ancestor "$obs50" "$obs52_head"; then
                 obs52_paths=(
                   qualification/invariants.v1.json
                   src/security/obs51SyntheticLifecycle.test.ts
@@ -119,8 +130,8 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                   tests/browser/fixtures/obs50-transaction.fixture.mjs
                 )
                 test "$(git rev-parse "$obs50^{tree}")" = 1cf4427adbf350fa00e436429c673ee35c04ef89
-                check_delta "$obs50" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs52_paths[@]}"
-                obs52_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs52_paths[@]}" | sha256sum)
+                check_delta "$obs50" "$obs52_head" scripts/diagnostics/android-r3-admission.sh "${obs52_paths[@]}"
+                obs52_digest=$(git ls-tree -r "$obs52_head" -- "${obs52_paths[@]}" | sha256sum)
                 test "${obs52_digest%% *}" = 4145fce706f2f2883bc0a37e3cd75438e7a01512251658df96d78f7df5680a4b
                 # Bind this verifier's own blob in the independent governance policy.
                 obs50_head="$obs50"

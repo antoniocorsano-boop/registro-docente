@@ -80,13 +80,24 @@ const transition = (page, type, persisted = true) => page.evaluate(({ type, pers
 test('persisted return reopens embeddings on the same authenticated production root', async ({ page }) => {
   const errors = await open(page);
   await playground(page);
+  await page.evaluate(() => { window.r1Hold = true; });
   await calculate(page).click();
   await expect.poll(() => page.evaluate(() => window.r1Calls)).toBe(2);
+  await expect.poll(() => page.evaluate(() => window.r1Pending.length)).toBe(2);
+  await page.evaluate(() => { window.r1Hold = false; window.r1Pending.splice(0).forEach(release => release()); });
+  await expect(page.getByText('100.0%', { exact: true })).toBeVisible();
+  await expect(calculate(page)).toBeEnabled();
+  expect(errors).toEqual([]);
   const documentId = await page.evaluate(() => window.r1Document);
   await transition(page, 'pagehide');
   await transition(page, 'pageshow');
+  await page.evaluate(() => { window.r1Hold = true; });
   await calculate(page).click();
   await expect.poll(() => page.evaluate(() => window.r1Calls), { timeout: 3000 }).toBe(4);
+  await expect.poll(() => page.evaluate(() => window.r1Pending.length)).toBe(2);
+  await page.evaluate(() => { window.r1Hold = false; window.r1Pending.splice(0).forEach(release => release()); });
+  await expect(calculate(page)).toBeEnabled();
+  await expect(page.getByText('100.0%', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => window.r1Document)).toBe(documentId);
   expect(errors).toEqual([]);
 });
