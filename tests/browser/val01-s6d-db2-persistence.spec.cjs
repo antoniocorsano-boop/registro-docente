@@ -160,3 +160,10 @@ for(const mode of ['bad-copy','revoked','changed']){
   });
  });
 }
+
+ test('OBS-36 DB2 explicit authority, inherited prohibitions and late read revocation',async({page})=>{
+ test.setTimeout(120000);await attach(page);
+ const outcomes=await call(page,'obs36Authorization');
+ expect(outcomes.map(x=>x.name)).toEqual(['putMetadata','replaceActiveMetadata','deleteRecord','clearAll','claimInitialMetadata','activateReservedMetadata','discardReservedMetadata','readStagingInventory','recoverStagingInventory','putRecords revoked','putRecords no authority','inherited putRecord no authority','putRecords valid authority','revocation after decrypt']);
+ expect(outcomes.filter(x=>!x.pass),JSON.stringify(outcomes)).toEqual([]);
+});

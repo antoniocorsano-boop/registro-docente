@@ -1,3 +1,5 @@
+import {deriveKeyEncryptionKey,unwrapDataEncryptionKey,encryptJsonRecord} from '../../../src/security/cryptoPrimitives';
+import type {EncryptedVaultRecord} from '../../../src/security/vaultTypes';
 import {createInstitutionalDocumentRecordV2,appendInstitutionalDocumentV2,
  revokeInstitutionalDocumentV2,validateInstitutionalDocumentHistoryV2} from '../../../src/documents/institutionalDocumentHistoryV2';
 import {createInstitutionalBackupPayloadV9} from '../../../src/security/institutionalBackupPayloadV9';
@@ -405,7 +407,54 @@ async function m1CConsolidatedDb1Guards(mode:'bad-copy'|'revoked'|'changed'){
  return {absent,absentVersion,complete,wrong,existingVerified,incompatibleRefused,denied,
   records,physicalPreserved,version:await versions()};
 }
-Object.assign(globalThis,{__val01Db2Evidence:{seed,open,close,summary,commit,backup,rejectLegacy,physicalDigest,downgrade,versions,restoreAssessment,m1B3PhysicalGuards,m1B34SupervisedJourney,m1B4LegacyVersionFence,m1B4MissingArchiveFence,m1CConsolidatedDb1Guards}});
+// OBS-36: real physical DB2 authorization and delayed-read boundary.
+async function obs36Authorization(){
+ await seed();await close();
+ const outcomes:{name:string;pass:boolean;outcome:string;unchanged:boolean;putCalls:number;barrier:boolean}[]=[];
+ const reopen=async()=>{const store=new ExistingSessionVaultStore(2),vault=new SecureVault(store);await vault.unlock(password);return {store,vault};};
+ type Probe=(s:ExistingSessionVaultStore,v:SecureVault,r:EncryptedVaultRecord,mark:()=>void)=>Promise<unknown>;
+ const run=async(name:string,fn:Probe,accept=false,lateRead=false)=>{
+  const {store,vault}=await reopen();
+  const before=await captureDb2(indexedDB),original=await store.getRecord('appData'),m=await store.getMetadata();
+  if(!original||!m)throw Error('Missing synthetic record or metadata');
+  const dek=await unwrapDataEncryptionKey(m.wrappedDek,m.wrapIv,await deriveKeyEncryptionKey(password,m.salt));
+  const alternate=await encryptJsonRecord('appData',1,await vault.get('appData'),dek);
+  demand(!sameDb2Physical(original,alternate));
+  let outcome='reject',putCalls=0,barrier=false;
+  const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(...args:Parameters<IDBObjectStore['put']>){if(this.name==='records')putCalls++;return put.apply(this,args);};
+  try{await fn(store,vault,alternate,()=>{barrier=true;});outcome='accept';}
+  catch{/* Expected refusal is independently checked below. */}
+  finally{IDBObjectStore.prototype.put=put;vault.lock();await store.retireConnection();}
+  const unchanged=sameDb2Physical(before,await captureDb2(indexedDB));
+  const next=await reopen();
+  let readable:unknown;
+  try{readable=await next.vault.get('appData');if(!unchanged)await next.store.putRecords([original],()=>{});}
+  finally{next.vault.lock();await next.store.retireConnection();}
+  demand(sameDb2Physical(before,await captureDb2(indexedDB)));
+  outcomes.push({name,outcome,unchanged,putCalls,barrier,pass:outcome===(accept?'accept':'reject')&&unchanged===!accept&&putCalls===(accept?1:0)&&(!lateRead||barrier)&&!!readable});
+ };
+ await run('putMetadata',async s=>s.putMetadata((await s.getMetadata())!));
+ await run('replaceActiveMetadata',async s=>{const m=(await s.getMetadata())!;return s.replaceActiveMetadata(m,m,()=>{});});
+ await run('deleteRecord',s=>s.deleteRecord('appData',()=>{}));
+ await run('clearAll',s=>s.clearAll());
+ await run('claimInitialMetadata',async s=>s.claimInitialMetadata({... (await s.getMetadata())!,state:'STAGING'}));
+ await run('activateReservedMetadata',async s=>s.activateReservedMetadata({... (await s.getMetadata())!,state:'STAGING'},()=>{}));
+ await run('discardReservedMetadata',async s=>s.discardReservedMetadata({... (await s.getMetadata())!,state:'STAGING'}));
+ await run('readStagingInventory',s=>s.readStagingInventory());
+ await run('recoverStagingInventory',async s=>s.recoverStagingInventory({metadata:{... (await s.getMetadata())!,state:'STAGING'},records:[]},()=>{}));
+ await run('putRecords revoked',(s,_v,r)=>s.putRecords([r],()=>{throw Error('Synthetic revoked authority');}));
+ await run('putRecords no authority',(s,_v,r)=>s.putRecords([r]));
+ await run('inherited putRecord no authority',(s,_v,r)=>s.putRecord(r));
+ await run('putRecords valid authority',(s,_v,r)=>s.putRecords([r],()=>{}),true);
+ await run('revocation after decrypt',async(_s,v,_r,mark)=>{
+  const decrypt=SubtleCrypto.prototype.decrypt;
+  SubtleCrypto.prototype.decrypt=async function(...args:Parameters<SubtleCrypto['decrypt']>){const result=await decrypt.apply(this,args);mark();v.lock();return result;};
+  try{await v.get('appData');}finally{SubtleCrypto.prototype.decrypt=decrypt;}
+ },false,true);
+ return outcomes;
+}
+Object.assign(globalThis,{__val01Db2Evidence:{obs36Authorization,seed,open,close,summary,commit,backup,rejectLegacy,physicalDigest,downgrade,versions,restoreAssessment,m1B3PhysicalGuards,m1B34SupervisedJourney,m1B4LegacyVersionFence,m1B4MissingArchiveFence,m1CConsolidatedDb1Guards}});
 document.getElementById('status')!.textContent='Laboratorio DB2 pronto';
 
 // Native synthetic adapter: the wrapper supplies actual SAF-selected copies.

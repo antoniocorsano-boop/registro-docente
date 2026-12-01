@@ -100,8 +100,23 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               # workflow modification is permitted in this suffix.
               obs10=0c502802ef5e207f0130d00153736abbee772343
               obs15=e0fde8e2a5f0ccc15f38c7091471e17106bef50d
-              obs15_head="$CANDIDATE_SHA"
-              if test "$CANDIDATE_SHA" != "$obs15" && git merge-base --is-ancestor "$obs15" "$CANDIDATE_SHA"; then
+              obs24=80b9a4ceccf383b592b8be5966dcfda441c28563
+              obs24_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs24" && git merge-base --is-ancestor "$obs24" "$CANDIDATE_SHA"; then
+                obs36_paths=(
+                  qualification/invariants.v1.json
+                  src/security/existingSessionVaultStore.ts
+                  tests/browser/fixtures/val01-s6d-db2.fixture.ts
+                  tests/browser/val01-s6d-db2-persistence.spec.cjs
+                )
+                test "$(git rev-parse "$obs24^{tree}")" = 601288b5380665bd3d34a6b63e393581c894e974
+                check_delta "$obs24" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs36_paths[@]}"
+                obs36_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs36_paths[@]}" | sha256sum)
+                test "${obs36_digest%% *}" = 251b45984eb671508683ea8345b1dbcf001c00c696dabf3d31d72d8842f46252
+                obs24_head="$obs24"
+              fi
+              obs15_head="$obs24_head"
+              if test "$obs24_head" != "$obs15" && git merge-base --is-ancestor "$obs15" "$obs24_head"; then
                 obs24_paths=(
                   qualification/invariants.v1.json
                   src/security/legacyMigration.test.ts
@@ -111,8 +126,8 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                   tests/browser/fixtures/beta-close-cr06.fixture.mjs
                 )
                 test "$(git rev-parse "$obs15^{tree}")" = b2948cf6e1601b1bf9dda1c0f8ffccb1fdaff8a3
-                check_delta "$obs15" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs24_paths[@]}"
-                obs24_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs24_paths[@]}" | sha256sum)
+                check_delta "$obs15" "$obs24_head" scripts/diagnostics/android-r3-admission.sh "${obs24_paths[@]}"
+                obs24_digest=$(git ls-tree -r "$obs24_head" -- "${obs24_paths[@]}" | sha256sum)
                 test "${obs24_digest%% *}" = 9a728c6881061b19e152e73640f0b501df9622db684cef0fd5ed7bb5c2f6c4c8
                 obs15_head="$obs15"
               fi

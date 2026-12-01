@@ -3406,6 +3406,22 @@
       ]
     },
     {
+      "id": "OBS-36-DB2-AUTH-I01",
+      "owner": "OBS-36",
+      "statement": "Existing DB2 sessions refuse record mutations without explicit authority and verify authority within the physical transaction. Inherited destructive and STAGING operations remain forbidden; revoked reads cannot deliver decrypted values. Physical tests compare complete encrypted inventories and authenticated reopening.",
+      "impactPaths": [
+        "src/security/existingSessionVaultStore.ts",
+        "src/security/vaultStore.ts",
+        "src/security/secureVault.ts",
+        "src/security/db2PhysicalLifecycle.ts",
+        "tests/browser/fixtures/val01-s6d-db2.fixture.ts",
+        "tests/browser/val01-s6d-db2-persistence.spec.cjs",
+        "qualification/invariants.v1.json"
+      ],
+      "tests": ["src/security/val01Db2EvidenceBoundary.test.ts"],
+      "browserSmoke": ["tests/browser/val01-s6d-db2-persistence.spec.cjs"]
+    },
+    {
       "id": "VAL-01-D1B3B-I01",
       "owner": "VAL-01/D1b.3b",
       "statement": "Existing DB1 archive migration remains isolated and requires authentication of all ten records, matching recovered v6 backup and explicit one-use consent; a changed physical archive or revoked or abandoned request cannot upgrade DB1. No runtime, native or release claim.",

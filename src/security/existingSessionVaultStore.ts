@@ -147,10 +147,11 @@ export class ExistingSessionVaultStore extends IndexedDbVaultStore{
   }
   override putRecords(records:EncryptedVaultRecord[],assertAuthorized?:()=>void,expectedReservation?:VaultMetadataV1):Promise<void>{
     if(this.expectedVersion===1)return super.putRecords(records,assertAuthorized,expectedReservation);
+    if(typeof assertAuthorized!=='function')return Promise.reject(refused());
     if(expectedReservation && (expectedReservation.state!=='ACTIVE' || !sameDb2Physical(expectedReservation,this.generation)))return Promise.reject(refused());
     const expected=['appData','settings','udas','customTests','submissions','planning','library','professionalMemory','copilotState','meta'];
     if(new Set(records.map(r=>r.recordKey)).size!==records.length||records.some(r=>!expected.includes(r.recordKey)||r.schemaVersion!==1||!(r.iv instanceof Uint8Array)||r.iv.byteLength!==12||!(r.ciphertext instanceof ArrayBuffer)||r.ciphertext.byteLength<16))return Promise.reject(refused());
-    return this.guarded<void>('readwrite',({r},set)=>{assertAuthorized?.();for(const record of records)r.put(record);set(undefined);});
+    return this.guarded<void>('readwrite',({r},set)=>{assertAuthorized();for(const record of records)r.put(record);set(undefined);});
   }
   override putMetadata(metadata:VaultMetadataV1):Promise<void>{
     return this.expectedVersion===1?super.putMetadata(metadata):Promise.reject(refused());
