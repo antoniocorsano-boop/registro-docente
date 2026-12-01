@@ -848,6 +848,8 @@ test('R4a reports only categorical gate diagnostics after the form disappears',(
   assert.deepEqual(sanitizeGateActionFailure(frame.gateActionFailure),
     {operation:'setup-professional', code:'ARCHIVE_INITIALIZATION_REJECTED'});
   assert.equal(sanitizeGateActionFailure({...frame.gateActionFailure,code:'synthetic private text'}),null);
+  assert.deepEqual(sanitizeGateActionFailure({operation:'restart-setup',code:'ACTION_REJECTED'}),{operation:'restart-setup',code:'ACTION_REJECTED'});
+  assert.equal(sanitizeGateActionFailure({operation:'restart-setup',code:'synthetic private text'}),null);
 });
 
 test('Q5-R01 rejected unlock terminates after one submission and a verified foreground error',async()=>{

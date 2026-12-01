@@ -120,7 +120,7 @@ export function publicSurfaceFrame(label,doc=document,style=getComputedStyle,vis
 // Only categorical values from the public DOM cross the artifact boundary.
 export function sanitizeGateActionFailure(failure){
   const {operation,code}=failure??{};
-  if(!['setup-professional','setup-demo','unlock','resume','migrate'].includes(operation)||
+  if(!['setup-professional','setup-demo','unlock','resume','migrate','restart-setup'].includes(operation)||
      !['PASSWORD_REQUIRED','ACTION_REJECTED','ARCHIVE_BUSY','AUTHORITY_REVOKED',
        'ARCHIVE_ADMISSION_REJECTED','ARCHIVE_INSPECTION_REJECTED',
        'ARCHIVE_INITIALIZATION_REJECTED','READY_SNAPSHOT_REJECTED'].includes(code))return null;

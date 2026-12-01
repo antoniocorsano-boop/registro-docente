@@ -7,7 +7,7 @@ import {
   unwrapDataEncryptionKey,
   wrapDataEncryptionKey
 } from './cryptoPrimitives';
-import { sameMetadata, type VaultStore } from './vaultStore';
+import { isIncompleteStagingInventory, sameMetadata, type VaultStore } from './vaultStore';
 import { validMeta, validRecords } from './versionFencedVaultStore';
 import type { VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
@@ -134,6 +134,42 @@ export class SecureVault {
       this.activeGeneration = structuredClone(active);
       this.sessionDek = dek;
     } catch (error) { this.lock(); throw error; }
+  }
+
+  /** Explicit restart of an interrupted first configuration, never a reset of ACTIVE.
+   * Prove the original password and authenticate every existing partial record.
+   * No session is published and no legacy source is modified. */
+  async discardIncompleteStaging(password: string, assertAuthorized: () => void): Promise<void> {
+    if (typeof assertAuthorized !== 'function') throw new Error('Conferma non autorizzata.');
+    assertAuthorized();
+    this.lock();
+    const revision = this.sessionRevision;
+    const authorize = () => { this.assertSessionRevision(revision); assertAuthorized(); };
+    if (!this.store.readStagingInventory || !this.store.discardIncompleteStagingInventory) throw new Error('Ripartenza non disponibile.');
+    const inventory = await this.store.readStagingInventory();
+    const m = inventory.metadata;
+    if (!isIncompleteStagingInventory(inventory) || !validMeta({...m,state:'ACTIVE'}) ||
+        Object.keys(m).length !== 8 || Object.keys(m.kdf).length !== 3) {
+      throw new Error('Configurazione non incompleta o non verificabile. Usa il recupero se completo.');
+    }
+    authorize();
+    try {
+      const kek = await deriveKeyEncryptionKey(password,m.salt);
+      authorize();
+      const dek = await unwrapDataEncryptionKey(m.wrappedDek,m.wrapIv,kek);
+      authorize();
+      for (const record of inventory.records) {
+        await decryptJsonRecord(record,dek);
+        authorize();
+      }
+    } catch (error) {
+      authorize();
+      throw new Error('Password originale errata o dati non verificabili. Nessun dato rimosso.', {cause:error});
+    }
+    authorize();
+    await this.store.discardIncompleteStagingInventory(inventory,authorize);
+    // Do not assume rollback if authority is revoked after transaction commit.
+    authorize();
   }
 
   async unlock(password: string): Promise<void> {

@@ -3,10 +3,10 @@ const { join } = require('node:path');
 const { test, expect } = require('@playwright/test');
 
 test('CR06 qualifies archive reservation recovery and password changes on real browser storage', async ({ browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const origin = 'http://127.0.0.1';
   const script = readFileSync(join(__dirname, 'beta-close-cr06.fixture.mjs'));
-  for (let index = 0; index < 20; index++) {
+  for (let index = 0; index < 37; index++) {
     const context = await browser.newContext();
     try {
       const page = await context.newPage();
@@ -23,7 +23,7 @@ test('CR06 qualifies archive reservation recovery and password changes on real b
         const cases = await import('/cr06.mjs');
         return { count: cases.names.length, outcome: await cases.run(index) };
       }, index);
-      expect(result.count).toBe(20);
+      expect(result.count).toBe(37);
       expect(result.outcome.pass, result.outcome.name + ': ' + result.outcome.error).toBe(true);
     } finally {
       await context.close();

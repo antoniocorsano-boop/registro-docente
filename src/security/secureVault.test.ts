@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { SecureVault } from './secureVault';
 import { createDurableMutationCoordinator } from '../persistence/durableMutationCoordinator';
-import { IndexedDbVaultStore, sameMetadata, type VaultStore } from './vaultStore';
+import { IndexedDbVaultStore, isIncompleteStagingInventory, sameMetadata, type VaultStore } from './vaultStore';
 import type { EncryptedVaultRecord, VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
 class MemoryVaultStore implements VaultStore {
@@ -172,6 +172,38 @@ describe('SEC-1 vault storage boundary', () => {
     expect(source).toContain("db.transaction(RECORDS_STORE, 'readwrite')");
     expect(source).toContain('return this.putRecords([record])');
     expect(source).not.toContain('for (const record of records) {\n      await this.putRecord(record)');
+  });
+});
+
+describe('OBS-44 incomplete STAGING recovery boundary', () => {
+  test('refuses restart when the authenticated atomic capability is absent and preserves the reservation', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.createStaging('synthetic-obs44-password');
+    await vault.put('appData',{synthetic:true});
+    const metadata = structuredClone(await store.getMetadata());
+    const record = structuredClone(await store.getRecord('appData'));
+    await expect(vault.discardIncompleteStaging('synthetic-obs44-password',()=>{})).rejects.toThrow('Ripartenza non disponibile');
+    expect(await store.getMetadata()).toEqual(metadata);
+    expect(await store.getRecord('appData')).toEqual(record);
+    expect(vault.isUnlocked()).toBe(false);
+  });
+  test('admits only strict partial STAGING metadata and known unique ciphertext shapes', async () => {
+    const store = new MemoryVaultStore();
+    const vault = new SecureVault(store);
+    await vault.createStaging('synthetic-obs44-password');
+    await vault.put('appData',{synthetic:true});
+    const metadata = (await store.getMetadata())!;
+    const record = (await store.getRecord('appData'))!;
+    expect(isIncompleteStagingInventory({metadata,records:[]})).toBe(true);
+    expect(isIncompleteStagingInventory({metadata,records:[record]})).toBe(true);
+    expect(isIncompleteStagingInventory({metadata:{...metadata,state:'ACTIVE'},records:[]})).toBe(false);
+    expect(isIncompleteStagingInventory({metadata:{...metadata,kdf:{...metadata.kdf,iterations:1 as 600000}},records:[]})).toBe(false);
+    expect(isIncompleteStagingInventory({metadata:{...metadata,createdAt:'invalid'},records:[]})).toBe(false);
+    expect(isIncompleteStagingInventory({metadata:{...metadata,salt:new Uint8Array(1)},records:[]})).toBe(false);
+    expect(isIncompleteStagingInventory({metadata,records:[record,record]})).toBe(false);
+    expect(isIncompleteStagingInventory({metadata,records:[{...record,recordKey:'foreign'}]})).toBe(false);
+    expect(isIncompleteStagingInventory({metadata,records:[{...record,iv:new Uint8Array(1)}]})).toBe(false);
   });
 });
 

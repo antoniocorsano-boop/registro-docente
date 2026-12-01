@@ -1,6 +1,8 @@
 // Real Chromium IndexedDB and WebCrypto. No real archives, no UI or production build.
 import { SecureVault } from '../../../src/security/secureVault.ts';
 import { IndexedDbVaultStore } from '../../../src/security/vaultStore.ts';
+import { VersionFencedVaultStore } from '../../../src/security/versionFencedVaultStore.ts';
+import { ExistingSessionVaultStore } from '../../../src/security/existingSessionVaultStore.ts';
 import { initializeNewArchive } from '../../../src/security/initialArchiveSetup.ts';
 import { migrateLegacyToVault } from '../../../src/security/legacyMigration.ts';
 import { STORAGE_KEY } from '../../../src/utils.ts';
@@ -219,6 +221,179 @@ test('OBS-24 encrypted snapshot rejects unknown physical record', async () => {
       await reject(() => encryptedSnapshot(store), /physical record inventory/);
     } finally { db.close(); }
   } finally { await store.retireConnection(); }
+});
+// OBS-44 — only a password-authenticated, explicitly authorized incomplete reservation may be discarded.
+async function physicalState(store) {
+  const inventory = await store.readStagingInventory();
+  return { metadata: snapshotMetadata(inventory.metadata), records: await encryptedSnapshot(store) };
+}
+test('OBS-44 retained empty reservation after failed cleanup can be restarted after reopen', async () => {
+  let revoked = false;
+  class FailedCleanup extends IndexedDbVaultStore {
+    async claimInitialMetadata(m) { await super.claimInitialMetadata(m); revoked = true; }
+    async discardReservedMetadata() { throw Error('synthetic cleanup failure'); }
+  }
+  const first = new FailedCleanup();
+  const legacy = JSON.stringify(initialData);
+  localStorage.setItem(STORAGE_KEY, legacy);
+  try {
+    await reject(() => fresh(first).createStaging(password, () => { if (revoked) throw Error('revoked'); }), /revoked/);
+    await inspect(first, 'STAGING', 0);
+    await first.retireConnection();
+    const reopened = new IndexedDbVaultStore(indexedDB, true);
+    try {
+      const vault = fresh(reopened);
+      await reject(() => vault.recoverStaging(password, async()=>{}, auth), /incompleta/);
+      await vault.discardIncompleteStaging(password, auth);
+      await inspect(reopened, null, 0);
+      equal(vault.isUnlocked(), false);
+      equal(localStorage.getItem(STORAGE_KEY), legacy);
+      await migrateLegacyToVault(localStorage, vault, password, auth);
+      // A historical sparse DB1 migration preserves its original scope.
+      await inspect(reopened, 'ACTIVE', 1);
+      equal(await vault.get('appData'), initialData);
+    } finally { await reopened.retireConnection(); }
+  } finally { localStorage.removeItem(STORAGE_KEY); await first.retireConnection(); }
+});
+test('OBS-44 authenticated partial reservation can be discarded; stale owner cannot write', async () => {
+  const store = new IndexedDbVaultStore();
+  const reopened = new IndexedDbVaultStore(indexedDB, true);
+  try {
+    const original = await stage(store);
+    const vault = fresh(reopened);
+    await vault.discardIncompleteStaging(password, auth);
+    equal(vault.isUnlocked(), false);
+    await inspect(reopened, null, 0);
+    await reject(() => original.put('settings', {synthetic:true}));
+    await inspect(reopened, null, 0);
+    await attempt(reopened);
+    await inspect(reopened,'ACTIVE',10);
+  } finally { await reopened.retireConnection(); await store.retireConnection(); }
+});
+for (const mode of ['wrong-password','missing-authority','revoked-before','complete','corrupt','foreign-key','changed-inventory','changed-owner','revoked-transaction','abort-transaction','active']) {
+  test('OBS-44 refuses ' + mode + ' without erasing any observed reservation', async () => {
+    const store = new IndexedDbVaultStore();
+    let admitted = 0, revoked = false, before, changed;
+    class Interference extends IndexedDbVaultStore {
+      async discardIncompleteStagingInventory(expected, authorize) {
+        if (mode === 'changed-inventory') {
+          const record = await store.getRecord('appData');
+          const variant = structuredClone(record); variant.iv[0] ^= 1;
+          await store.putRecord(variant);
+          changed = await physicalState(store);
+        }
+        if (mode === 'changed-owner') {
+          const metadata = await store.getMetadata();
+          metadata.salt[0] ^= 1;
+          await store.putMetadata(metadata);
+          changed = await physicalState(store);
+        }
+        if (mode === 'revoked-transaction') {
+          // First admission must succeed, transaction-time authorization must fail.
+          return super.discardIncompleteStagingInventory(expected, () => {
+            if (++admitted === 2) throw Error('synthetic transaction revocation');
+            authorize();
+          });
+        }
+        if (mode === 'abort-transaction') {
+          IDBObjectStore.prototype.clear = function(...args) {
+            const req = clear0.apply(this,args);
+            if(this.name==='records') req.addEventListener('success',()=>{admitted++;this.transaction.abort();},{once:true});
+            return req;
+          };
+        }
+        return super.discardIncompleteStagingInventory(expected, authorize);
+      }
+    }
+    const reopened = new Interference(indexedDB, true);
+    try {
+      const v = mode==='complete' || mode==='active' ? await attempt(store) : await stage(store);
+      if(mode==='complete') { const m=await store.getMetadata(); await store.putMetadata({...m,state:'STAGING'}); }
+      if(mode==='corrupt') { const record=await store.getRecord('appData'); new Uint8Array(record.ciphertext)[0]^=1; await store.putRecord(record); }
+      if(mode==='foreign-key') {
+        const record=await store.getRecord('appData'); const db=await openExistingPhysicalVault();
+        try { const tx=db.transaction('records','readwrite');const done=txDone(tx);tx.objectStore('records').put({...record,recordKey:'foreign'});await done; } finally { db.close(); }
+      }
+      // Raw inventory rather than filtered keys, including deliberately unknown keys.
+      const physical = async()=>{
+        const db=await openExistingPhysicalVault();try{const tx=db.transaction(['metadata','records'],'readonly'),done=txDone(tx);const requests=['metadata','records'].map(n=>[tx.objectStore(n).getAllKeys(),tx.objectStore(n).getAll()]);await done;return JSON.parse(JSON.stringify(requests.map(pair=>pair.map(req=>req.result)),(_,x)=>x instanceof ArrayBuffer?[...new Uint8Array(x)]:x));}finally{db.close();}
+      };
+      before=await physical();
+      const vault=fresh(reopened);
+      const authorize=()=>{if(mode==='revoked-before'||revoked)throw Error('revoked');};
+      await reject(()=>vault.discardIncompleteStaging(mode==='wrong-password'?'synthetic-wrong':password,mode==='missing-authority'?undefined:authorize));
+      equal(vault.isUnlocked(),false);
+      if (mode==='changed-inventory'||mode==='changed-owner') { assert(changed,'interference must actually execute');equal(await physicalState(store),changed); }
+      else equal(await physical(),before,'physical inventory changed after refusal');
+      if(mode==='revoked-transaction')equal(admitted,2);
+      if(mode==='abort-transaction')equal(admitted,1);
+      v.lock();
+    } finally { await reopened.retireConnection(); await store.retireConnection(); }
+  });
+}
+
+test('OBS-44 missing archive does not create storage', async () => {
+  const store = new IndexedDbVaultStore(indexedDB,true);
+  try {
+    await reject(()=>fresh(store).discardIncompleteStaging(password,auth));
+    equal((await indexedDB.databases()).filter(db=>db.name==='registro-docente-secure-vault').length,0);
+  } finally { await store.retireConnection(); }
+});
+test('OBS-44 revocation during authenticated partial-record read prevents discard', async () => {
+  const store = new IndexedDbVaultStore();
+  const reopened = new IndexedDbVaultStore(indexedDB,true);
+  const decrypt = SubtleCrypto.prototype.decrypt;
+  try {
+    await stage(store);
+    const before = await physicalState(store);
+    const vault=fresh(reopened); let hits=0;
+    SubtleCrypto.prototype.decrypt=async function(...args){
+      const value=await decrypt.apply(this,args);
+      if(args[0]?.additionalData){hits++;vault.lock();}
+      return value;
+    };
+    await reject(()=>vault.discardIncompleteStaging(password,auth),/revocata/);
+    assert(hits>0,'real record decryption not observed');
+    equal(await physicalState(store),before);
+    equal(vault.isUnlocked(),false);
+  } finally { SubtleCrypto.prototype.decrypt=decrypt;await reopened.retireConnection();await store.retireConnection(); }
+});
+test('OBS-44 revocation after committed discard does not pretend rollback or erase legacy source', async () => {
+  const store = new IndexedDbVaultStore(); let revoked=false;
+  class RevokedAfter extends IndexedDbVaultStore {
+    async discardIncompleteStagingInventory(expected,authorize){await super.discardIncompleteStagingInventory(expected,authorize);revoked=true;}
+  }
+  const reopened=new RevokedAfter(indexedDB,true);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(initialData));
+  try {
+    await stage(store);
+    await reject(()=>fresh(reopened).discardIncompleteStaging(password,()=>{if(revoked)throw Error('revoked after commit');}),/revoked after commit/);
+    equal(revoked,true);await inspect(store,null,0);
+    equal(localStorage.getItem(STORAGE_KEY),JSON.stringify(initialData));
+  } finally {localStorage.removeItem(STORAGE_KEY);await reopened.retireConnection();await store.retireConnection();}
+});
+test('OBS-44 version-fenced and existing-session adapters cannot initiate STAGING recovery or upgrade', async () => {
+  const store=new IndexedDbVaultStore();
+  let fence, existing;
+  try {
+    const staged=await stage(store);
+    const observed=await store.readStagingInventory();
+    await staged.discardStaging();
+    await attempt(store);
+    const before=await encryptedSnapshot(store);
+    await store.retireConnection();
+    fence=new VersionFencedVaultStore(indexedDB);
+    await reject(()=>fence.discardIncompleteStagingInventory(observed,auth));
+    equal((await indexedDB.databases()).find(db=>db.name==='registro-docente-secure-vault').version,1,'inherited recovery upgraded DB1');
+    await reject(()=>fence.readStagingInventory());
+    equal((await indexedDB.databases()).find(db=>db.name==='registro-docente-secure-vault').version,1,'inherited read upgraded DB1');
+    await fence.retireConnection();
+    existing=new ExistingSessionVaultStore(1,indexedDB);
+    await reject(()=>existing.discardIncompleteStagingInventory(observed,auth));
+    await reject(()=>existing.readStagingInventory());
+    const check=new IndexedDbVaultStore(indexedDB,true);
+    try{await inspect(check,'ACTIVE',10);equal(await encryptedSnapshot(check),before);}finally{await check.retireConnection();}
+  } finally {await fence?.retireConnection();await existing?.retireConnection();await store.retireConnection();}
 });
 export const names=tests.map(t=>t.name);
 export async function run(i){try{await tests[i].fn();return {name:tests[i].name,pass:true}}catch(e){return {name:tests[i].name,pass:false,error:String(e),stack:e.stack}}finally{IDBObjectStore.prototype.put=put0;IDBObjectStore.prototype.get=get0;IDBObjectStore.prototype.clear=clear0}}

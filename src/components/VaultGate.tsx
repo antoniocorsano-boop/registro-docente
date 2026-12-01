@@ -12,6 +12,7 @@ export interface VaultGateProps {
   onMigrate: (password: string) => Promise<void>;
   onRetry: () => void;
   onRecovery?: (password: string) => Promise<void>;
+  onDiscardIncomplete?: (password: string) => Promise<void>;
   errorMessage?: string | null;
   unlockOperation?: 'unlock' | 'resume';
 }
@@ -23,15 +24,18 @@ export const VaultGate: React.FC<VaultGateProps> = ({
   onUnlock,
   onMigrate,
   onRecovery,
+  onDiscardIncomplete,
   onRetry,
   errorMessage,
   unlockOperation = 'unlock'
 }) => {
   const [password, setPassword] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [mode, setMode] = useState<'professional' | 'demo' | null>(null);
   const [profile, setProfile] = useState<ArchiveProfile>({ school: '', year: '', teacher: '', subject: '' });
   React.useEffect(() => {
     setPassword('');
+    setConfirmDiscard(false);
     setMode(null);
     setProfile({ school: '', year: '', teacher: '', subject: '' });
     setActionError(null);
@@ -57,6 +61,7 @@ export const VaultGate: React.FC<VaultGateProps> = ({
     }
 
     setSubmitting(true);
+    setConfirmDiscard(false);
     setActionDiagnostic(null);
     setActionError(null);
     try {
@@ -164,7 +169,7 @@ export const VaultGate: React.FC<VaultGateProps> = ({
               type="password"
               autoComplete={state === 'SETUP_REQUIRED' ? 'new-password' : 'current-password'}
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => { setPassword(event.target.value); setConfirmDiscard(false); }}
               disabled={submitting}
               className="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-3 text-slate-100"
             />
@@ -176,6 +181,21 @@ export const VaultGate: React.FC<VaultGateProps> = ({
             >
               {submitting ? 'Operazione in corso…' : actionLabel}
             </button>
+            {state === 'RECOVERY_REQUIRED' && onDiscardIncomplete && (
+              <fieldset disabled={submitting} className="space-y-3 border-t border-slate-700 pt-4">
+                <legend className="sr-only">Riparti dalla configurazione iniziale</legend>
+                <p className="text-sm leading-6 text-slate-300">Se la configurazione iniziale è incompleta, puoi annullarla e ripartire. Verranno rimossi soltanto i dati parziali di questa configurazione. I dati locali precedenti non saranno cancellati. Chiudi le altre finestre del Registro prima di proseguire.</p>
+                <label className="flex items-start gap-3 text-sm leading-6">
+                  <input type="checkbox" checked={confirmDiscard} onChange={event => setConfirmDiscard(event.target.checked)} className="mt-1" />
+                  <span>Confermo di annullare la configurazione incompleta</span>
+                </label>
+                <button type="button" disabled={submitting || !confirmDiscard || !password}
+                  onClick={() => { if (confirmDiscard && password) void runSecureAction(onDiscardIncomplete, 'restart-setup'); }}
+                  className="w-full rounded-lg border border-slate-500 px-4 py-3 font-semibold disabled:opacity-50">
+                  Annulla configurazione incompleta
+                </button>
+              </fieldset>
+            )}
           </form>
         )}
 

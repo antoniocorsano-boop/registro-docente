@@ -3641,6 +3641,37 @@
       ]
     },
     {
+      "id": "OBS-44-STAGING-RESTART-I01",
+      "owner": "OBS-44",
+      "statement": "Only explicit original-password authentication and current authorization may restart an incomplete initial DB1 STAGING configuration. The exact metadata and every authenticated partial ciphertext must still match in a single transaction; complete, altered, unknown, malformed, previously established, ACTIVE, DB2 and migration-fence archives are refused. No automatic deletion, legacy-source mutation, implicit migration, unauthorized upgrade or session publication. Revocation before transactional admission preserves the inventory; postcommit revocation requires reinspection, not assumed rollback. The protected UI requires explicit confirmation and returns to the ordinary setup or migration path. No production admission is implied.",
+      "impactPaths": [
+        "src/security/vaultStore.ts",
+        "src/security/secureVault.ts",
+        "src/security/versionFencedVaultStore.ts",
+        "src/security/existingSessionVaultStore.ts",
+        "src/components/SecureRegistroRoot.tsx",
+        "src/components/VaultGate.tsx",
+        "src/security/gateActionDiagnostic.ts",
+        "src/security/vaultGate.test.ts",
+        "src/security/secureVault.test.ts",
+        "scripts/diagnostics/native-lab-readiness.mjs",
+        "scripts/diagnostics/native-lab-runtime.test.mjs",
+        "tests/browser/ap01-initial-reservation.spec.cjs",
+        "tests/browser/beta-close-cr06.spec.cjs",
+        "tests/browser/fixtures/beta-close-cr06.fixture.mjs",
+        "qualification/invariants.v1.json"
+      ],
+      "tests": [
+        "src/security/secureVault.test.ts",
+        "src/security/vaultGate.test.ts",
+        "scripts/diagnostics/native-lab-runtime.test.mjs"
+      ],
+      "browserSmoke": [
+        "tests/browser/ap01-initial-reservation.spec.cjs",
+        "tests/browser/beta-close-cr06.spec.cjs"
+      ]
+    },
+    {
       "id": "OBS-06-PASSWORD-I01",
       "owner": "OBS-06",
       "statement": "Password replacement compares exact active metadata in the IndexedDB write transaction. Concurrent attempts using the same predecessor cannot both commit, and revocation before transactional admission preserves credentials and ciphertext. Reopening verifies that only the committed credential works and that the encrypted record inventory is unchanged.",

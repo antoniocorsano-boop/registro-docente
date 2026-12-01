@@ -52,6 +52,8 @@ export class VersionFencedVaultStore extends IndexedDbVaultStore {
 
   override async retireConnection():Promise<void>{await this.close();}
 
+  protected override get stagingRecoveryAllowed(): boolean { return false; }
+
   protected override openDatabase():Promise<IDBDatabase>{
     if(this.retired)return Promise.reject(new Error('Sessione archivio non più attuale.'));
     if(this.opening)return this.opening;

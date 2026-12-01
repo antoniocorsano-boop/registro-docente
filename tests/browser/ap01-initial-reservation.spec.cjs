@@ -309,3 +309,57 @@ test('F3-CPL-03: a revoked migration during PBKDF2 cannot reserve an archive', a
   });
   expect(physical).toEqual({ state: null, keys: [] });
 });
+
+for (const width of [320, 390]) {
+  test(`OBS-44 incomplete initial configuration can restart with explicit confirmation — ${width}px`, async ({ context }) => {
+    const owner = await context.newPage();
+    const password = 'synthetic-obs44-restart';
+    await owner.setViewportSize({width,height:844});
+    await holdEncryptedReadback(owner);
+    await prepareDemo(owner, password);
+    await owner.getByRole('button', { name: 'Avvia la prova' }).click();
+    await expect.poll(() => owner.evaluate(() => !!window.__ap01ReadbackWaiting)).toBe(true);
+    assertInventory(await readPhysicalArchive(owner),'STAGING');
+    await owner.close();
+    const page = await context.newPage();
+    await page.setViewportSize({width,height:844});
+    await page.goto(baseURL, {waitUntil:'domcontentloaded'});
+    await expect(page.getByRole('heading',{name:RECOVERY})).toBeVisible();
+    // Synthetic interruption: remove one record before the new recovery action.
+    await page.evaluate(async()=>{
+      const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('registro-docente-secure-vault',1);req.onupgradeneeded=()=>req.transaction.abort();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+      try{await new Promise((resolve,reject)=>{const tx=db.transaction('records','readwrite');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);tx.objectStore('records').delete('settings');});}finally{db.close();}
+    });
+    const before=await readPhysicalArchive(page);
+    expect(before.stores.find(s=>s.name==='records').keys).toHaveLength(9);
+    const confirm=page.getByRole('checkbox',{name:'Confermo di annullare la configurazione incompleta'});
+    const restart=page.getByRole('button',{name:'Annulla configurazione incompleta',exact:true});
+    await expect(restart).toBeDisabled({timeout:3000});
+    await page.locator('#vault-password').fill('synthetic-wrong-password');
+    await confirm.check();
+    await restart.click();
+    await expect(page.locator('[data-gate-operation="restart-setup"][data-gate-error-code="ACTION_REJECTED"]')).toBeVisible();
+    expect(await readPhysicalArchive(page)).toEqual(before);
+    await expect(confirm).not.toBeChecked();
+    await page.locator('#vault-password').fill(password);
+    await confirm.check();
+    await page.evaluate(()=>localStorage.setItem('registro_archive_established_v1','1'));
+    await restart.click();
+    await expect(page.locator('[data-gate-operation="restart-setup"][data-gate-error-code="ACTION_REJECTED"]')).toBeVisible();
+    expect(await readPhysicalArchive(page)).toEqual(before);
+    await page.evaluate(()=>localStorage.removeItem('registro_archive_established_v1'));
+    await page.reload({waitUntil:'domcontentloaded'});
+    await expect(page.getByRole('heading',{name:RECOVERY})).toBeVisible();
+    await page.locator('#vault-password').fill(password);
+    await confirm.check();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await restart.click();
+    await expect(page.getByRole('heading',{name:'Configura archivio protetto'})).toBeVisible();
+    expect((await readPhysicalArchive(page)).stores.every(s=>s.keys.length===0)).toBe(true);
+    await page.locator('input[name="archive-mode"][value="demo"]').check();
+    await page.locator('#vault-password').fill(password);
+    await page.getByRole('button',{name:'Avvia la prova'}).click();
+    await expect(page.getByRole('heading',{name:'Le mie classi'})).toBeVisible();
+    assertInventory(await readPhysicalArchive(page),'ACTIVE');
+  });
+}

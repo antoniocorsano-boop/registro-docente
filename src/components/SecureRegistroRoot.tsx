@@ -602,6 +602,27 @@ export const SecureRegistroRoot: React.FC = () => {
     } finally { operation.end(); }
   }, [beginArchiveOperation, getRuntime, loadReadySnapshot, inspectBootstrap]);
 
+  const handleDiscardIncomplete = useCallback(async (password: string) => {
+    const operation = await beginArchiveOperation();
+    const authorize = () => {
+      operation.assertAuthorized();
+      if (gateStateRef.current !== 'RECOVERY_REQUIRED' || establishedArchive()) {
+        throw new Error('Un archivio già stabilito non può essere annullato. Nessun dato rimosso.');
+      }
+    };
+    try {
+      authorize();
+      await getRuntime().vault.discardIncompleteStaging(password, authorize);
+    } finally {
+      // A failure after a commit is not a rollback. Reinspect without creating
+      // a replacement or deleting the legacy source/established markers.
+      vaultRef.current?.lock();
+      authenticatedEpochRef.current = null;
+      setSnapshot(null);
+      try { await inspectBootstrap(); } finally { operation.end(); }
+    }
+  }, [beginArchiveOperation, establishedArchive, getRuntime, inspectBootstrap]);
+
   const handleMigrate = useCallback(async (password: string) => {
     const operation = await beginArchiveOperation();
     const { attempt, assertAuthorized } = operation;
@@ -699,6 +720,7 @@ export const SecureRegistroRoot: React.FC = () => {
       onUnlock={handleUnlock}
       onMigrate={handleMigrate}
       onRecovery={handleRecovery}
+      onDiscardIncomplete={handleDiscardIncomplete}
       onRetry={handleRetry}
     >
       {snapshot && storageRef.current ? (

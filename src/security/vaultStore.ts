@@ -15,6 +15,7 @@ export type StagingInventory = { metadata: VaultMetadataV1; records: EncryptedVa
 export interface VaultStore {
   readStagingInventory?(): Promise<StagingInventory>;
   recoverStagingInventory?(expected: StagingInventory, assertAuthorized: () => void): Promise<VaultMetadataV1>;
+  discardIncompleteStagingInventory?(expected: StagingInventory, assertAuthorized: () => void): Promise<void>;
   getMetadata(): Promise<VaultMetadataV1 | null>;
   claimInitialMetadata?(metadata: VaultMetadataV1): Promise<void>;
   putMetadata(metadata: VaultMetadataV1): Promise<void>;
@@ -61,6 +62,29 @@ function isVaultRecordKey(value: IDBValidKey): value is VaultRecordKey {
       'meta'
     ].includes(value)
   );
+}
+
+/** Only a structurally valid, strictly incomplete subset may be discarded.
+ * Unknown or corrupt records must be preserved for diagnosis. */
+export function isIncompleteStagingInventory(inventory: StagingInventory): boolean {
+  const {metadata:m,records} = inventory;
+  const metadataKeys = ['vaultVersion','state','kdf','salt','wrappedDek','wrapIv','createdAt','updatedAt'];
+  const kdfKeys = ['name','hash','iterations'];
+  return !!m && typeof m === 'object' && Object.keys(m).length === metadataKeys.length &&
+    metadataKeys.every(key => Object.prototype.hasOwnProperty.call(m,key)) &&
+    m.vaultVersion === 1 && m.state === 'STAGING' && !!m.kdf && typeof m.kdf === 'object' &&
+    Object.keys(m.kdf).length === kdfKeys.length && kdfKeys.every(key => Object.prototype.hasOwnProperty.call(m.kdf,key)) &&
+    m.kdf.name === 'PBKDF2' && m.kdf.hash === 'SHA-256' && m.kdf.iterations === 600000 &&
+    m.salt instanceof Uint8Array && m.salt.byteLength === 16 && m.wrapIv instanceof Uint8Array && m.wrapIv.byteLength === 12 &&
+    m.wrappedDek instanceof ArrayBuffer && m.wrappedDek.byteLength >= 16 &&
+    typeof m.createdAt === 'string' && Number.isFinite(Date.parse(m.createdAt)) &&
+    typeof m.updatedAt === 'string' && Number.isFinite(Date.parse(m.updatedAt)) && Array.isArray(records) &&
+    records.length < 10 &&
+    new Set(records.map(r => r?.recordKey)).size === records.length &&
+    records.every(r => sameKeys(r,{recordKey:0,schemaVersion:0,iv:0,ciphertext:0}) &&
+      isVaultRecordKey(r.recordKey) && r.schemaVersion === 1 &&
+      r.iv instanceof Uint8Array && r.iv.byteLength === 12 &&
+      r.ciphertext instanceof ArrayBuffer && r.ciphertext.byteLength >= 16);
 }
 
 /** The reservation identity is its complete original metadata, not STAGING alone.
@@ -151,10 +175,15 @@ export class IndexedDbVaultStore implements VaultStore {
     return this.databasePromise;
   }
 
+  /** Staging recovery is a DB1 initialization capability, not a capability
+   * of migration fences or authenticated existing-session adapters. */
+  protected get stagingRecoveryAllowed(): boolean { return true; }
+
   /** Recovery never uses the initial activation cleanup path. */
-  private async stagingInventory(expected?: StagingInventory, authorize?: () => void): Promise<StagingInventory> {
-    const db = await this.openDatabase(true);
+  private async stagingInventory(expected?: StagingInventory, authorize?: () => void, discardIncomplete = false): Promise<StagingInventory> {
     const refuse = () => new Error('Riserva STAGING non verificabile o non più attuale.');
+    if (!this.stagingRecoveryAllowed) throw refuse();
+    const db = await this.openDatabase(true);
     if (db.version !== 1 || this.connectionRetired) throw refuse();
     return new Promise((resolve, reject) => {
       const tx = db.transaction([METADATA_STORE, RECORDS_STORE], expected ? 'readwrite' : 'readonly');
@@ -179,9 +208,17 @@ export class IndexedDbVaultStore implements VaultStore {
                 const e = expected.records[i];
                 return sameKeys(v,e) && v.recordKey === e.recordKey && v.schemaVersion === e.schemaVersion && v.iv instanceof Uint8Array && sameBytes(v.iv,e.iv) && v.ciphertext instanceof ArrayBuffer && sameBytes(new Uint8Array(v.ciphertext),new Uint8Array(e.ciphertext));
               })) throw refuse();
+              if (discardIncomplete && (!isIncompleteStagingInventory(result) || typeof authorize !== 'function')) throw refuse();
               authorize?.();
-              result.metadata = {...metadata,state:'ACTIVE',updatedAt:new Date().toISOString()};
-              m.put(result.metadata,CURRENT_METADATA_KEY);
+              if (discardIncomplete) {
+                // Recheck the exact metadata and every ciphertext in the same
+                // transaction; a complete or changed reservation is never erased.
+                m.delete(CURRENT_METADATA_KEY);
+                r.clear();
+              } else {
+                result.metadata = {...metadata,state:'ACTIVE',updatedAt:new Date().toISOString()};
+                m.put(result.metadata,CURRENT_METADATA_KEY);
+              }
             }
           } catch (error) { failure = error; tx.abort(); }
         };
@@ -195,6 +232,14 @@ export class IndexedDbVaultStore implements VaultStore {
   async recoverStagingInventory(expected: StagingInventory, assertAuthorized: () => void): Promise<VaultMetadataV1> {
     assertAuthorized();
     return (await this.stagingInventory(expected, assertAuthorized)).metadata;
+  }
+
+  async discardIncompleteStagingInventory(expected: StagingInventory, assertAuthorized: () => void): Promise<void> {
+    if (typeof assertAuthorized !== 'function' || !isIncompleteStagingInventory(expected)) {
+      throw new Error('Configurazione incompleta non verificabile. Nessun dato rimosso.');
+    }
+    assertAuthorized();
+    await this.stagingInventory(expected, assertAuthorized, true);
   }
 
   async getMetadata(): Promise<VaultMetadataV1 | null> {

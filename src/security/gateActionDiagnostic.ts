@@ -1,5 +1,5 @@
 export type GateActionOperation =
-  | 'setup-professional' | 'setup-demo' | 'unlock' | 'resume' | 'migrate';
+  | 'setup-professional' | 'setup-demo' | 'unlock' | 'resume' | 'migrate' | 'restart-setup';
 
 type RejectionCode =
   | 'ARCHIVE_BUSY' | 'AUTHORITY_REVOKED' | 'ARCHIVE_ADMISSION_REJECTED'

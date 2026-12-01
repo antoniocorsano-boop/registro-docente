@@ -104,12 +104,39 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               # OBS-39 changes only the deterministic historical browser test
               # and this admission verifier, after the exact OBS-36 tree.
               obs36=669f428a403db5f8cee6edf8ea1802be4cd7178f
-              obs36_head="$CANDIDATE_SHA"
-              if test "$CANDIDATE_SHA" != "$obs36" && git merge-base --is-ancestor "$obs36" "$CANDIDATE_SHA"; then
+              obs39=8c28e74d7c2fbbcf1f156e0fe985af5cdc843f2c
+              obs39_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs39" && git merge-base --is-ancestor "$obs39" "$CANDIDATE_SHA"; then
+                obs44_paths=(
+                  qualification/invariants.v1.json
+                  scripts/diagnostics/native-lab-readiness.mjs
+                  scripts/diagnostics/native-lab-runtime.test.mjs
+                  src/components/SecureRegistroRoot.tsx
+                  src/components/VaultGate.tsx
+                  src/security/existingSessionVaultStore.ts
+                  src/security/gateActionDiagnostic.ts
+                  src/security/secureVault.test.ts
+                  src/security/secureVault.ts
+                  src/security/vaultGate.test.ts
+                  src/security/vaultStore.ts
+                  src/security/versionFencedVaultStore.ts
+                  tests/browser/ap01-initial-reservation.spec.cjs
+                  tests/browser/beta-close-cr06.spec.cjs
+                  tests/browser/fixtures/beta-close-cr06.fixture.mjs
+                )
+                test "$(git rev-parse "$obs39^{tree}")" = 8fd86d23477fd805466f29a3fef7d685513e1503
+                check_delta "$obs39" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh "${obs44_paths[@]}"
+                obs44_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- "${obs44_paths[@]}" | sha256sum)
+                test "${obs44_digest%% *}" = e6d0b0a0e667b71606c03492f9603578bb3b375d8583029b5653f50682e9d939
+                # The independent governance verifier must bind this script's own blob.
+                obs39_head="$obs39"
+              fi
+              obs36_head="$obs39_head"
+              if test "$obs39_head" != "$obs36" && git merge-base --is-ancestor "$obs36" "$obs39_head"; then
                 test "$(git rev-parse "$obs36^{tree}")" = 99b40097311ff3dbcee4d6b86fae784a83dd569d
-                check_delta "$obs36" "$CANDIDATE_SHA" \
+                check_delta "$obs36" "$obs39_head" \
                   scripts/diagnostics/android-r3-admission.sh tests/browser/ux-trust-01-qualification.spec.cjs
-                test "$(git ls-tree "$CANDIDATE_SHA" -- tests/browser/ux-trust-01-qualification.spec.cjs)" = \
+                test "$(git ls-tree "$obs39_head" -- tests/browser/ux-trust-01-qualification.spec.cjs)" = \
                   "$(printf '100644 blob %s\t%s' '2b00542e3101a368224385ea580fdcfa78862409' tests/browser/ux-trust-01-qualification.spec.cjs)"
                 obs36_head="$obs36"
               fi

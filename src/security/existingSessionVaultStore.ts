@@ -58,6 +58,8 @@ export class ExistingSessionVaultStore extends IndexedDbVaultStore{
     this.connection?.close();
     this.connection=null;
   }
+  protected override get stagingRecoveryAllowed(): boolean { return false; }
+
   protected override openDatabase():Promise<IDBDatabase>{
     if(this.retired)return Promise.reject(refused());
     if(this.opening)return this.opening;
