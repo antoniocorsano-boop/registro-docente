@@ -109,11 +109,36 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
               obs50=3a00415af0c703b5d22a8ae4beb36ae987a4d873
               # OBS-54 is a qualification-only direct successor of exact OBS-52.
               obs52=021d52c5e93dfdf59c46c4a8195f934fb097b74b
-              obs52_head="$CANDIDATE_SHA"
-              if test "$CANDIDATE_SHA" != "$obs52" && git merge-base --is-ancestor "$obs52" "$CANDIDATE_SHA"; then
+              # OBS-65 admits only the exact OBS-64 correction and its
+              # direct verifier-only successor. Governance separately pins
+              # the resulting full candidate and verifier blob.
+              obs54=ceee221a74e22e2030a46b467e172d8b26454bf3
+              obs64=43fa056d3b6a3351dd71e08ed134f7fb55ec2b39
+              obs54_head="$CANDIDATE_SHA"
+              if test "$CANDIDATE_SHA" != "$obs54" && git merge-base --is-ancestor "$obs54" "$CANDIDATE_SHA"; then
+                test "$(git rev-parse "$obs54^{tree}")" = 1f02eb588d952b61ca46bd3baa563f6385ba0b72
+                test "$(git rev-parse "$obs64^{tree}")" = a03098bf534a8b4d649c602be6f59cfb63360068
+                check_delta "$obs54" "$obs64" \
+                  docs/memory/LESSONS_LEARNED.md \
+                  qualification/invariants.v1.json \
+                  src/App.tsx \
+                  src/components/LibraryView.tsx \
+                  src/security/cryptoPrimitives.ts \
+                  src/security/embeddingSession.ts \
+                  src/security/obs64CryptoBufferLifetime.test.ts \
+                  src/security/obs64SemanticConnection.test.ts \
+                  src/semanticMemory/connectionFence.ts \
+                  src/semanticMemory/sync.ts \
+                  tests/browser/lsm-01c-consumer.spec.cjs
+                check_delta "$obs64" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh
+                test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
+                obs54_head="$obs54"
+              fi
+              obs52_head="$obs54_head"
+              if test "$obs54_head" != "$obs52" && git merge-base --is-ancestor "$obs52" "$obs54_head"; then
                 test "$(git rev-parse "$obs52^{tree}")" = b84199f5a9e55631fb90a6c0acde5831972fc838
-                check_delta "$obs52" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh tests/browser/r1-tec-bfcache.spec.cjs
-                obs54_digest=$(git ls-tree -r "$CANDIDATE_SHA" -- tests/browser/r1-tec-bfcache.spec.cjs | sha256sum)
+                check_delta "$obs52" "$obs54_head" scripts/diagnostics/android-r3-admission.sh tests/browser/r1-tec-bfcache.spec.cjs
+                obs54_digest=$(git ls-tree -r "$obs54_head" -- tests/browser/r1-tec-bfcache.spec.cjs | sha256sum)
                 test "${obs54_digest%% *}" = bd66ca74f090a7280a6aeabe0b321385bffa7cd51a04f2939c279145c70329cf
                 # Bind the verifier's own blob in the independent governance policy.
                 obs52_head="$obs52"
