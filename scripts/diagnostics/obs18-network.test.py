@@ -143,4 +143,30 @@ class Protocol(unittest.TestCase):
             self.assertEqual(report['ipv6']['status'], 'POSITIVE_CONFIRMED')
         finally: server.shutdown(); server.server_close()
 
+    def test_route_recovery_requires_counter(self):
+        report={}
+        def sample(category):
+            return dict(category=category,transportOk=True,guestExit=1,hostConnections=0,hostReceived=False,guestEcho=False)
+        with patch.object(m,'attempt_canary',side_effect=[sample('TCP_ROUTE_UNAVAILABLE'),sample('TCP_TIMEOUT')]), patch.object(m,'counter',side_effect=[3,3,3,6]), patch.object(m,'time'):
+            self.assertEqual(m.blocked_probe(self.server,report,'negativeAfter','iptables'),3)
+        self.assertEqual(len(report['canaryDiagnostics']['negativeAfter']),2)
+
+    def test_blocked_probe_never_retries_leak(self):
+        sample=dict(category='EXCHANGE_CONFIRMED',transportOk=True,guestExit=0,hostConnections=1,hostReceived=True,guestEcho=True)
+        with patch.object(m,'attempt_canary',return_value=sample) as probe, patch.object(m,'counter',return_value=3), self.assertRaises(RuntimeError):
+            m.blocked_probe(self.server,{},'negativeAfter','iptables')
+        self.assertEqual(probe.call_count,1)
+
+    def test_route_absence_exhausted_is_fail(self):
+        sample=dict(category='TCP_ROUTE_UNAVAILABLE',transportOk=True,guestExit=1,hostConnections=0,hostReceived=False,guestEcho=False)
+        with patch.object(m,'attempt_canary',return_value=sample) as probe, patch.object(m,'counter',return_value=3), patch.object(m,'time'), self.assertRaises(RuntimeError):
+            m.blocked_probe(self.server,{},'negativeAfter','iptables')
+        self.assertEqual(probe.call_count,3)
+
+    def test_timeout_without_counter_is_fail_without_retry(self):
+        sample=dict(category='TCP_TIMEOUT',transportOk=True,guestExit=1,hostConnections=0,hostReceived=False,guestEcho=False)
+        with patch.object(m,'attempt_canary',return_value=sample) as probe, patch.object(m,'counter',return_value=3), self.assertRaises(RuntimeError):
+            m.blocked_probe(self.server,{},'negativeAfter','iptables')
+        self.assertEqual(probe.call_count,1)
+
 if __name__=='__main__': unittest.main(verbosity=2)

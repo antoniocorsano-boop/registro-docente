@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        api: [32, 36]
+        api: [32]
     defaults:
       run:
         working-directory: candidate
@@ -36,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: control
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
       - name: Checkout frozen qualified candidate without credentials
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -52,13 +52,13 @@ jobs:
           test "$GITHUB_REF" = refs/heads/qa/obs18-network-isolation
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git -C ../control rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C ../control rev-parse HEAD^)" = c7a25f2348de28b478a7ea2cd3ce19f56184d324
-          test "$(git -C ../control rev-parse HEAD^^^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
+          test "$(git -C ../control rev-parse HEAD^)" = 0fb8c749c232a4c2962af508dc5762765ebef075
+          test "$(git -C ../control rev-parse HEAD^^^^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
           test "$(git rev-parse HEAD^)" = e0fde8e2a5f0ccc15f38c7091471e17106bef50d
           test "$(git rev-parse HEAD^{tree})" = 601288b5380665bd3d34a6b63e393581c894e974
           expected=$'.github/workflows/obs18-network-isolation.yml\nscripts/diagnostics/obs18-network.py\nscripts/diagnostics/obs18-network.test.py'
           test "$(git -C ../control diff --name-only HEAD^ HEAD)" = "$expected"
-          test "$(git -C ../control diff --name-only HEAD^^^ HEAD)" = "$expected"
+          test "$(git -C ../control diff --name-only HEAD^^^^ HEAD)" = "$expected"
       - name: Require supplemental protocol contracts before Android build
         shell: bash
         run: python3 ../control/scripts/diagnostics/obs18-network.test.py

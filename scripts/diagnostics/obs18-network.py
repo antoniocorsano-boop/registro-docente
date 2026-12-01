@@ -157,6 +157,30 @@ def canary(server, expected, report, stage, target=TARGET):
             time.sleep(2 * (attempt + 1))
     require(False, 'CANARY_' + stage + '_' + diagnostics[-1]['category'])
 
+def blocked_probe(server, report, stage, tool, target=TARGET):
+    """Retry only an explicit unavailable route with zero observed traffic.
+    Every attempt is bracketed by the exact target rule counter and guard.
+    Any observed exchange, transport error or unexplained zero count fails closed.
+    """
+    port = server.server_address[1]
+    diagnostics = report.setdefault('canaryDiagnostics', {})[stage] = []
+    for index in range(3):
+        before = counter(tool, port)
+        sample = attempt_canary(server, target)
+        diagnostics.append(sample)
+        delta = counter(tool, port) - before
+        sample['targetDropDelta'] = delta
+        valid = (sample['transportOk'] and sample['guestExit'] != 0 and sample['hostConnections'] == 0
+                 and not sample['hostReceived'] and not sample['guestEcho'])
+        require(valid and delta >= 0, 'BLOCKED_PROBE_' + stage + '_' + sample['category'])
+        if delta > 0 and sample['category'] != 'TCP_ROUTE_UNAVAILABLE':
+            return delta
+        require(delta == 0 and sample['category'] == 'TCP_ROUTE_UNAVAILABLE', 'NO_TARGET_DROP_' + stage)
+        if index < 2:
+            time.sleep(2 * (index + 1))
+    require(False, 'ROUTE_UNAVAILABLE_' + stage)
+
+
 def prepare_ipv6(report):
     report['ipv6'] = {'status': 'NOT_QUALIFIED', 'target': TARGET6}
     evidence = report['ipv6']
@@ -196,7 +220,7 @@ def validate_startup(report, candidate, api):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    report = {'schemaVersion': 3, 'candidate': CANDIDATE, 'controlCommit': os.environ['GITHUB_SHA'],
+    report = {'schemaVersion': 4, 'candidate': CANDIDATE, 'controlCommit': os.environ['GITHUB_SHA'],
               'runId': os.environ['GITHUB_RUN_ID'], 'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
               'api': int(os.environ['AP02_API']), 'scope': 'disposable-emulator-guest-IP-egress',
               'syntheticOnly': True, 'productionRelease': False, 'status': 'FAIL',
@@ -239,15 +263,11 @@ def main():
             firewall('ip6tables', '-I', 'OUTPUT', '1', *target_rule(port6, TARGET6))
         require(all(guarded(tool, ports[tool]) for tool in TOOLS), 'GUARD_PREFIX_UNVERIFIED')
         report['guardBefore'] = {tool: guarded(tool, ports[tool]) for tool in TOOLS}
-        before = counter('iptables', port)
-        report['negativeBefore'] = canary(server, False, report, 'negativeBefore')
-        report['ipv4DropCounterBeforeFlow'] = counter('iptables', port) - before
-        require(report['ipv4DropCounterBeforeFlow'] > 0, 'NO_IPV4_DROP_BEFORE_FLOW')
+        report['ipv4DropCounterBeforeFlow'] = blocked_probe(server, report, 'negativeBefore', 'iptables')
+        report['negativeBefore'] = True
         if server6:
-            count6 = counter('ip6tables', port6)
-            report['ipv6']['negativeBefore'] = canary(server6, False, report['ipv6'], 'negativeBefore', TARGET6)
-            report['ipv6']['dropCounterBeforeFlow'] = counter('ip6tables', port6) - count6
-            require(report['ipv6']['dropCounterBeforeFlow'] > 0, 'NO_IPV6_DROP_BEFORE_FLOW')
+            report['ipv6']['dropCounterBeforeFlow'] = blocked_probe(server6, report['ipv6'], 'negativeBefore', 'ip6tables', TARGET6)
+            report['ipv6']['negativeBefore'] = True
         # Reuse the qualified startup-only journey: actual professional vault, cold process restart, authenticated Home.
         # This is not a repeat of full F2 and does not count as a new F2 PASS.
         # Sample the kernel's first OUTPUT rule throughout the journey. Any lost guard
@@ -273,15 +293,11 @@ def main():
         require(identity() == original, 'SESSION_CHANGED')
         report['guardAfter'] = {tool: guarded(tool, ports[tool]) for tool in TOOLS}
         require(all(report['guardAfter'].values()), 'GUARD_CHANGED')
-        before = counter('iptables', port)
-        report['negativeAfter'] = canary(server, False, report, 'negativeAfter')
-        report['ipv4DropCounterAfterFlow'] = counter('iptables', port) - before
-        require(report['ipv4DropCounterAfterFlow'] > 0, 'NO_IPV4_DROP_AFTER_FLOW')
+        report['ipv4DropCounterAfterFlow'] = blocked_probe(server, report, 'negativeAfter', 'iptables')
+        report['negativeAfter'] = True
         if server6:
-            count6 = counter('ip6tables', port6)
-            report['ipv6']['negativeAfter'] = canary(server6, False, report['ipv6'], 'negativeAfter', TARGET6)
-            report['ipv6']['dropCounterAfterFlow'] = counter('ip6tables', port6) - count6
-            require(report['ipv6']['dropCounterAfterFlow'] > 0, 'NO_IPV6_DROP_AFTER_FLOW')
+            report['ipv6']['dropCounterAfterFlow'] = blocked_probe(server6, report['ipv6'], 'negativeAfter', 'ip6tables', TARGET6)
+            report['ipv6']['negativeAfter'] = True
         report['status'] = 'PASS'
     except Exception as exc:
         report['failure'] = type(exc).__name__ + ':' + (str(exc) if isinstance(exc, RuntimeError) else 'COMMAND_OR_EVIDENCE_FAILED')
