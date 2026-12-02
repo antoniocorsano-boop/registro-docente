@@ -1,0 +1,29 @@
+{
+  "androidx_commit": "e80ba283f75db404b40041fe15067df9a26fe3f5",
+  "androidx_url": "https://android.googlesource.com/platform/frameworks/support/+/e80ba283f75db404b40041fe15067df9a26fe3f5/gradle/verification-metadata.xml?format=TEXT",
+  "androidx_sha256": "aab38ccec173ed8c2caa4c980d7182cd9d0ccf1a5907f916a93ba0f74f9a851c",
+  "ubuntu-78DF98EF7F95578FD545B9A159A7C2A1BD98C013": {
+    "url": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x78DF98EF7F95578FD545B9A159A7C2A1BD98C013",
+    "sha256": "43925c1a1d4d1a5824dd795cf92b0afc383146993c6199195bfa5e744684c719"
+  },
+  "openpgp-78DF98EF7F95578FD545B9A159A7C2A1BD98C013": {
+    "url": "https://keys.openpgp.org/vks/v1/by-fingerprint/78DF98EF7F95578FD545B9A159A7C2A1BD98C013",
+    "error": "HTTP Error 404: Not Found"
+  },
+  "ubuntu-3051D45031E13516A6E8FAFF280D66A55F5316C5": {
+    "url": "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x3051D45031E13516A6E8FAFF280D66A55F5316C5",
+    "sha256": "b7454a94d642cb9dfb7651e482af13a085b2a02f8775330ad166accf8b103736"
+  },
+  "openpgp-3051D45031E13516A6E8FAFF280D66A55F5316C5": {
+    "url": "https://keys.openpgp.org/vks/v1/by-fingerprint/3051D45031E13516A6E8FAFF280D66A55F5316C5",
+    "error": "HTTP Error 404: Not Found"
+  },
+  "jdom2": {
+    "url": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom",
+    "error": "HTTP Error 429: Too Many Requests"
+  },
+  "jose4j": {
+    "url": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.pom",
+    "error": "HTTP Error 429: Too Many Requests"
+  }
+}

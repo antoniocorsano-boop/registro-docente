@@ -1,0 +1,16 @@
+# RD-SCA-06 — consolidamento fiduciario, proposta non ammessa
+
+Candidato applicativo congelato: 4301ac522606600ef060490fdcd4f21e982941b7.
+Base: RD-SCA-05-CLOSEOUT.zip, SHA256 f64f99b5dfdaf01bcaf039413a4d1a1ac3ec3a307fbdd77398e080b2f3d8a3de, 39/39 manifesti verificati.
+
+## Evidenze
+- 132/132 hash locali coincidenti con il ledger precedente. Ripetizione GnuPG: 54/54 firme Maven matematicamente valide, 54/54 gruppi/autorizzazioni corrispondenti al riferimento AndroidX, 54/54 date dichiarate comprese nella durata delle chiavi. Il riferimento non sostituisce la fiducia amministrativa, la verifica della revoca e una marcatura temporale indipendente.
+- Unica acquisizione infrastrutturale 46818693694 SUCCESS, commit 35cde36e10e5fa7b2eda64633ec3637c9a3ae57d, artefatto 15574441132, SHA256 7e26a5c41ca2eeca04e9204c4277c957399103dbed6c112a63443196e13a650e. Manifesto interno 5/5. 78/78 file Google scaricati di nuovo in un ambiente distinto; SHA256 locali e pubblicati coincidenti, SHA1 pubblicati coincidenti. I checksum dello stesso repository non costituiscono una seconda autorità crittografica. Nessun binario eseguito.
+- AndroidX e80ba283f75db404b40041fe15067df9a26fe3f5: XML identico byte per byte al riferimento già acquisito. 2/2 chiavi storiche Ubuntu recuperate, stato scaduto; openpgp.org 404 per entrambe, richieste POM Maven 429. Nessuna prova negativa di revoca globale, nessuna marcatura temporale fidata. JDOM: firma dichiarata 2021-12-06, scadenza 2023-12-06; jose4j: firma dichiarata 2024-03-06, scadenza 2024-05-31. Non confondere la data dichiarata nella firma con una data indipendentemente attestata. Riferimento tecnico: https://docs.gradle.org/current/userguide/securing_dependencies.html.
+
+## Proposta e prova strict
+PROPOSAL-ONLY-verification-metadata.xml è una proposta sperimentale, NON approvata. 681 voci originali e configurazione preservate, 128 nuove proposte (78 Google + 50 Maven senza avvisi), quattro file JDOM/jose4j esclusi. admitted=false per tutti. Il manifesto produttivo rimane byte per byte identico al commit congelato (SHA256 6104e465b53779b06e9265fedf8f5baa5d01eb69ab23bbe71c72a5547b4b2038). La verifica del perimetro di fiducia e l'autorizzazione definitiva dei pin sono ancora da completare.
+Prova in laboratorio JVM separato con Gradle 8.14.8, --offline --dependency-verification strict --no-daemon resolveAgp. Exit 1: quattro file ancora respinti, precisamente JAR/POM JDOM 2.0.6.1 e jose4j 0.9.6. Nessun allentamento di strict, nessun build di prodotto. La riduzione 132 -> 4 è relativa alla proposta locale, NON al manifesto ufficiale. Nessun PASS completo né ammissione alla compilazione Android.
+
+## Ripristino
+Riusare il laboratorio RD-SCA-05 e i materiali RD-SCA-03/04/05 già acquisiti. check_local.py riferisce i percorsi effettivi della sessione; propose.py usa i dati conservati in questo fascicolo. Verificare SHA256SUMS prima di qualunque riuso. Non applicare il manifesto proposto al prodotto senza verifica fiduciaria indipendente e decisione esplicita. Prossimo gate: riscontro dei quattro file storici attraverso fonti ufficiali indipendenti e valutazione delle chiavi; poi strict positivo e qualifica Android effettiva. SCA e RELEASE HOLD.

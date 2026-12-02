@@ -1,0 +1,84 @@
+{
+  "provenance": "Transcription of remote tool output, not raw server log; no newly downloaded binaries transferred to local host",
+  "remote_log_id": "log_ZmORfpzmg9la",
+  "remote_timestamp_utc": "2026-12-02T05:56:36Z",
+  "remote_key_log_id": "log_KOcixH3MpsmG",
+  "files": [
+    {
+      "artifact": "jdom2-2.0.6.1.jar",
+      "size": 327806,
+      "sha256": "0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c",
+      "central_url": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar",
+      "secondary_url": "https://maven.jans.io/maven/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar",
+      "central": "HTTP 200; SHA256 and size match",
+      "secondary": "HTTP 200; SHA256 and size match",
+      "central_sha256_url": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar.sha256",
+      "central_checksum": "HTTP 200; exact match",
+      "secondary_sha256_url": "https://maven.jans.io/maven/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar.sha256",
+      "secondary_checksum": "HTTP 404",
+      "local_quarantine": "exact size and SHA256 verified locally",
+      "admitted": false
+    },
+    {
+      "artifact": "jdom2-2.0.6.1.pom",
+      "size": 4600,
+      "sha256": "55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3",
+      "central_url": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom",
+      "secondary_url": "https://maven.jans.io/maven/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom",
+      "central": "HTTP 200; SHA256 and size match",
+      "secondary": "HTTP 200; SHA256 and size match",
+      "central_sha256_url": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom.sha256",
+      "central_checksum": "HTTP 200; exact match",
+      "secondary_sha256_url": "https://maven.jans.io/maven/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom.sha256",
+      "secondary_checksum": "HTTP 404",
+      "local_quarantine": "exact size and SHA256 verified locally",
+      "admitted": false
+    },
+    {
+      "artifact": "jose4j-0.9.6.jar",
+      "size": 299502,
+      "sha256": "7314af50cde9c99e8eaf43eee617a23edcc6bb43036221064355094999d837ef",
+      "central_url": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.jar",
+      "secondary_url": "https://repository.liferay.com/nexus/content/repositories/gradle-plugins/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.jar",
+      "central": "HTTP 200; SHA256 and size match",
+      "secondary": "HTTP 200; SHA256 and size match",
+      "central_sha256_url": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.jar.sha256",
+      "central_checksum": "HTTP 404",
+      "secondary_sha256_url": "https://repository.liferay.com/nexus/content/repositories/gradle-plugins/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.jar.sha256",
+      "secondary_checksum": "HTTP 200; exact match",
+      "local_quarantine": "exact size and SHA256 verified locally",
+      "admitted": false
+    },
+    {
+      "artifact": "jose4j-0.9.6.pom",
+      "size": 8856,
+      "sha256": "3fb7fa713e89d42784bdf4d192ece217400040bda7e933886a9f45ce8b9b557e",
+      "central_url": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.pom",
+      "secondary_url": "https://repository.liferay.com/nexus/content/repositories/gradle-plugins/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.pom",
+      "central": "HTTP 200; SHA256 and size match",
+      "secondary": "HTTP 200; SHA256 and size match",
+      "central_sha256_url": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.pom.sha256",
+      "central_checksum": "HTTP 404",
+      "secondary_sha256_url": "https://repository.liferay.com/nexus/content/repositories/gradle-plugins/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.pom.sha256",
+      "secondary_checksum": "HTTP 200; exact match",
+      "local_quarantine": "exact size and SHA256 verified locally",
+      "admitted": false
+    }
+  ],
+  "keys": [
+    {
+      "fingerprint": "78DF98EF7F95578FD545B9A159A7C2A1BD98C013",
+      "ubuntu_http": 200,
+      "sha256": "43925c1a1d4d1a5824dd795cf92b0afc383146993c6199195bfa5e744684c719",
+      "gpg_status": "expired",
+      "openpgp_http": 404
+    },
+    {
+      "fingerprint": "3051D45031E13516A6E8FAFF280D66A55F5316C5",
+      "ubuntu_http": 200,
+      "sha256": "001f7c5f6c9fd3da54299b18c996c0923ceb7a7d392ae7ff4296d0538bdcec61",
+      "gpg_status": "expired",
+      "openpgp_http": 404
+    }
+  ]
+}

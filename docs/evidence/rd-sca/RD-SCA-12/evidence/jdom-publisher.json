@@ -1,0 +1,12 @@
+{
+  "kind": "transcription of remote tool output, not raw server log or signed attestation",
+  "log_ids": ["log_6BIHl74ToRV4", "log_dMVnJmnKbkks", "log_r2HSaBPHQu4F"],
+  "publisher_archive": {"url":"https://www.jdom.org/dist/binary/jdom-2.0.6.1.zip","http":200,"size":7598293,"last_modified":"Fri, 17 Dec 2021 05:53:28 GMT","sha256":"1c870864a9f92f71920d4429ed683225f9c85541fb49eaa99341c86baec5c42f"},
+  "publisher_jar": {"name":"jdom-2.0.6.1.jar","size":327785,"sha256":"4dc15e08e326088bfed880ffc973730fd1189c5ec834a5b09253c09232e8f299"},
+  "maven_jar": {"url":"https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar","size":327806,"sha256":"0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c"},
+  "content_comparison":{"publisher_files":210,"maven_files":210,"common_equal":208,"class_files_each":207,"class_files_changed":0,"publisher_only":[],"maven_only":[],"changed":["META-INF/MANIFEST.MF","META-INF/jdom-info.xml"],"manifest_diff":"7 Implementation-Version lines: 2.0.6.1 vs 2.x-2021.11.08.17.25","info_diff":"version: 2.0.6.1, built December 16 2021 vs 2.x-2021.11.08.17.25, built November 8 2021"},
+  "other_sources":[{"url":"https://git.security-command.org/Overlord/ZomboidForge/compare/v0.3.0...v0.4.0","http":200,"body_sha256":"326727b799b0cba993a92c4e65acc4b4cd4513284e7022e27bfa9657b967e28b","jdom_pom_digest_present":true,"limit":"digest occurrence, not signed proof"},{"url":"https://releases.factorhouse.io/kpow-dependency-check-report-96-5.html","http":403}],
+  "vulnerability_references":[{"url":"https://osv.dev/vulnerability/GHSA-2363-cqg2-863c","fixed":"2.0.6.1"},{"url":"https://github.com/advisories/GHSA-3677-xxcr-wjqv","fixed":"0.9.6"}],
+  "candidate_reference":{"commit":"4301ac522606600ef060490fdcd4f21e982941b7","path":"mobile/android-probe/verification-metadata.xml","git_blob":"171aff841a11b8307f5ef1ccdece58a47615cda4","match":true},
+  "admitted":false
+}
