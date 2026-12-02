@@ -130,7 +130,34 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                   src/semanticMemory/connectionFence.ts \
                   src/semanticMemory/sync.ts \
                   tests/browser/lsm-01c-consumer.spec.cjs
-                check_delta "$obs64" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh
+                # RD-SCA-36 diagnostic: preserve the entire OBS-65 chain and
+                # recognize only the exact, already reviewed RD-SCA-32/35
+                # source tree and its exact two-file proposal successor. This is
+                # a technical admission check, not a trust or release grant.
+                obs65_head="$CANDIDATE_SHA"
+                rdsca35=29cda0d6503c730f2565ebf18dd2fdbe52d37515
+                if test "$CANDIDATE_SHA" != "$rdsca35" &&
+                   git merge-base --is-ancestor "$rdsca35" "$CANDIDATE_SHA"; then
+                  obs65=4301ac522606600ef060490fdcd4f21e982941b7
+                  rdsca32=b70349c4a3e24371fe23bb28e0f93e4612811a35
+                  test "$(git rev-parse "$obs65^{tree}")" = 23758dec43afcfbb36adc24c32f4b456f58d00b9
+                  test "$(git rev-list --parents -n 1 "$rdsca32")" = "$rdsca32 $obs65"
+                  test "$(git rev-parse "$rdsca32^{tree}")" = b8df6649dc132d8373722d088454baa65b2110c8
+                  test "$(git rev-list --parents -n 1 "$rdsca35")" = "$rdsca35 $rdsca32"
+                  test "$(git rev-parse "$rdsca35^{tree}")" = b8df6649dc132d8373722d088454baa65b2110c8
+                  # PROPOSAL ONLY: adopt this exact two-file delta only after
+                  # explicit admission of the three additional metadata pins.
+                  # The independent governance policy must pin this verifier.
+                  check_delta "$rdsca35" "$CANDIDATE_SHA" \
+                    scripts/diagnostics/android-r3-admission.sh \
+                    mobile/android-probe/verification-metadata.xml
+                  test "$(git ls-tree "$CANDIDATE_SHA" -- mobile/android-probe/verification-metadata.xml | cut -d ' ' -f 1)" = 100644
+                  rdsca_metadata=$(git show "$CANDIDATE_SHA:mobile/android-probe/verification-metadata.xml" | sha256sum)
+                  test "${rdsca_metadata%% *}" = 54a120f07ddab6b6f40c480e002634e3aff053d804e2833982e534418e6aeb18
+                  obs65_head="$obs65"
+                fi
+                check_delta "$obs64" "$obs65_head" scripts/diagnostics/android-r3-admission.sh
+                test "$(git ls-tree "$obs65_head" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
                 test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
                 obs54_head="$obs54"
               fi
