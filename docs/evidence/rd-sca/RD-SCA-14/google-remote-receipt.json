@@ -1,0 +1,13 @@
+{
+  "method": "separate network sandbox, direct HTTPS to dl.google.com; streamed SHA256 and exact size against pinned public ledger",
+  "source_ledger_sha256": "976415fb5295ad35a610aef428af9894835ed07838660e71604970d89134ce59",
+  "result": {
+    "pass": 78,
+    "total": 78,
+    "bytes": 47693715,
+    "failures": []
+  },
+  "tool_receipt": "log_Wp6JOWad-lQS",
+  "limitations": "transcription of tool response; raw bytes not transferred or retained in local kit; not independent authority or signed attestation",
+  "admitted": false
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "filename": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+    "run": 46813798799,
+    "artifact": 15572064307,
+    "expires_at": "2026-12-03T04:59:38Z",
+    "expired_at_query": false,
+    "sha256": "3ac9d9a8eee0483fb2415856e6fe74d3bd50a3f3e5fc1cf457dbd5c774fe1527",
+    "url": "https://github.com/antoniocorsano-boop/registro-docente/actions/runs/46813798799/artifacts/15572064307"
+  },
+  {
+    "filename": "metadata-keys-original.zip",
+    "run": 46814917953,
+    "artifact": 15573370361,
+    "expires_at": "2026-12-03T05:08:52Z",
+    "expired_at_query": false,
+    "sha256": "57c8fc29b1573d8a341342e4976d7601f055ea0de1b1289b1d0bcfa46fc8cd94",
+    "url": "https://github.com/antoniocorsano-boop/registro-docente/actions/runs/46814917953/artifacts/15573370361"
+  },
+  {
+    "filename": "transitive-15572977558.zip",
+    "run": 46815977668,
+    "artifact": 15572977558,
+    "expires_at": "2026-12-03T05:17:17Z",
+    "expired_at_query": false,
+    "sha256": "92508764ae795f83a415cede0bc7533df46160b310ad5970b0ca06754ccb1f45",
+    "url": "https://github.com/antoniocorsano-boop/registro-docente/actions/runs/46815977668/artifacts/15572977558"
+  },
+  {
+    "filename": "correction-15573871032.zip",
+    "run": 46816383665,
+    "artifact": 15573871032,
+    "expires_at": "2026-12-03T05:20:33Z",
+    "expired_at_query": false,
+    "sha256": "a45f5280dcb53212a4db556bd20ca79805c13cbe1a773098cfa23ad76dff48f8",
+    "url": "https://github.com/antoniocorsano-boop/registro-docente/actions/runs/46816383665/artifacts/15573871032"
+  },
+  {
+    "filename": "original-source-evidence.zip",
+    "run": 46818693694,
+    "artifact": 15574441132,
+    "expires_at": "2026-12-03T05:39:38Z",
+    "expired_at_query": false,
+    "sha256": "7e26a5c41ca2eeca04e9204c4277c957399103dbed6c112a63443196e13a650e",
+    "url": "https://github.com/antoniocorsano-boop/registro-docente/actions/runs/46818693694/artifacts/15574441132"
+  }
+]
