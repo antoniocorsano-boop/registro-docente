@@ -1,2 +1,7 @@
 /android/
 /node_modules/
+
+/lint-observed-debug/
+/lint-observed-release/
+/lint-sca-debug/
+/lint-sca-release/

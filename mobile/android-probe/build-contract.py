@@ -21,6 +21,44 @@ WRAPPER = {
 }
 TEMPLATE_JAR = '7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172'
 
+# Exact templates from the locked Capacitor 8.6.3 packages, with the
+# coordinated RD-SCA-28 classpath correction. Reject any template drift.
+AGP_TEMPLATES = {
+    'android/build.gradle': (
+        '46ade7db7afeb8049ccea59fce83095dca736ceb8c9acd79cc944e988c3357d9',
+        '3937940b2adafa99d886f1cec52e2dce02150a1423cac136dc8b2064937672a6'),
+    'android/capacitor-cordova-android-plugins/build.gradle': (
+        '28e3fa281f4d1e388bf98abc7f5bb31e672516e385c165c719d201ed54b8236e',
+        'be8a24fe8bea6f43b227cf512d19776f21ab708ee6cad6c8c8f3b6bb83899a78'),
+    'node_modules/@capacitor/android/capacitor/build.gradle': (
+        '2b03df6b575178a8de490b4db114cc84647c06a580342046a2e5f9f797920717',
+        'f763bcba35c32084e195227323fc4412b8a9f032da5339a93e9f85986302336a'),
+}
+LINT_POLICY_SHA = 'afbcfe52f370fabf19114bcef2d0f7f9ef4f7598a936705b66ce71597b7aba52'
+AGP_FORCES = (
+    'org.apache.commons:commons-lang3:3.18.0',
+    'com.google.guava:guava:33.7.2-jre',
+    'io.netty:netty-buffer:4.1.137.Final',
+    'io.netty:netty-codec:4.1.137.Final',
+    'io.netty:netty-codec-http:4.1.137.Final',
+    'io.netty:netty-codec-http2:4.1.137.Final',
+    'io.netty:netty-codec-socks:4.1.137.Final',
+    'io.netty:netty-common:4.1.137.Final',
+    'io.netty:netty-handler:4.1.137.Final',
+    'io.netty:netty-handler-proxy:4.1.137.Final',
+    'io.netty:netty-resolver:4.1.137.Final',
+    'io.netty:netty-transport:4.1.137.Final',
+    'io.netty:netty-transport-native-unix-common:4.1.137.Final',
+    'org.apache.commons:commons-compress:1.26.0',
+    'org.bitbucket.b_c:jose4j:0.9.6',
+    'org.bouncycastle:bcpkix-jdk18on:1.85',
+    'org.bouncycastle:bcprov-jdk18on:1.85',
+    'org.bouncycastle:bcutil-jdk18on:1.85',
+    'org.jdom:jdom2:2.0.6.1',
+    'org.checkerframework:checker-qual:3.43.0',
+)
+
+
 
 def require(condition, message):
     if not condition:
@@ -119,8 +157,47 @@ def metadata():
     return path
 
 
+
+def lint_policy(probe):
+    require(digest(probe / 'lint-security.init.gradle') == LINT_POLICY_SHA,
+            'Lint security policy checksum mismatch')
+
+
+def transform_agp(source):
+    anchor = b"    dependencies {\n        classpath 'com.android.tools.build:gradle:8.13.0'"
+    require(source.count(anchor) == 1 and b'configurations.classpath {' not in source,
+            'unexpected AGP template structure')
+    block = ('    configurations.classpath {\n' + ''.join(
+        f"        resolutionStrategy.force '{pin}'\n" for pin in AGP_FORCES) +
+        '    }\n').encode('ascii')
+    return source.replace(anchor, block + anchor.replace(b'8.13.0', b'8.13.2'), 1)
+
+
+def agp_plan(probe):
+    # Validate all inputs and outputs before writing any generated files.
+    plan = {}
+    for name, (original, corrected) in AGP_TEMPLATES.items():
+        path = probe / name
+        require(path.is_file() and not path.is_symlink() and
+                path.resolve().is_relative_to(probe.resolve()), f'unsafe AGP template: {name}')
+        data = path.read_bytes()
+        require(hashlib.sha256(data).hexdigest() == original, f'AGP template checksum mismatch: {name}')
+        output = transform_agp(data)
+        require(hashlib.sha256(output).hexdigest() == corrected, f'AGP transformation mismatch: {name}')
+        plan[path] = output
+    return plan
+
+
+def check_agp(probe):
+    lint_policy(probe)
+    for name, (_, corrected) in AGP_TEMPLATES.items():
+        require(digest(probe / name) == corrected, f'AGP prepared checksum mismatch: {name}')
+
+
 def prepare(probe):
     check_lock(probe)
+    lint_policy(probe)
+    plan = agp_plan(probe)
     android = probe / 'android'
     path = android / 'gradle/wrapper/gradle-wrapper.properties'
     values = properties(path)
@@ -142,7 +219,10 @@ def prepare(probe):
         f'distributionUrl={URL}\ndistributionSha256Sum={DISTRIBUTION_SHA}'),
         original, count=1, flags=re.MULTILINE)
     path.write_text(pinned, encoding='ascii')
+    for destination, content in plan.items():
+        destination.write_bytes(content)
     check_wrapper(android)
+    check_agp(probe)
 
 
 if __name__ == '__main__':
@@ -162,6 +242,7 @@ if __name__ == '__main__':
             check_lock(args.probe)
             if args.action == 'verify':
                 check_wrapper(args.probe / 'android')
+                check_agp(args.probe)
                 require(digest(args.probe / 'android/gradle/verification-metadata.xml') == digest(metadata()),
                         'Gradle verification metadata mismatch')
     except (OSError, ValueError, KeyError, TypeError, ElementTree.ParseError) as error:

@@ -36,38 +36,92 @@ test('Appium preflight exact and isolated before emulators',()=>{
   assert.match(workflow,/api: \[32, 36\]/);
 });
 // Literal shell recipe contract, including direct wrapper invocations.
-function verifiedGradleRecipe(source){
+function verifiedGradleRecipe(source, packaging=false){
   const normalized=source.replace(/\\\r?\n[ \t]*/g,' ').replace(/^[ \t]*#[^\n]*/gm,'');
   const install=normalized.indexOf('probe-npm.sh');
   const sync=normalized.indexOf('npx --no-install cap sync android');
   const prepare=normalized.indexOf('python3 build-contract.py prepare');
-  const gradle=[...normalized.matchAll(/(?:^|[ \t;(&|])(?:bash[ \t]+)?\.\/gradlew(?=[ \t;)&|\r\n]|$)[^\r\n;)&|]*/gm)];
-  return install>=0&&install<sync&&sync<prepare&&gradle.length>0&&gradle.every(call=>{
-    const command=call[0].split(/[ \t]+#/)[0];
-    const options=[...command.matchAll(/(?:^|[ \t])--dependency-verification(?=[ \t=]|$)/g)];
-    return call.index>prepare&&options.length===1&&/(?:^|[ \t])--dependency-verification[ \t]+strict(?=[ \t]|$)/.test(command);
+  const gradle=[...normalized.matchAll(/^[^\r\n]*\.\/gradlew[^\r\n]*$/gm)];
+  if (!(install>=0&&install<sync&&sync<prepare&&gradle.length===(packaging?2:1))) return false;
+  // Literal argv allowlist, not a generic shell parser. No aliases, extra flags,
+  // expansion, duplicate init scripts, or unknown tasks in these fixed recipes.
+  const expected=(release)=>[
+    '--dependency-verification','strict','--init-script','../lint-security.init.gradle',
+    ...(packaging?['--init-script','../lint-inventory.init.gradle']:[]),
+    ...(release?['--init-script','../native-inventory.init.gradle','--init-script','../build-inventory.init.gradle','assembleRelease',':app:captureNativeBuildInventory']:['assembleDebug'])
+  ];
+  return gradle.every((call,index)=>{
+    let line=call[0].trim();
+    if(line.startsWith('(cd android; ')&&line.endsWith(')')) line=line.slice(13,-1).trim();
+    const words=line.split(/[ \t]+/);
+    if(words[0]==='bash') words.shift();
+    if(words.shift()!=='./gradlew'||call.index<=prepare) return false;
+    if(words[0]==='--no-daemon') words.shift();
+    return JSON.stringify(words)===JSON.stringify(expected(packaging&&index===1));
   });
 }
 test('Generated Android projects use the locked npm graph and verified wrapper before Gradle',()=>{
   for(const name of ['mobile-01-android-probe','ap02-f2-native-device','qa-appium-replacement-pilot','val01-native-evidence']){
     const source=readFileSync(`.github/workflows/${name}.yml`,'utf8');
-    assert.ok(verifiedGradleRecipe(source),name);
+    const packaging=name==='mobile-01-android-probe';
+    assert.ok(verifiedGradleRecipe(source,packaging),name);
     const unsafe=source.replace(/(bash \.\/gradlew[^\r\n;)]*assembleDebug[^\r\n]*)/,m=>m+'\n          ./gradlew --no-daemon assembleDebug');
     assert.notEqual(unsafe,source,name);
-    assert.equal(verifiedGradleRecipe(unsafe),false,name);
+    assert.equal(verifiedGradleRecipe(unsafe,packaging),false,name);
+    const withoutLint=source.replace(' --init-script ../lint-security.init.gradle','');
+    assert.notEqual(withoutLint,source,name);
+    assert.equal(verifiedGradleRecipe(withoutLint,packaging),false,name+' missing Lint policy');
+    for (const extra of ['--init-script ../extra.gradle','-I../extra.gradle','--init-script=../extra.gradle','--init-script ../lint-security.init.gradle','--write-verification-metadata sha256','-Dorg.gradle.dependency.verification=off','"$EXTRA"']) {
+      assert.equal(verifiedGradleRecipe(source.replace(' assembleDebug',` ${extra} assembleDebug`),packaging),false,name+' '+extra);
+    }
+    if(packaging){
+      assert.equal(verifiedGradleRecipe(source.replace(' --init-script ../native-inventory.init.gradle',''),true),false);
+      assert.equal(verifiedGradleRecipe(source.replace(' --init-script ../lint-inventory.init.gradle',''),true),false);
+    }
   }
 });
 test('Gradle recipe contract rejects unsafe extra and direct commands',()=>{
   const prefix='bash mobile/android-probe/probe-npm.sh install\n          npx --no-install cap sync android\n          python3 build-contract.py prepare\n';
-  const safe=prefix+'bash ./gradlew --dependency-verification strict assembleDebug\n';
+  const safe=prefix+'bash ./gradlew --dependency-verification strict --init-script ../lint-security.init.gradle assembleDebug\n';
   assert.ok(verifiedGradleRecipe(safe));
-  assert.ok(verifiedGradleRecipe(prefix+'./gradlew --dependency-verification strict assembleDebug\n'));
+  assert.ok(verifiedGradleRecipe(prefix+'./gradlew --dependency-verification strict --init-script ../lint-security.init.gradle assembleDebug\n'));
+  assert.ok(!verifiedGradleRecipe(prefix+'./gradlew --dependency-verification strict assembleDebug\n'));
+  assert.ok(!verifiedGradleRecipe(safe.replace(' --init-script ../lint-security.init.gradle',' # --init-script ../lint-security.init.gradle')));
+  assert.ok(!verifiedGradleRecipe(safe.replace('lint-security.init.gradle','other.init.gradle')));
+  assert.ok(!verifiedGradleRecipe(safe.replace('strict --init-script','lenient --init-script')));
   assert.ok(!verifiedGradleRecipe(safe+'./gradlew assembleDebug\n'));
+  assert.ok(!verifiedGradleRecipe(safe.replace('assembleDebug','assembleDebug || true')));
+  assert.ok(!verifiedGradleRecipe(safe.replace('assembleDebug','assembleDebug; echo done')));
+  assert.ok(!verifiedGradleRecipe(safe.replace('bash ./gradlew','echo bash ./gradlew')));
   assert.ok(!verifiedGradleRecipe('./gradlew --dependency-verification strict assembleDebug\n'+safe));
-  assert.ok(!verifiedGradleRecipe(safe.replace('strict assembleDebug','strictly assembleDebug')));
-  assert.ok(!verifiedGradleRecipe(safe.replace('strict assembleDebug','strict --dependency-verification lenient assembleDebug')));
+  assert.ok(!verifiedGradleRecipe(safe.replace('strict --init-script','strictly --init-script')));
+  assert.ok(!verifiedGradleRecipe(safe.replace('strict --init-script','strict --dependency-verification lenient --init-script')));
   assert.ok(!verifiedGradleRecipe(prefix+'# bash ./gradlew --dependency-verification strict assembleDebug\n'));
   assert.ok(!verifiedGradleRecipe(prefix+'bash ./gradlew assembleDebug # --dependency-verification strict\n'));
+});
+function requiredLintGate(source,mode){
+  const name=`      - name: Require actual ${mode} Lint graphs and SCA`;
+  const start=source.indexOf(name);
+  if(start<0||source.indexOf(name,start+1)>=0) return false;
+  const end=source.indexOf('\n      - ',start+name.length);
+  const step=source.slice(start,end<0?undefined:end).replace(/\\\r?\n[ \t]*/g,' ').trim();
+  const apk=mode==='debug'?'app-debug.apk':'app-release-unsigned.apk';
+  const expected=[name.trim(),'shell: bash','run: |','set -euo pipefail',
+    `python3 "$PROBE_DIR/verify-lint-inventory.py" --mode ${mode} --source "$SOURCE_SHA" --observations "$PROBE_DIR/lint-observed-${mode}" --apk "$PROBE_DIR/android/app/build/outputs/apk/${mode}/${apk}" --scanner "$RUNNER_TEMP/rd-lint-sca/osv-scanner" --cache "$RUNNER_TEMP/rd-lint-sca/cache" --output "$PROBE_DIR/lint-sca-${mode}"`].join('\n');
+  const canonical=x=>x.split('\n').map(l=>l.trim().replace(/[ \t]+/g,' ')).join('\n');
+  const upload=source.indexOf(mode==='debug'?'      - name: Upload private debug artifact':'      - name: Upload unsigned Beta candidate');
+  return canonical(step)===canonical(expected)&&upload>start&&source.indexOf(`mobile/android-probe/lint-observed-${mode}/`,upload)>upload&&source.indexOf(`mobile/android-probe/lint-sca-${mode}/`,upload)>upload;
+}
+test('Android packaging requires actual Lint evidence and SCA before uploading either APK',()=>{
+  const source=readFileSync('.github/workflows/mobile-01-android-probe.yml','utf8');
+  for(const mode of ['debug','release']){
+    assert.ok(requiredLintGate(source,mode),mode);
+    const label=`      - name: Require actual ${mode} Lint graphs and SCA`;
+    assert.ok(!requiredLintGate(source.replace(label,label+'\n        continue-on-error: true'),mode));
+    assert.ok(!requiredLintGate(source.replace(label,label+'\n        if: false'),mode));
+    assert.ok(!requiredLintGate(source.replace(`--output "$PROBE_DIR/lint-sca-${mode}"`,`--output "$PROBE_DIR/lint-sca-${mode}" || true`),mode));
+    assert.ok(!requiredLintGate(source.replace(`mobile/android-probe/lint-sca-${mode}/`,'mobile/android-probe/other/'),mode));
+  }
 });
 test('pinned direct versions and non-release evidence',()=>{
   for(const x of ['appium@3.8.0','uiautomator2@8.6.0','Appium-Python-Client==6.1.2','.fullF2Qualified==false','.status=="PASS"'])assert.ok(workflow.includes(x),x);

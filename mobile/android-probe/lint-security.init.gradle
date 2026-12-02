@@ -1,0 +1,152 @@
+// RD-SCA-29: exact producer metadata rules; laboratory proposal only.
+// Do not modify repositories, verification metadata, or buildscript classpaths.
+gradle.beforeProject { p ->
+    p.dependencies.components { rules ->
+        rules.withModule('com.android.tools.analytics-library:shared') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools.analytics-library:tracker') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools.lint:lint-api') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools.lint:lint-checks') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools.lint:lint-typedef-remover') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools.lint:lint') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools:common') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools:repository') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'org.apache.commons' && d.name == 'commons-compress') d.version { require('1.26.0') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools:sdk-common') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                            if (d.group == 'org.apache.commons' && d.name == 'commons-compress') d.version { require('1.26.0') }
+                            if (d.group == 'org.bouncycastle' && d.name == 'bcpkix-jdk18on') d.version { require('1.85') }
+                            if (d.group == 'org.bouncycastle' && d.name == 'bcprov-jdk18on') d.version { require('1.85') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.android.tools:sdklib') { details ->
+            if (details.id.version == '31.13.2') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'org.apache.commons' && d.name == 'commons-compress') d.version { require('1.26.0') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('com.google.jimfs:jimfs') { details ->
+            if (details.id.version == '1.1') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'com.google.guava' && d.name == 'guava') d.version { require('33.7.2-jre') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('org.apache.httpcomponents:httpmime') { details ->
+            if (details.id.version == '4.5.6') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'org.apache.httpcomponents' && d.name == 'httpclient') d.version { require('4.5.14') }
+                        }
+                    }
+                }
+            }
+        }
+        rules.withModule('org.apache.commons:commons-compress') { details ->
+            if (details.id.version == '1.26.0') {
+                details.allVariants { variant ->
+                    variant.withDependencies { deps ->
+                        deps.each { d ->
+                            if (d.group == 'org.apache.commons' && d.name == 'commons-lang3') d.version { require('3.18.0') }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

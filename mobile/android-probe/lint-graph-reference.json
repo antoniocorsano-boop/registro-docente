@@ -1,0 +1,31 @@
+{
+  "graphs": {
+    "debug": {
+      ":app:detachedConfiguration2": "97111605a7157f75167bb66df7af1235c9cb798a8883b3f77f2cdbb7d77a44eb",
+      ":capacitor-android:detachedConfiguration1": "5d53626b8152220242cac761a22c6bb594f030aed55f5fa6dd7fb07aef3d5795",
+      ":capacitor-android:detachedConfiguration2": "aef3039b6915d597cf4ea4d73d777e6cfd14a41800447b0601551e4f5d811129",
+      ":capacitor-android:lintPublish": "5c0c98bf46578b5a91d5c0d9c99620dd57cd61d79eb35082bec56ee739878508",
+      ":capacitor-cordova-android-plugins:detachedConfiguration1": "1c9a7b68099d24b956e11dc8c95ddc7334597df3987f176aa4656cc7dbb73a24",
+      ":capacitor-cordova-android-plugins:detachedConfiguration2": "7bc8c42745656a6223ace1df25f9819285f7e328a6eb6d4d11cf0994ee104f42",
+      ":capacitor-cordova-android-plugins:lintPublish": "c723d6d9a61c29a03089996072035e06d0e1422b9675a31303f0c0d08cd70eec"
+    },
+    "release": {
+      ":app:detachedConfiguration1": "28f537a28c5f07cd35d3f16817c25799ff5b5c5f9c0f4471e76c358329b1cdb9",
+      ":app:detachedConfiguration2": "97111605a7157f75167bb66df7af1235c9cb798a8883b3f77f2cdbb7d77a44eb",
+      ":app:detachedConfiguration3": "10acce0563182b67dbc3c067516a4c500008efe3fa2f4d7bee34aa7bfdb79a50",
+      ":app:lintChecks": "10acce0563182b67dbc3c067516a4c500008efe3fa2f4d7bee34aa7bfdb79a50",
+      ":capacitor-android:detachedConfiguration1": "5d53626b8152220242cac761a22c6bb594f030aed55f5fa6dd7fb07aef3d5795",
+      ":capacitor-android:detachedConfiguration2": "aef3039b6915d597cf4ea4d73d777e6cfd14a41800447b0601551e4f5d811129",
+      ":capacitor-android:detachedConfiguration3": "5c0c98bf46578b5a91d5c0d9c99620dd57cd61d79eb35082bec56ee739878508",
+      ":capacitor-android:lintChecks": "5c0c98bf46578b5a91d5c0d9c99620dd57cd61d79eb35082bec56ee739878508",
+      ":capacitor-android:lintPublish": "5c0c98bf46578b5a91d5c0d9c99620dd57cd61d79eb35082bec56ee739878508",
+      ":capacitor-cordova-android-plugins:detachedConfiguration1": "1c9a7b68099d24b956e11dc8c95ddc7334597df3987f176aa4656cc7dbb73a24",
+      ":capacitor-cordova-android-plugins:detachedConfiguration2": "7bc8c42745656a6223ace1df25f9819285f7e328a6eb6d4d11cf0994ee104f42",
+      ":capacitor-cordova-android-plugins:detachedConfiguration3": "c723d6d9a61c29a03089996072035e06d0e1422b9675a31303f0c0d08cd70eec",
+      ":capacitor-cordova-android-plugins:lintChecks": "c723d6d9a61c29a03089996072035e06d0e1422b9675a31303f0c0d08cd70eec",
+      ":capacitor-cordova-android-plugins:lintPublish": "c723d6d9a61c29a03089996072035e06d0e1422b9675a31303f0c0d08cd70eec"
+    }
+  },
+  "origin": "RD-SCA-30 3f809102b660aa4e7f1d7084fbe205e395105dbf, reproduced RD-SCA-30-REV-01",
+  "schema": 1
+}

@@ -1,0 +1,1374 @@
+{
+  "full": {
+    "components": [
+      "com.android.tools.analytics-library:protos:31.13.2",
+      "com.android.tools.analytics-library:shared:31.13.2",
+      "com.android.tools.analytics-library:tracker:31.13.2",
+      "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+      "com.android.tools.build:builder-model:8.13.2",
+      "com.android.tools.build:manifest-merger:31.13.2",
+      "com.android.tools.ddms:ddmlib:31.13.2",
+      "com.android.tools.external.com-intellij:intellij-core:31.13.2",
+      "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2",
+      "com.android.tools.external.org-jetbrains:uast:31.13.2",
+      "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+      "com.android.tools.lint:lint-api:31.13.2",
+      "com.android.tools.lint:lint-checks:31.13.2",
+      "com.android.tools.lint:lint-gradle:31.13.2",
+      "com.android.tools.lint:lint-model:31.13.2",
+      "com.android.tools.lint:lint-typedef-remover:31.13.2",
+      "com.android.tools.lint:lint:31.13.2",
+      "com.android.tools:annotations:31.13.2",
+      "com.android.tools:common:31.13.2",
+      "com.android.tools:dvlib:31.13.2",
+      "com.android.tools:play-sdk-proto:31.13.2",
+      "com.android.tools:repository:31.13.2",
+      "com.android.tools:sdk-common:31.13.2",
+      "com.android.tools:sdklib:31.13.2",
+      "com.google.code.gson:gson:2.11.0",
+      "com.google.errorprone:error_prone_annotations:2.50.0",
+      "com.google.guava:failureaccess:1.0.3",
+      "com.google.guava:guava:33.7.2-jre",
+      "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+      "com.google.j2objc:j2objc-annotations:3.1",
+      "com.google.jimfs:jimfs:1.1",
+      "com.google.protobuf:protobuf-java:3.25.5",
+      "com.sun.activation:javax.activation:1.2.0",
+      "com.sun.istack:istack-commons-runtime:3.0.8",
+      "com.sun.xml.fastinfoset:FastInfoset:1.2.16",
+      "commons-codec:commons-codec:1.11",
+      "commons-io:commons-io:2.16.1",
+      "commons-logging:commons-logging:1.2",
+      "jakarta.activation:jakarta.activation-api:1.2.1",
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2",
+      "javax.inject:javax.inject:1",
+      "net.java.dev.jna:jna-platform:5.6.0",
+      "net.java.dev.jna:jna:5.6.0",
+      "net.sf.kxml:kxml2:2.3.0",
+      "org.apache.commons:commons-compress:1.26.0",
+      "org.apache.commons:commons-lang3:3.18.0",
+      "org.apache.httpcomponents:httpclient:4.5.14",
+      "org.apache.httpcomponents:httpcore:4.4.16",
+      "org.apache.httpcomponents:httpmime:4.5.6",
+      "org.bouncycastle:bcpkix-jdk18on:1.85",
+      "org.bouncycastle:bcprov-jdk18on:1.85",
+      "org.bouncycastle:bcutil-jdk18on:1.85",
+      "org.codehaus.groovy:groovy:3.0.22",
+      "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+      "org.glassfish.jaxb:txw2:2.3.2",
+      "org.jetbrains.kotlin:kotlin-reflect:2.2.0",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0",
+      "org.jetbrains:annotations:23.0.0",
+      "org.jspecify:jspecify:1.0.1",
+      "org.jvnet.staxex:stax-ex:1.8.1",
+      "org.ow2.asm:asm-analysis:9.8",
+      "org.ow2.asm:asm-commons:9.8",
+      "org.ow2.asm:asm-tree:9.8",
+      "org.ow2.asm:asm:9.8",
+      "project :app"
+    ],
+    "configuration": ":app:detachedConfiguration1",
+    "edges": [
+      {
+        "failure": null,
+        "from": "project :app",
+        "requested": "com.android.tools.lint:lint-gradle:31.13.2",
+        "selected": "com.android.tools.lint:lint-gradle:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-gradle:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:intellij-core:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:intellij-core:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-gradle:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-gradle:31.13.2",
+        "requested": "com.android.tools.external.org-jetbrains:uast:31.13.2",
+        "selected": "com.android.tools.external.org-jetbrains:uast:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-gradle:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:common:31.13.2",
+        "requested": "com.android.tools:annotations:31.13.2",
+        "selected": "com.android.tools:annotations:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:common:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.google.guava:guava:33.7.2-jre",
+        "requested": "com.google.guava:failureaccess:1.0.3",
+        "selected": "com.google.guava:failureaccess:1.0.3"
+      },
+      {
+        "failure": null,
+        "from": "com.google.guava:guava:33.7.2-jre",
+        "requested": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+        "selected": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava"
+      },
+      {
+        "failure": null,
+        "from": "com.google.guava:guava:33.7.2-jre",
+        "requested": "org.jspecify:jspecify:1.0.1",
+        "selected": "org.jspecify:jspecify:1.0.1"
+      },
+      {
+        "failure": null,
+        "from": "com.google.guava:guava:33.7.2-jre",
+        "requested": "com.google.errorprone:error_prone_annotations:2.50.0",
+        "selected": "com.google.errorprone:error_prone_annotations:2.50.0"
+      },
+      {
+        "failure": null,
+        "from": "com.google.guava:guava:33.7.2-jre",
+        "requested": "com.google.j2objc:j2objc-annotations:3.1",
+        "selected": "com.google.j2objc:j2objc-annotations:3.1"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:common:31.13.2",
+        "requested": "net.java.dev.jna:jna-platform:5.6.0",
+        "selected": "net.java.dev.jna:jna-platform:5.6.0"
+      },
+      {
+        "failure": null,
+        "from": "net.java.dev.jna:jna-platform:5.6.0",
+        "requested": "net.java.dev.jna:jna:5.6.0",
+        "selected": "net.java.dev.jna:jna:5.6.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:common:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "requested": "org.jetbrains:annotations:13.0",
+        "selected": "org.jetbrains:annotations:23.0.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-gradle:31.13.2",
+        "requested": "com.android.tools.lint:lint:31.13.2",
+        "selected": "com.android.tools.lint:lint:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.lint:lint-api:31.13.2",
+        "selected": "com.android.tools.lint:lint-api:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools.lint:lint-model:31.13.2",
+        "selected": "com.android.tools.lint:lint-model:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-model:31.13.2",
+        "requested": "com.android.tools.build:builder-model:8.13.2",
+        "selected": "com.android.tools.build:builder-model:8.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:builder-model:8.13.2",
+        "requested": "com.android.tools:annotations:31.13.2",
+        "selected": "com.android.tools:annotations:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:builder-model:8.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-model:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-model:31.13.2",
+        "requested": "com.android.tools:repository:31.13.2",
+        "selected": "com.android.tools:repository:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "com.android.tools.analytics-library:shared:31.13.2",
+        "selected": "com.android.tools.analytics-library:shared:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:shared:31.13.2",
+        "requested": "com.android.tools.analytics-library:protos:31.13.2",
+        "selected": "com.android.tools.analytics-library:protos:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:protos:31.13.2",
+        "requested": "com.google.protobuf:protobuf-java:3.25.5",
+        "selected": "com.google.protobuf:protobuf-java:3.25.5"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:shared:31.13.2",
+        "requested": "com.android.tools:annotations:31.13.2",
+        "selected": "com.android.tools:annotations:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:shared:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:shared:31.13.2",
+        "requested": "com.google.code.gson:gson:2.11.0",
+        "selected": "com.google.code.gson:gson:2.11.0"
+      },
+      {
+        "failure": null,
+        "from": "com.google.code.gson:gson:2.11.0",
+        "requested": "com.google.errorprone:error_prone_annotations:2.27.0",
+        "selected": "com.google.errorprone:error_prone_annotations:2.50.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:shared:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:shared:31.13.2",
+        "requested": "net.java.dev.jna:jna-platform:5.6.0",
+        "selected": "net.java.dev.jna:jna-platform:5.6.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:shared:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "com.google.jimfs:jimfs:1.1",
+        "selected": "com.google.jimfs:jimfs:1.1"
+      },
+      {
+        "failure": null,
+        "from": "com.google.jimfs:jimfs:1.1",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "com.sun.activation:javax.activation:1.2.0",
+        "selected": "com.sun.activation:javax.activation:1.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "org.apache.commons:commons-compress:1.26.0",
+        "selected": "org.apache.commons:commons-compress:1.26.0"
+      },
+      {
+        "failure": null,
+        "from": "org.apache.commons:commons-compress:1.26.0",
+        "requested": "commons-io:commons-io:2.15.1",
+        "selected": "commons-io:commons-io:2.16.1"
+      },
+      {
+        "failure": null,
+        "from": "org.apache.commons:commons-compress:1.26.0",
+        "requested": "org.apache.commons:commons-lang3:3.18.0",
+        "selected": "org.apache.commons:commons-lang3:3.18.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "selected": "org.glassfish.jaxb:jaxb-runtime:2.3.2"
+      },
+      {
+        "failure": null,
+        "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "requested": "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2",
+        "selected": "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2"
+      },
+      {
+        "failure": null,
+        "from": "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2",
+        "requested": "jakarta.activation:jakarta.activation-api:1.2.1",
+        "selected": "jakarta.activation:jakarta.activation-api:1.2.1"
+      },
+      {
+        "failure": null,
+        "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "requested": "org.glassfish.jaxb:txw2:2.3.2",
+        "selected": "org.glassfish.jaxb:txw2:2.3.2"
+      },
+      {
+        "failure": null,
+        "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "requested": "com.sun.istack:istack-commons-runtime:3.0.8",
+        "selected": "com.sun.istack:istack-commons-runtime:3.0.8"
+      },
+      {
+        "failure": null,
+        "from": "com.sun.istack:istack-commons-runtime:3.0.8",
+        "requested": "jakarta.activation:jakarta.activation-api:1.2.1",
+        "selected": "jakarta.activation:jakarta.activation-api:1.2.1"
+      },
+      {
+        "failure": null,
+        "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "requested": "org.jvnet.staxex:stax-ex:1.8.1",
+        "selected": "org.jvnet.staxex:stax-ex:1.8.1"
+      },
+      {
+        "failure": null,
+        "from": "org.jvnet.staxex:stax-ex:1.8.1",
+        "requested": "jakarta.activation:jakarta.activation-api:1.2.1",
+        "selected": "jakarta.activation:jakarta.activation-api:1.2.1"
+      },
+      {
+        "failure": null,
+        "from": "org.jvnet.staxex:stax-ex:1.8.1",
+        "requested": "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2",
+        "selected": "jakarta.xml.bind:jakarta.xml.bind-api:2.3.2"
+      },
+      {
+        "failure": null,
+        "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "requested": "com.sun.xml.fastinfoset:FastInfoset:1.2.16",
+        "selected": "com.sun.xml.fastinfoset:FastInfoset:1.2.16"
+      },
+      {
+        "failure": null,
+        "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "requested": "jakarta.activation:jakarta.activation-api:1.2.1",
+        "selected": "jakarta.activation:jakarta.activation-api:1.2.1"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:repository:31.13.2",
+        "requested": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0",
+        "selected": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0",
+        "requested": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0",
+        "selected": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0",
+        "requested": "org.jetbrains:annotations:23.0.0",
+        "selected": "org.jetbrains:annotations:23.0.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0",
+        "requested": "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0",
+        "selected": "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0",
+        "requested": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0",
+        "selected": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0",
+        "requested": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0",
+        "selected": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib:2.0.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-model:31.13.2",
+        "requested": "com.android.tools:sdk-common:31.13.2",
+        "selected": "com.android.tools:sdk-common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.android.tools.analytics-library:shared:31.13.2",
+        "selected": "com.android.tools.analytics-library:shared:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+        "selected": "com.android.tools.build:aapt2-proto:8.13.2-14304508"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+        "requested": "com.google.protobuf:protobuf-java:3.25.5",
+        "selected": "com.google.protobuf:protobuf-java:3.25.5"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.android.tools.ddms:ddmlib:31.13.2",
+        "selected": "com.android.tools.ddms:ddmlib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.ddms:ddmlib:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.ddms:ddmlib:31.13.2",
+        "requested": "com.google.protobuf:protobuf-java:3.25.5",
+        "selected": "com.google.protobuf:protobuf-java:3.25.5"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.ddms:ddmlib:31.13.2",
+        "requested": "net.sf.kxml:kxml2:2.3.0",
+        "selected": "net.sf.kxml:kxml2:2.3.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.ddms:ddmlib:31.13.2",
+        "requested": "org.jetbrains:annotations:23.0.0",
+        "selected": "org.jetbrains:annotations:23.0.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "selected": "com.android.tools.layoutlib:layoutlib-api:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "requested": "com.android.tools:annotations:31.13.2",
+        "selected": "com.android.tools:annotations:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "requested": "net.sf.kxml:kxml2:2.3.0",
+        "selected": "net.sf.kxml:kxml2:2.3.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "requested": "org.jetbrains:annotations:23.0.0",
+        "selected": "org.jetbrains:annotations:23.0.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.android.tools:sdklib:31.13.2",
+        "selected": "com.android.tools:sdklib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "com.android.tools:repository:31.13.2",
+        "selected": "com.android.tools:repository:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "com.android.tools:dvlib:31.13.2",
+        "selected": "com.android.tools:dvlib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:dvlib:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "selected": "com.android.tools.layoutlib:layoutlib-api:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "com.google.code.gson:gson:2.11.0",
+        "selected": "com.google.code.gson:gson:2.11.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "org.apache.commons:commons-compress:1.26.0",
+        "selected": "org.apache.commons:commons-compress:1.26.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "org.apache.httpcomponents:httpcore:4.4.16",
+        "selected": "org.apache.httpcomponents:httpcore:4.4.16"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "org.apache.httpcomponents:httpmime:4.5.6",
+        "selected": "org.apache.httpcomponents:httpmime:4.5.6"
+      },
+      {
+        "failure": null,
+        "from": "org.apache.httpcomponents:httpmime:4.5.6",
+        "requested": "org.apache.httpcomponents:httpclient:4.5.14",
+        "selected": "org.apache.httpcomponents:httpclient:4.5.14"
+      },
+      {
+        "failure": null,
+        "from": "org.apache.httpcomponents:httpclient:4.5.14",
+        "requested": "org.apache.httpcomponents:httpcore:4.4.16",
+        "selected": "org.apache.httpcomponents:httpcore:4.4.16"
+      },
+      {
+        "failure": null,
+        "from": "org.apache.httpcomponents:httpclient:4.5.14",
+        "requested": "commons-logging:commons-logging:1.2",
+        "selected": "commons-logging:commons-logging:1.2"
+      },
+      {
+        "failure": null,
+        "from": "org.apache.httpcomponents:httpclient:4.5.14",
+        "requested": "commons-codec:commons-codec:1.11",
+        "selected": "commons-codec:commons-codec:1.11"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdklib:31.13.2",
+        "requested": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "selected": "org.glassfish.jaxb:jaxb-runtime:2.3.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.google.code.gson:gson:2.11.0",
+        "selected": "com.google.code.gson:gson:2.11.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "com.google.protobuf:protobuf-java:3.25.5",
+        "selected": "com.google.protobuf:protobuf-java:3.25.5"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "javax.inject:javax.inject:1",
+        "selected": "javax.inject:javax.inject:1"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "net.sf.kxml:kxml2:2.3.0",
+        "selected": "net.sf.kxml:kxml2:2.3.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "org.apache.commons:commons-compress:1.26.0",
+        "selected": "org.apache.commons:commons-compress:1.26.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "org.bouncycastle:bcpkix-jdk18on:1.85",
+        "selected": "org.bouncycastle:bcpkix-jdk18on:1.85"
+      },
+      {
+        "failure": null,
+        "from": "org.bouncycastle:bcpkix-jdk18on:1.85",
+        "requested": "org.bouncycastle:bcutil-jdk18on:1.85",
+        "selected": "org.bouncycastle:bcutil-jdk18on:1.85"
+      },
+      {
+        "failure": null,
+        "from": "org.bouncycastle:bcutil-jdk18on:1.85",
+        "requested": "org.bouncycastle:bcprov-jdk18on:1.85",
+        "selected": "org.bouncycastle:bcprov-jdk18on:1.85"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "org.bouncycastle:bcprov-jdk18on:1.85",
+        "selected": "org.bouncycastle:bcprov-jdk18on:1.85"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "selected": "org.glassfish.jaxb:jaxb-runtime:2.3.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-reflect:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-reflect:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "org.jetbrains.kotlin:kotlin-reflect:2.2.0",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:sdk-common:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-model:31.13.2",
+        "requested": "com.android.tools:sdklib:31.13.2",
+        "selected": "com.android.tools:sdklib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-model:31.13.2",
+        "requested": "net.sf.kxml:kxml2:2.3.0",
+        "selected": "net.sf.kxml:kxml2:2.3.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-model:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:intellij-core:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:intellij-core:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools.external.org-jetbrains:uast:31.13.2",
+        "selected": "com.android.tools.external.org-jetbrains:uast:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools.build:manifest-merger:31.13.2",
+        "selected": "com.android.tools.build:manifest-merger:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:manifest-merger:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:manifest-merger:31.13.2",
+        "requested": "com.android.tools:sdklib:31.13.2",
+        "selected": "com.android.tools:sdklib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:manifest-merger:31.13.2",
+        "requested": "com.android.tools:sdk-common:31.13.2",
+        "selected": "com.android.tools:sdk-common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:manifest-merger:31.13.2",
+        "requested": "com.google.code.gson:gson:2.11.0",
+        "selected": "com.google.code.gson:gson:2.11.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.build:manifest-merger:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "selected": "com.android.tools.layoutlib:layoutlib-api:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools:sdk-common:31.13.2",
+        "selected": "com.android.tools:sdk-common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools:sdklib:31.13.2",
+        "selected": "com.android.tools:sdklib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "commons-io:commons-io:2.16.1",
+        "selected": "commons-io:commons-io:2.16.1"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "net.sf.kxml:kxml2:2.3.0",
+        "selected": "net.sf.kxml:kxml2:2.3.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-reflect:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-reflect:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "org.ow2.asm:asm:9.8",
+        "selected": "org.ow2.asm:asm:9.8"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "org.ow2.asm:asm-commons:9.8",
+        "selected": "org.ow2.asm:asm-commons:9.8"
+      },
+      {
+        "failure": null,
+        "from": "org.ow2.asm:asm-commons:9.8",
+        "requested": "org.ow2.asm:asm:9.8",
+        "selected": "org.ow2.asm:asm:9.8"
+      },
+      {
+        "failure": null,
+        "from": "org.ow2.asm:asm-commons:9.8",
+        "requested": "org.ow2.asm:asm-tree:9.8",
+        "selected": "org.ow2.asm:asm-tree:9.8"
+      },
+      {
+        "failure": null,
+        "from": "org.ow2.asm:asm-tree:9.8",
+        "requested": "org.ow2.asm:asm:9.8",
+        "selected": "org.ow2.asm:asm:9.8"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "org.ow2.asm:asm-tree:9.8",
+        "selected": "org.ow2.asm:asm-tree:9.8"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.android.tools.build:builder-model:8.13.2",
+        "selected": "com.android.tools.build:builder-model:8.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-api:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.lint:lint-checks:31.13.2",
+        "selected": "com.android.tools.lint:lint-checks:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools.lint:lint-api:31.13.2",
+        "selected": "com.android.tools.lint:lint-api:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:intellij-core:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:intellij-core:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools.external.org-jetbrains:uast:31.13.2",
+        "selected": "com.android.tools.external.org-jetbrains:uast:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "selected": "com.android.tools.layoutlib:layoutlib-api:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools:play-sdk-proto:31.13.2",
+        "selected": "com.android.tools:play-sdk-proto:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools:play-sdk-proto:31.13.2",
+        "requested": "com.google.protobuf:protobuf-java:3.25.5",
+        "selected": "com.google.protobuf:protobuf-java:3.25.5"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools:sdk-common:31.13.2",
+        "selected": "com.android.tools:sdk-common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.android.tools:sdklib:31.13.2",
+        "selected": "com.android.tools:sdklib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.google.code.gson:gson:2.11.0",
+        "selected": "com.google.code.gson:gson:2.11.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "com.google.protobuf:protobuf-java:3.25.5",
+        "selected": "com.google.protobuf:protobuf-java:3.25.5"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "net.sf.kxml:kxml2:2.3.0",
+        "selected": "net.sf.kxml:kxml2:2.3.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-checks:31.13.2",
+        "requested": "org.ow2.asm:asm-analysis:9.8",
+        "selected": "org.ow2.asm:asm-analysis:9.8"
+      },
+      {
+        "failure": null,
+        "from": "org.ow2.asm:asm-analysis:9.8",
+        "requested": "org.ow2.asm:asm-tree:9.8",
+        "selected": "org.ow2.asm:asm-tree:9.8"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:intellij-core:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:intellij-core:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2",
+        "selected": "com.android.tools.external.com-intellij:kotlin-compiler:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.external.org-jetbrains:uast:31.13.2",
+        "selected": "com.android.tools.external.org-jetbrains:uast:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.analytics-library:protos:31.13.2",
+        "selected": "com.android.tools.analytics-library:protos:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.analytics-library:shared:31.13.2",
+        "selected": "com.android.tools.analytics-library:shared:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.analytics-library:tracker:31.13.2",
+        "selected": "com.android.tools.analytics-library:tracker:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:tracker:31.13.2",
+        "requested": "com.android.tools.analytics-library:protos:31.13.2",
+        "selected": "com.android.tools.analytics-library:protos:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:tracker:31.13.2",
+        "requested": "com.android.tools.analytics-library:shared:31.13.2",
+        "selected": "com.android.tools.analytics-library:shared:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:tracker:31.13.2",
+        "requested": "com.android.tools:annotations:31.13.2",
+        "selected": "com.android.tools:annotations:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:tracker:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:tracker:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:tracker:31.13.2",
+        "requested": "com.google.protobuf:protobuf-java:3.25.5",
+        "selected": "com.google.protobuf:protobuf-java:3.25.5"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.analytics-library:tracker:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.build:manifest-merger:31.13.2",
+        "selected": "com.android.tools.build:manifest-merger:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools:common:31.13.2",
+        "selected": "com.android.tools:common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+        "selected": "com.android.tools.layoutlib:layoutlib-api:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools:sdk-common:31.13.2",
+        "selected": "com.android.tools:sdk-common:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.android.tools:sdklib:31.13.2",
+        "selected": "com.android.tools:sdklib:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-reflect:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-reflect:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint:31.13.2",
+        "requested": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0",
+        "selected": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-gradle:31.13.2",
+        "requested": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+        "selected": "com.android.tools.lint:lint-typedef-remover:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+        "requested": "com.android.tools:annotations:31.13.2",
+        "selected": "com.android.tools:annotations:31.13.2"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+        "requested": "com.google.guava:guava:33.7.2-jre",
+        "selected": "com.google.guava:guava:33.7.2-jre"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+        "requested": "org.ow2.asm:asm:9.8",
+        "selected": "org.ow2.asm:asm:9.8"
+      },
+      {
+        "failure": null,
+        "from": "com.android.tools.lint:lint-gradle:31.13.2",
+        "requested": "org.codehaus.groovy:groovy:3.0.22",
+        "selected": "org.codehaus.groovy:groovy:3.0.22"
+      }
+    ],
+    "root": "project :app"
+  },
+  "full_config": {
+    "debug": [
+      [
+        ":capacitor-android:detachedConfiguration1",
+        "project :capacitor-android"
+      ],
+      [
+        ":capacitor-cordova-android-plugins:detachedConfiguration1",
+        "project :capacitor-cordova-android-plugins"
+      ]
+    ],
+    "release": [
+      [
+        ":app:detachedConfiguration1",
+        "project :app"
+      ],
+      [
+        ":capacitor-android:detachedConfiguration1",
+        "project :capacitor-android"
+      ],
+      [
+        ":capacitor-cordova-android-plugins:detachedConfiguration1",
+        "project :capacitor-cordova-android-plugins"
+      ]
+    ]
+  },
+  "small": {
+    "debug": [
+      {
+        "components": [
+          "com.android.tools.build:aapt2:8.13.2-14304508",
+          "project :app"
+        ],
+        "configuration": ":app:detachedConfiguration2",
+        "edges": [
+          {
+            "failure": null,
+            "from": "project :app",
+            "requested": "com.android.tools.build:aapt2:8.13.2-14304508",
+            "selected": "com.android.tools.build:aapt2:8.13.2-14304508"
+          }
+        ],
+        "root": "project :app"
+      },
+      {
+        "components": [
+          "com.android.tools.build:aapt2:8.13.2-14304508",
+          "project :capacitor-android"
+        ],
+        "configuration": ":capacitor-android:detachedConfiguration2",
+        "edges": [
+          {
+            "failure": null,
+            "from": "project :capacitor-android",
+            "requested": "com.android.tools.build:aapt2:8.13.2-14304508",
+            "selected": "com.android.tools.build:aapt2:8.13.2-14304508"
+          }
+        ],
+        "root": "project :capacitor-android"
+      },
+      {
+        "components": [
+          "project :capacitor-android"
+        ],
+        "configuration": ":capacitor-android:lintPublish",
+        "edges": [],
+        "root": "project :capacitor-android"
+      },
+      {
+        "components": [
+          "com.android.tools.build:aapt2:8.13.2-14304508",
+          "project :capacitor-cordova-android-plugins"
+        ],
+        "configuration": ":capacitor-cordova-android-plugins:detachedConfiguration2",
+        "edges": [
+          {
+            "failure": null,
+            "from": "project :capacitor-cordova-android-plugins",
+            "requested": "com.android.tools.build:aapt2:8.13.2-14304508",
+            "selected": "com.android.tools.build:aapt2:8.13.2-14304508"
+          }
+        ],
+        "root": "project :capacitor-cordova-android-plugins"
+      },
+      {
+        "components": [
+          "project :capacitor-cordova-android-plugins"
+        ],
+        "configuration": ":capacitor-cordova-android-plugins:lintPublish",
+        "edges": [],
+        "root": "project :capacitor-cordova-android-plugins"
+      }
+    ],
+    "release": [
+      {
+        "components": [
+          "com.android.tools.build:aapt2:8.13.2-14304508",
+          "project :app"
+        ],
+        "configuration": ":app:detachedConfiguration2",
+        "edges": [
+          {
+            "failure": null,
+            "from": "project :app",
+            "requested": "com.android.tools.build:aapt2:8.13.2-14304508",
+            "selected": "com.android.tools.build:aapt2:8.13.2-14304508"
+          }
+        ],
+        "root": "project :app"
+      },
+      {
+        "components": [
+          "project :app"
+        ],
+        "configuration": ":app:detachedConfiguration3",
+        "edges": [],
+        "root": "project :app"
+      },
+      {
+        "components": [
+          "project :app"
+        ],
+        "configuration": ":app:lintChecks",
+        "edges": [],
+        "root": "project :app"
+      },
+      {
+        "components": [
+          "com.android.tools.build:aapt2:8.13.2-14304508",
+          "project :capacitor-android"
+        ],
+        "configuration": ":capacitor-android:detachedConfiguration2",
+        "edges": [
+          {
+            "failure": null,
+            "from": "project :capacitor-android",
+            "requested": "com.android.tools.build:aapt2:8.13.2-14304508",
+            "selected": "com.android.tools.build:aapt2:8.13.2-14304508"
+          }
+        ],
+        "root": "project :capacitor-android"
+      },
+      {
+        "components": [
+          "project :capacitor-android"
+        ],
+        "configuration": ":capacitor-android:detachedConfiguration3",
+        "edges": [],
+        "root": "project :capacitor-android"
+      },
+      {
+        "components": [
+          "project :capacitor-android"
+        ],
+        "configuration": ":capacitor-android:lintChecks",
+        "edges": [],
+        "root": "project :capacitor-android"
+      },
+      {
+        "components": [
+          "project :capacitor-android"
+        ],
+        "configuration": ":capacitor-android:lintPublish",
+        "edges": [],
+        "root": "project :capacitor-android"
+      },
+      {
+        "components": [
+          "com.android.tools.build:aapt2:8.13.2-14304508",
+          "project :capacitor-cordova-android-plugins"
+        ],
+        "configuration": ":capacitor-cordova-android-plugins:detachedConfiguration2",
+        "edges": [
+          {
+            "failure": null,
+            "from": "project :capacitor-cordova-android-plugins",
+            "requested": "com.android.tools.build:aapt2:8.13.2-14304508",
+            "selected": "com.android.tools.build:aapt2:8.13.2-14304508"
+          }
+        ],
+        "root": "project :capacitor-cordova-android-plugins"
+      },
+      {
+        "components": [
+          "project :capacitor-cordova-android-plugins"
+        ],
+        "configuration": ":capacitor-cordova-android-plugins:detachedConfiguration3",
+        "edges": [],
+        "root": "project :capacitor-cordova-android-plugins"
+      },
+      {
+        "components": [
+          "project :capacitor-cordova-android-plugins"
+        ],
+        "configuration": ":capacitor-cordova-android-plugins:lintChecks",
+        "edges": [],
+        "root": "project :capacitor-cordova-android-plugins"
+      },
+      {
+        "components": [
+          "project :capacitor-cordova-android-plugins"
+        ],
+        "configuration": ":capacitor-cordova-android-plugins:lintPublish",
+        "edges": [],
+        "root": "project :capacitor-cordova-android-plugins"
+      }
+    ]
+  }
+}

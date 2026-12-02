@@ -1,0 +1,31 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.DependencyResolutionListener
+import org.gradle.api.artifacts.ResolvableDependencies
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import java.util.concurrent.atomic.AtomicInteger
+
+// Observe the configurations AGP actually resolves; never force a synthetic graph.
+// A new evidence directory is required for every invocation; no stale overwrite.
+def destination = System.getenv('RD_LINT_EVIDENCE_DIR')
+def sourceSha = System.getenv('SOURCE_SHA')
+if (!destination || !(sourceSha ==~ /[0-9a-f]{40}/)) throw new GradleException('Missing Lint evidence provenance')
+def output = new File(destination).canonicalFile
+if (output.exists() || !output.mkdirs()) throw new GradleException('Lint evidence directory must be new')
+def sequence = new AtomicInteger()
+gradle.addListener(new DependencyResolutionListener() {
+    void beforeResolve(ResolvableDependencies dependencies) { }
+    void afterResolve(ResolvableDependencies dependencies) {
+        if (!(dependencies.name.toLowerCase(Locale.ROOT).contains('lint') || dependencies.name.startsWith('detachedConfiguration'))) return
+        def result = dependencies.resolutionResult
+        def edges = result.allDependencies.collect { edge ->
+            [from: edge.from.id.displayName, requested: edge.requested.displayName,
+             selected: edge instanceof ResolvedDependencyResult ? edge.selected.id.displayName : null,
+             failure: edge instanceof UnresolvedDependencyResult ? edge.failure.message : null]
+        }
+        def report = [source_sha: sourceSha, configuration: dependencies.path, root: result.root.id.displayName,
+                      components: result.allComponents.collect { it.id.displayName }.sort(), edges: edges]
+        def file = new File(output, String.format('observed-%06d.json', sequence.incrementAndGet()))
+        file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(report))+'\n','UTF-8')
+    }
+})

@@ -49,6 +49,8 @@ jobs:
           bun install --frozen-lockfile
           bun test src/security/navAndroid01NativeBackContract.test.ts src/security/mobile01M4BetaIdentityContract.test.ts src/security/mobile01Beta2UpdateSigning.test.ts
           python3 "$PROBE_DIR/test_native_inventory.py"
+          python3 "$PROBE_DIR/test_lint_inventory.py"
+          node --test scripts/diagnostics/appium-pilot/contract.test.mjs
           export VITE_REGISTRO_BUILD_SHA="$SOURCE_SHA"
           export VITE_REGISTRO_BUILD_KIND=android
           bun run build
@@ -85,8 +87,8 @@ jobs:
         run: |
           set -euo pipefail
           bash "$PROBE_DIR/probe-npm.sh" install
-          node -e "const p=require('./mobile/android-probe/node_modules/@capacitor/cli/package.json'); if (p.version !== '8.6.0') process.exit(2)"
-          node -e "const p=require('./mobile/android-probe/node_modules/@capacitor/android/package.json'); if (p.version !== '8.6.0') process.exit(2)"
+          node -e "const p=require('./mobile/android-probe/node_modules/@capacitor/cli/package.json'); if (p.version !== '8.6.3') process.exit(2)"
+          node -e "const p=require('./mobile/android-probe/node_modules/@capacitor/android/package.json'); if (p.version !== '8.6.3') process.exit(2)"
 
       - name: Generate local-only Android project
         shell: bash
@@ -108,12 +110,29 @@ jobs:
           grep -F 'registerPlugin(RegistroSessionPlugin.class)' "$NATIVE_DIR/MainActivity.java"
           grep -F 'registerPlugin(RegistroPdfFilesPlugin.class)' "$NATIVE_DIR/MainActivity.java"
 
+      - name: Acquire exact OSV scanner and current Maven database
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash "$PROBE_DIR/acquire-lint-sca.sh" "$RUNNER_TEMP/rd-lint-sca"
+
       - name: Build debug APK (laboratory use only)
         shell: bash
         working-directory: mobile/android-probe/android
         run: |
           set -euo pipefail
-          bash ./gradlew --no-daemon --dependency-verification strict assembleDebug
+          export RD_LINT_EVIDENCE_DIR="$PWD/../lint-observed-debug"
+          bash ./gradlew --no-daemon --dependency-verification strict --init-script ../lint-security.init.gradle --init-script ../lint-inventory.init.gradle assembleDebug
+
+      - name: Require actual debug Lint graphs and SCA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$PROBE_DIR/verify-lint-inventory.py" --mode debug --source "$SOURCE_SHA" \
+            --observations "$PROBE_DIR/lint-observed-debug" \
+            --apk "$PROBE_DIR/android/app/build/outputs/apk/debug/app-debug.apk" \
+            --scanner "$RUNNER_TEMP/rd-lint-sca/osv-scanner" --cache "$RUNNER_TEMP/rd-lint-sca/cache" \
+            --output "$PROBE_DIR/lint-sca-debug"
 
       - name: Verify APK, debug signature and hashes
         shell: bash
@@ -145,7 +164,7 @@ jobs:
             printf 'source_sha=%s\n' "$SOURCE_SHA"
             printf 'visible_build_source_sha=%s\n' "$SOURCE_SHA"
             printf 'app_id=%s\n' "$PROBE_APP_ID"
-            printf 'capacitor_version=8.6.0\n'
+            printf 'capacitor_version=8.6.3\n'
             printf 'apk_sha256='
             sha256sum "$APK" | awk '{print $1}'
             printf 'release_signing=false\n'
@@ -180,6 +199,8 @@ jobs:
             mobile/android-probe/app-debug.sha256
             mobile/android-probe/probe-manifest.txt
             mobile/android-probe/offline-gaps.txt
+            mobile/android-probe/lint-observed-debug/
+            mobile/android-probe/lint-sca-debug/
           if-no-files-found: error
           retention-days: 7
 
@@ -196,8 +217,19 @@ jobs:
         run: |
           set -euo pipefail
           rm -f ../native-inventory-raw.json ../native-inventory.json ../native-inventory.txt ../native-build-gradle.json ../native-build-inventory.json
-          bash ./gradlew --no-daemon --dependency-verification strict --init-script ../native-inventory.init.gradle \
+          export RD_LINT_EVIDENCE_DIR="$PWD/../lint-observed-release"
+          bash ./gradlew --no-daemon --dependency-verification strict --init-script ../lint-security.init.gradle --init-script ../lint-inventory.init.gradle --init-script ../native-inventory.init.gradle \
             --init-script ../build-inventory.init.gradle assembleRelease :app:captureNativeBuildInventory
+
+      - name: Require actual release Lint graphs and SCA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$PROBE_DIR/verify-lint-inventory.py" --mode release --source "$SOURCE_SHA" \
+            --observations "$PROBE_DIR/lint-observed-release" \
+            --apk "$PROBE_DIR/android/app/build/outputs/apk/release/app-release-unsigned.apk" \
+            --scanner "$RUNNER_TEMP/rd-lint-sca/osv-scanner" --cache "$RUNNER_TEMP/rd-lint-sca/cache" \
+            --output "$PROBE_DIR/lint-sca-release"
 
       - name: Verify unsigned Beta package and provenance
         shell: bash
@@ -281,6 +313,8 @@ jobs:
             mobile/android-probe/native-inventory.json
             mobile/android-probe/native-inventory.txt
             mobile/android-probe/native-build-inventory.json
+            mobile/android-probe/lint-observed-release/
+            mobile/android-probe/lint-sca-release/
             mobile/android-probe/beta-identity.json
             mobile/android-probe/sign-beta-locally.sh
           if-no-files-found: error

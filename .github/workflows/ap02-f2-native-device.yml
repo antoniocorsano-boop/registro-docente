@@ -160,7 +160,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
-          for input in mobile/android-probe/probe-npm.sh mobile/android-probe/build-contract.py mobile/android-probe/verification-metadata.xml; do
+          for input in mobile/android-probe/probe-npm.sh mobile/android-probe/build-contract.py mobile/android-probe/verification-metadata.xml mobile/android-probe/lint-security.init.gradle; do
             if ! git cat-file -e "HEAD:$input" 2>/dev/null || ! test -s "$input"; then
               printf 'MISSING_ANDROID_BUILD_INPUT: %s\n' "$input" >&2
               exit 1
@@ -194,7 +194,7 @@ jobs:
           change('src/main/AndroidManifest.xml',r'android:allowBackup="true"',
                  'android:allowBackup="false" android:fullBackupContent="false"')
           PY
-          (cd android; bash ./gradlew --no-daemon --dependency-verification strict assembleDebug)
+          (cd android; bash ./gradlew --no-daemon --dependency-verification strict --init-script ../lint-security.init.gradle assembleDebug)
           apk="$RUNNER_TEMP/ap02-f2-device-lab.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/ap02-cert.txt"

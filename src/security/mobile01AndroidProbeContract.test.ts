@@ -18,9 +18,9 @@ describe('MOBILE-01/S0 isolated Android probe governance', () => {
   test('keeps all Capacitor packages pinned in an isolated workspace', async () => {
     const pkg = JSON.parse(await Bun.file(PACKAGE).text());
     expect(pkg.private).toBe(true);
-    expect(pkg.dependencies['@capacitor/core']).toBe('8.6.0');
-    expect(pkg.dependencies['@capacitor/android']).toBe('8.6.0');
-    expect(pkg.devDependencies['@capacitor/cli']).toBe('8.6.0');
+    expect(pkg.dependencies['@capacitor/core']).toBe('8.6.3');
+    expect(pkg.dependencies['@capacitor/android']).toBe('8.6.3');
+    expect(pkg.devDependencies['@capacitor/cli']).toBe('8.6.3');
     const canonical = JSON.parse(await Bun.file(new URL('../../package.json', import.meta.url)).text());
     expect(canonical.dependencies?.['@capacitor/android']).toBeUndefined();
   });
