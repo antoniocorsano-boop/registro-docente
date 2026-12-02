@@ -1,4 +1,4 @@
-name: INFRA-ACQUISITION-BRIDGE-06 - Android pinned cache residual
+name: INFRA-ACQUISITION-BRIDGE-06 - exact release lint pins
 on:
   push:
     branches:
@@ -15,13 +15,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Recover only 111 original pins blocked by Central HTTP 429
+      - name: Recover only exact original pins identified by real release graph
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import concurrent.futures, hashlib, json, pathlib, re, threading, urllib.request, urllib.error
-          BASES={'central':'https://maven-central.storage-download.googleapis.com/maven2/','google':'https://maven-central.storage-download.googleapis.com/maven2/'}
+          BASES={'central':'https://maven-central.storage-download.googleapis.com/maven2/','google':'https://dl.google.com/dl/android/maven2/'}
           MAX_FILE=32*1024*1024
           MAX_TOTAL=96*1024*1024
           class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -52,8 +52,8 @@ jobs:
               root.mkdir(exist_ok=False); total=0; lock=threading.Lock()
               def worker(row):
                   nonlocal total
-                  rel=route(row); first=row['source_preference']; order=[first]
-                  if row['status']!='ORIGINAL_PIN_NOT_NEW_ADMISSION':raise ValueError('not an original pin')
+                  rel=route(row); first=row['source_preference']; order=[first]+[k for k in BASES if k!=first]
+                  if row['status']=='QUARANTINE_NOT_ADMITTED':order=['google']
                   receipt={**row,'path':rel,'acquired':False}
                   try:
                       for i,key in enumerate(order):
@@ -76,132 +76,16 @@ jobs:
               print('ACQUIRED',sum(r['acquired'] for r in result),'/',len(rows),'BYTES',total)
               return all(r['acquired'] for r in result)
           
-          rows=[]
-          for line in """com.google.api.grpc:proto-google-common-protos:2.17.0 proto-google-common-protos-2.17.0.pom 3f028153a585c59f558b3e43a7c9809a601a8bb5e91061d6c658fffa24cb8e26 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.auto:auto-common:1.2.1 auto-common-1.2.1.pom 13b4b50062949f8b1343927c581536d3bb051b8afea509aa6f902f4de28bc1b2 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.auto.service:auto-service:1.1.1 auto-service-1.1.1.pom 0c53c2f87949b3be8f1c8c67bb76c08ed4f4beb8dbaa475c32ba593d46176317 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.auto.service:auto-service-aggregator:1.1.1 auto-service-aggregator-1.1.1.pom e2dc3e263a5db0cc8172fb2eb9bcd232acecfdc96e817103eab3c8d9f1900c6a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.auto.service:auto-service-annotations:1.1.1 auto-service-annotations-1.1.1.pom 1659fd0a25cea9fa9abfb18deb9d7b180cce3aceab16ff9e625461567e44a2df central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.code.gson:gson:2.10.1 gson-2.10.1.pom d2b115634f5c085db4b9c9ffc2658e89e231fdbfbe2242121a1cd95d4d948dd7 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.code.gson:gson:2.8.9 gson-2.8.9.pom afded6e6a690fbf3ad4ae65ada397f0a90a5f630b303d1b741b9c97926fdd4de central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.code.gson:gson-parent:2.10.1 gson-parent-2.10.1.pom 4248e0882426c615182385d6086c3ef3262e769957189e29306280b85482b833 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.code.gson:gson-parent:2.8.9 gson-parent-2.8.9.pom b16e026e63427c1972ad0fc68703ec379b1576e411ba49c32fa9a31ab0bbcffb central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.dagger:dagger:2.48 dagger-2.48.pom 75fd748573e58075b1306f7fae19cf5b02c0b0850908f765131b092a1156a944 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.errorprone:error_prone_annotations:2.23.0 error_prone_annotations-2.23.0.pom d5abb17f231b63bf009358fa640281b744810cb9587e5994977834959c07dbd8 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.errorprone:error_prone_annotations:2.28.0 error_prone_annotations-2.28.0.pom 0ce909f13a568148476e5ee200f380f98c75ba08971aaf15db295eb77598ef3a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.errorprone:error_prone_parent:2.23.0 error_prone_parent-2.23.0.pom f5470a4b3104fe309fbe94a80d16c3c54d20f748f4c5de4f68a428688f30cbd4 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.errorprone:error_prone_parent:2.28.0 error_prone_parent-2.28.0.pom accefdbb5416cef5fcd2ddc37db4f1fcb34a2193cc1a55dfe5970a131b3e7683 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.guava:failureaccess:1.0.1 failureaccess-1.0.1.pom e96042ce78fecba0da2be964522947c87b40a291b5fd3cd672a434924103c4b9 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.guava:guava:32.0.1-jre guava-32.0.1-jre.pom 42c257f7f736d377b31afeeee978ab26d730cd70af60dde7662e182352e2482a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.guava:guava-parent:32.0.1-jre guava-parent-32.0.1-jre.pom 43ed0e36b353f41e5eb75cd756667c9e2df97cef06eb16066967158a1d034d2a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.guava:listenablefuture:1.0 listenablefuture-1.0.jar e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.guava:listenablefuture:1.0 listenablefuture-1.0.pom 53873caf26bc1ed8a567ea6c939ab2aaa3f47a5e32d5cade95ddf5080d23238a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-bom:3.22.3 protobuf-bom-3.22.3.pom 13a32dfb9de6fc1c3c3f7af53e4d5c77fd77d2b476bae38b74b7581cdee2e655 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-bom:3.24.4 protobuf-bom-3.24.4.pom 04ecfd52c50df07a75551f9b09e0ef30630ee4237d091ca0eca71e5bfb78cce5 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-java:3.24.4 protobuf-java-3.24.4.pom 3941221ca657819ddebd95fe8b740f470af7abf30460b13ea1c9ab79f10fab91 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-java-util:3.22.3 protobuf-java-util-3.22.3.pom b44701b06a064865ec9b5614a93e9e28fadd7d4dfc4b460f21c819ef53dbe2d6 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-java-util:3.24.4 protobuf-java-util-3.24.4.pom 9f0cec276d4d9d5a43d6e29cc2b024e46804c9386a96fa527eefd7bf7488e7f0 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-kotlin:3.24.4 protobuf-kotlin-3.24.4.pom 3bb1e6ef94a6a436bd2ff66af0dd603c23ed3a2943b2fb899f83d9f8792d72a9 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-parent:3.22.3 protobuf-parent-3.22.3.pom 399133d7f6f57934dd76c4b18e86348f424532108daf4a01c8f820b8665f0929 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          com.google.protobuf:protobuf-parent:3.24.4 protobuf-parent-3.24.4.pom fb7ec0505876fdb9ec79510aced2d1eb04c3b8cfc690b589049757ca981cadb3 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          commons-codec:commons-codec:1.10 commons-codec-1.10.pom bdb8db7012d112a6e3ea8fdb7c510b300d99eff0819d27dddba9c43397ea4cfb central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-api:1.57.2 grpc-api-1.57.2.pom c7df4551a64f0282a766e809514d4238450a7429055f9c7718881d16a310a026 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-context:1.27.2 grpc-context-1.27.2.pom 0f212b14ebd834cbed9bd8869a5d6c9c1798eceb512c7fcc28da89f6f8a4edd8 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-context:1.57.2 grpc-context-1.57.2.pom 8927f77d6381e24487682708196a6ca728368b8fd7cebb104fd9324b6b124917 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-core:1.57.2 grpc-core-1.57.2.pom 0a97201afe17874f035f8a25ffb970678e49aadf2992c7d97c6ff9fb1d5da211 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-netty:1.57.2 grpc-netty-1.57.2.pom 8b12161cf2aacfbf398fb5afc3b0d73a21af206ba50c3d8f7bf4f6c4b375ebf8 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-protobuf:1.57.2 grpc-protobuf-1.57.2.pom c5e2292802053977f04610b170484a9a1ea6af1541c144b27d18840ac544fa9d central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-protobuf-lite:1.57.2 grpc-protobuf-lite-1.57.2.pom 60778c1ea407a3ba0a7f0f09df099e8272278e8abc29822c9cf50e1a052f1b75 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-services:1.57.2 grpc-services-1.57.2.pom 747601a03a58a18979819ac52ceffc586b8f9c6a6b422e1723f326af48813eb9 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.grpc:grpc-stub:1.57.2 grpc-stub-1.57.2.pom 2159e614a8794775eb98e2e1c85834ab4e5911be1c4a75c7163a993e9c892bac central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-buffer:4.1.93.Final netty-buffer-4.1.93.Final.pom 83fbc54e2b73b86d55b208f618d1a2a156910ec146f7ece57565007b750add78 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-codec:4.1.93.Final netty-codec-4.1.93.Final.pom 19cded267a070dff1abc9d029b552fad262acc1aba5c6c67b2278fca113a26ab central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-codec-http:4.1.93.Final netty-codec-http-4.1.93.Final.pom a3dafff071b6d284e8063d96843de2bb83cf3b889eae0cc9e0adb64a57a31b82 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-codec-http2:4.1.93.Final netty-codec-http2-4.1.93.Final.pom 084433b42d541f7ac4b59287dd253285cfda3a3d65de72e7368bb7ec3d367271 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-codec-socks:4.1.93.Final netty-codec-socks-4.1.93.Final.pom 8cd816ed991a946041bab4cb24bd9c8e41ee0692512511f2d83cef538eb605d7 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-common:4.1.93.Final netty-common-4.1.93.Final.pom 42d883b13eb38cabf549616462c5f331f5333bf0c8fc9215744f83c0180a4f6b central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-handler:4.1.93.Final netty-handler-4.1.93.Final.pom 84a1525cac0b4759efaef2997a47fe19b9b5642f9273fa0fd58a2e76c7a059fe central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-handler-proxy:4.1.93.Final netty-handler-proxy-4.1.93.Final.pom 6dc50da0e67f597812874f81eaa45404f7d076b8199ea9088932a85c1b610245 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-parent:4.1.93.Final netty-parent-4.1.93.Final.pom b109cb76f375fedb8a9ef75ac58063170deb7ea2ddd024f466fef6dc65cdfcee central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-resolver:4.1.93.Final netty-resolver-4.1.93.Final.pom 5b350c3c91e9e55d29cbe68cfe4ef2116cc1f0328677ebf9f615bab7082c79f4 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-transport:4.1.93.Final netty-transport-4.1.93.Final.pom 0dd62a0eb3cb1ea001a4d0426e4f5c08df1c70d9265675bffa5c583613422d43 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.netty:netty-transport-native-unix-common:4.1.93.Final netty-transport-native-unix-common-4.1.93.Final.pom 15bc25b67ff0a49272b270ef2b8cffd620057ca16cb29dff7ad5661adca2ae12 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.opencensus:opencensus-api:0.31.0 opencensus-api-0.31.0.pom 9b479591e7c3e0ab45381fa043a91657815bdd8c3593af010c7ac36f4c905919 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.opencensus:opencensus-proto:0.2.0 opencensus-proto-0.2.0.pom b7087907920fc8a81534686b2f1a2b331127af97f015abbdb3786a51f3fa1e52 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          io.perfmark:perfmark-api:0.26.0 perfmark-api-0.26.0.module 31d832332474ce48150f5bae003343319136f336afd1076a289029319e3ea97a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          junit:junit:4.13.2 junit-4.13.2.pom 569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          net.bytebuddy:byte-buddy:1.17.7 byte-buddy-1.17.7.pom ee7fba8569c3bb5c1e91e5812fd9f4a0f31be27e568d5354e1adfd19119f97b3 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          net.bytebuddy:byte-buddy-agent:1.17.7 byte-buddy-agent-1.17.7.pom 814ee42d6b0117f4b8d1eb6b1d62c16db4c0b597d83b3ad8daa5781eb145d7dc central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          net.bytebuddy:byte-buddy-parent:1.17.7 byte-buddy-parent-1.17.7.pom 8a57e20dcce00da71c33ef3e19d9dd858fe9d2042ca2e2bca27871700d52698c central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.apache:apache:15 apache-15.pom 36c2f2f979ac67b450c0cb480e4e9baf6b40f3a681f22ba9692287d1139ad494 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.apache.commons:commons-parent:35 commons-parent-35.pom 7098a1ab8336ecd4c9dc21cbbcac869f82c66f64b8ac4f7988d41b4fcb44e49a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.apache.cordova:framework:14.0.1 framework-14.0.1.aar ec4176f4fc47f4cf1c3202df31cd77f81809dfcdfc22a5d2a3939cab14dbfe4f central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.apache.cordova:framework:14.0.1 framework-14.0.1.module 85e890c40e920522adeedfc2ea14677ebec60963bce1b87dbaf210b488de70d6 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.apache.httpcomponents:httpclient:4.5.6 httpclient-4.5.6.pom 7efc1241e73e7fbb268bfd33242d11ebd3ca07061d7d85f2962dc32a0f0b8855 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.checkerframework:checker-qual:3.33.0 checker-qual-3.33.0.module e8521d75625d41272c767d262a153ac163cc505b66644a2ef705fa8949ffb4e5 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.codehaus.groovy:groovy:3.0.22 groovy-3.0.22.pom 51b731e5cff121efd6d320f4a801cd616869c5bed4e9c0e353b29060b1d2355f central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.codehaus.mojo:animal-sniffer-annotations:1.23 animal-sniffer-annotations-1.23.pom 5610db06b733641acbc7a0c48a80c40069db627bad043f8c7c8d7afb4f6a3d27 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.codehaus.mojo:animal-sniffer-parent:1.23 animal-sniffer-parent-1.23.pom 6b7f054ab86a87f8e2599f35808b0989922e86b6cab13988021cd12640a4b404 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.codehaus.mojo:mojo-parent:74 mojo-parent-74.pom 1472325a16f0b1bdabed21fa4839372964944610294ce2681b2059edc654f2b3 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.hamcrest:hamcrest-core:1.3 hamcrest-core-1.3.pom fde386a7905173a1b103de6ab820727584b50d0e32282e2797787c20a64ffa93 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.hamcrest:hamcrest-library:1.3 hamcrest-library-1.3.pom 1ceb4bfb0f098ae29b935044b2363e11323313fe3ed2055df8b79737d5056277 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.hamcrest:hamcrest-parent:1.3 hamcrest-parent-1.3.pom 6d535f94efb663bdb682c9f27a50335394688009642ba7a9677504bc1be4129b central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains:annotations:13.0 annotations-13.0.pom 965aeb2bedff369819bdde1bf7a0b3b89b8247dd69c88b86375d76163bb8c397 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-reflect:1.8.21 kotlin-reflect-1.8.21.pom 39d78db33222cdbb32b618c7c5223d4457cc19742856d116a85090e4a96f623a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib:1.8.21 kotlin-stdlib-1.8.21.pom fe0cd9e32193e453333fd2b1f577e662fb5abc6907102bb967817bc131280fd7 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib:1.8.22 kotlin-stdlib-1.8.22.pom 596f4a62f3086ad98f0e78b3e257ba5b247cd313bffa9818e509696210e83a37 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib:1.9.0 kotlin-stdlib-1.9.0.pom 37752263f62cc3e3250856e288ee4a73d4102d726a77627034f94806c8c10aca central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib:1.9.21 kotlin-stdlib-1.9.21.module d3019f7f0d71924ce47298c9cc46af0245f75219719b35c5915fbcc7e7a69395 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib:2.0.21 kotlin-stdlib-2.0.21.jar f31cc53f105a7e48c093683bbd5437561d1233920513774b470805641bedbc09 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib:2.0.21 kotlin-stdlib-2.0.21.module 81fd6d181012487ee3246eff4e2bacb64b58c46e5b5aa72971a4ddf1bd1541ed central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-common:1.8.21 kotlin-stdlib-common-1.8.21.pom e19a5577cbcea89728970db5333c8264c8c69ae722eeb79cbf41d5f0b0c9ae65 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-common:1.8.22 kotlin-stdlib-common-1.8.22.pom a72b11df08b5322d7a5e8e620789ee3e4cfef38e86c430e7d113bfa9e54c581e central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-common:1.9.0 kotlin-stdlib-common-1.9.0.pom 3660d36a70feb3abe49f11b90633e41d36273576f071b0e109da9b3a0df082a5 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-common:2.2.0 kotlin-stdlib-common-2.2.0.module 58fc0d664fc3a67e7e6be9fdbeaedbd212dfa3e527f744f861e792cda72c0e47 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.21 kotlin-stdlib-jdk7-1.6.21.pom 011cd28ebb9fde816b0359d5ae10a3674ec0ff2c5310c0412c20efe8ea3da06e central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.0 kotlin-stdlib-jdk7-1.8.0.pom dfa9644a6ae5b898ee475bb1f57e830ba1f770aee6c9c15f8112aa381180184a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.20 kotlin-stdlib-jdk7-1.8.20.pom 3622d106578cddcc0a9ec20f8ce815f7f49ff542f640228d2141fcaf80616b06 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.21 kotlin-stdlib-jdk8-1.6.21.pom 836a1179a08d24914697d2612e03b848a087c80cb4b0ca23f9cfab247f3a75c4 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.7.10 kotlin-stdlib-jdk8-1.7.10.pom 592b5252f018e3dbefeca1a535fd2315dda7cb9e7bde5a06d6b419cf3643d47d central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0 kotlin-stdlib-jdk8-1.8.0.pom 2bb6c7551b97c7ba029f9866582e7aa19d63abfd4cd53da3fc0c462f3ab5fc26 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.20 kotlin-stdlib-jdk8-1.8.20.pom 3a462214a336e995687769531b1e37b0c81d8e10c9949cd5ea7ae1d7803a0232 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:atomicfu:0.22.0 atomicfu-0.22.0.module 5c876ef7e1ee07dd30721c43b46ead8eda23ce2b22260e70f933cbe004e80607 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:atomicfu-jvm:0.22.0 atomicfu-jvm-0.22.0.module 35070f923ce69f87c6f90e5305720e2704409b69a2374492ac45be70075ee49a central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4 kotlinx-coroutines-android-1.6.4.module 68516559e6f84a621b9783cd892a64630ccd7875843588ddb3f0501425e33f15 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1 kotlinx-coroutines-android-1.8.1.jar a134dacf4e6578b29b32e97aa50548d09cb45e3cb3551ce77ac27e55e265d8f5 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1 kotlinx-coroutines-android-1.8.1.module f00af0920cb7dc4611205ff592eec5aa0071bc959b3797026abfe43cf14bfad4 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.6.4 kotlinx-coroutines-bom-1.6.4.pom ab2614855fba66aa8a42514dbe3d5a884315ffe1ed63f5932e710a8006245ce1 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.7.3 kotlinx-coroutines-bom-1.7.3.pom 4e5d1900e6379ef3f5970d04a8f30529adc82f859e8cc107c21ce8149ef666c4 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.1 kotlinx-coroutines-bom-1.8.1.pom 563e4aa29fa8fe09a6e1746d0a5b51308f7c7dedc468dc5a0ca810a485877030 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4 kotlinx-coroutines-core-1.6.4.module a6eed4a1835588e7c84fcd7b0475fce9a7b3444c870ebc797b88ba64ccf4576b central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3 kotlinx-coroutines-core-1.7.3.module 7fb162396594ec28e1b6a4411b457949a7670f5e12019176774e1fd6b9471bbf central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1 kotlinx-coroutines-core-1.8.1.module 08cbaf3325b54e0f8ef8da85e4eb596f7d946f843e5d1600385463f3268a4ef0 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.6.4 kotlinx-coroutines-core-jvm-1.6.4.module 0d94c8a41483e7c2707ebd693e1b1357a84152998ce85550ebbc54ca4321a3a7 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.7.3 kotlinx-coroutines-core-jvm-1.7.3.module 34d6ee99b76ac062b51555b4a70be18349fe5566da79a190614f171c80b6538e central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1 kotlinx-coroutines-core-jvm-1.8.1.jar f3d4f5de1c391bbcc20f3b3435ccbac013521e76b6902d7d59635ec15c1f797e central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1 kotlinx-coroutines-core-jvm-1.8.1.module 09b81c9d11c2deebf133ad87b707927c1f04099cb611ef008c7725b3eb308329 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.json:json:20250517 json-20250517.pom 71a1fb86a2b05537a3cfc1c87db42d036efdbbfc7e9c349b635d21ac1fa876a7 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jspecify:jspecify:1.0.0 jspecify-1.0.0.jar 1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.jspecify:jspecify:1.0.0 jspecify-1.0.0.module d307ca77a54e18ac1ef1aaed4e5bbe014bd2f49f29e1d2f813e47c278283195b central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.junit:junit-bom:5.9.2 junit-bom-5.9.2.module ab137ba5a8e32c9b066bf9126a1c76dd5614b724ba5c0b02549772b5e9f4cf1f central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.junit:junit-bom:5.9.2 junit-bom-5.9.2.pom 2ed07d65845131f5336a86476c9a4056b59d0b58b9815ab3679bb0f36f35f705 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.mockito:mockito-core:5.20.0 mockito-core-5.20.0.pom 9903e20755c0c4887aab9c4f10061fb7f11151d3a9fadd964e9fba427226d135 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.objenesis:objenesis:3.3 objenesis-3.3.pom ba0c40da2669a048b6e24ef7066a471f0fbcbfcc509e6a3e856ca4ddfa614ad3 central ORIGINAL_PIN_NOT_NEW_ADMISSION -
-          org.objenesis:objenesis-parent:3.3 objenesis-parent-3.3.pom 305c384aa2f1e1c7fe53a96da41c3ec35243b97d428d24a8f779818cc10be4ff central ORIGINAL_PIN_NOT_NEW_ADMISSION -""".splitlines():
-              coordinate,artifact,sha256,source,status,size=line.split()
-              row=dict(coordinate=coordinate,artifact=artifact,sha256=sha256,source_preference=source,status=status)
-              if size!='-': row['size']=int(size)
-              rows.append(row)
-          assert len(rows)==111
-          assert hashlib.sha256(json.dumps(rows,separators=(',',':'),sort_keys=True).encode()).hexdigest()=='43acd086a3b3b67ae879d6f578c566f949c939521d8943ace8a7847cd822d1f7'
-          raise SystemExit(0 if acquire(rows,pathlib.Path('android-pinned-cache')) else 1)
+          rows=json.loads("[{\"coordinate\":\"androidx.activity:activity:1.8.0\",\"artifact\":\"activity-1.8.0.aar\",\"sha256\":\"d3a676709dea04f2a8506e2ae85052fff763db526ac7f16b04de50fdd05b0720\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.collection:collection:1.1.0\",\"artifact\":\"collection-1.1.0.jar\",\"sha256\":\"632a0e5407461de774409352940e292a291037724207a787820c77daf7d33b72\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.core:core-ktx:1.13.0\",\"artifact\":\"core-ktx-1.13.0.aar\",\"sha256\":\"59c54e6129e9261c6d810f8eea4a6ee2f4994d8162b1cd9fc88c9c84c92accfc\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.core:core-splashscreen:1.0.1\",\"artifact\":\"core-splashscreen-1.0.1.aar\",\"sha256\":\"25c813ae7795c99dd20628527043f8d0425eb2e826e6c42cb77acbb6c01dde68\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.core:core:1.13.0\",\"artifact\":\"core-1.13.0.aar\",\"sha256\":\"1b96c8eb10c4b40283fdd6e9aa74ffff05fae4f15d54f61ba69d517fcd144695\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.fragment:fragment:1.5.4\",\"artifact\":\"fragment-1.5.4.aar\",\"sha256\":\"bc3c2431dda42e94bb9511c587eae890d276e4aafe393a8da7b00169186dafde\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.profileinstaller:profileinstaller:1.3.1\",\"artifact\":\"profileinstaller-1.3.1.aar\",\"sha256\":\"d0e402ec31f24028a1dc7eb6a0a3f9d9635c1459392cd734396343b73d673948\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.tracing:tracing:1.0.0\",\"artifact\":\"tracing-1.0.0.aar\",\"sha256\":\"07b8b6139665b884a162eccf97891ca50f7f56831233bf25168ae04f7b568612\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"androidx.webkit:webkit:1.12.1\",\"artifact\":\"webkit-1.12.1.aar\",\"sha256\":\"18a0a51ad129e0c8563f031d46c8a7e61169f56ae84e562a0d75686941262111\",\"source_preference\":\"google\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"org.jetbrains.kotlin:kotlin-stdlib-common:1.8.22\",\"artifact\":\"kotlin-stdlib-common-1.8.22.jar\",\"sha256\":\"d0c2365e2437ef70f34586d50f055743f79716bcfe65e4bc7239cdd2669ef7c5\",\"source_preference\":\"central\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.21\",\"artifact\":\"kotlin-stdlib-jdk7-1.6.21.jar\",\"sha256\":\"f1b0634dbb94172038463020bb2dd45ca26849f8ce29d625acb0f1569d11dbee\",\"source_preference\":\"central\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.21\",\"artifact\":\"kotlin-stdlib-jdk8-1.6.21.jar\",\"sha256\":\"dab45489b47736d59fce44b80676f1947a9b6bcab10fd60e878a83bd82a6954c\",\"source_preference\":\"central\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"org.jetbrains.kotlin:kotlin-stdlib:1.8.22\",\"artifact\":\"kotlin-stdlib-1.8.22.jar\",\"sha256\":\"03a5c3965cc37051128e64e46748e394b6bd4c97fa81c6de6fc72bfd44e3421b\",\"source_preference\":\"central\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4\",\"artifact\":\"kotlinx-coroutines-android-1.6.4.jar\",\"sha256\":\"3fdc0eed5bc4b83ee9622774520a2db25470370eacd1581cac1e37704f095b00\",\"source_preference\":\"central\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.6.4\",\"artifact\":\"kotlinx-coroutines-core-jvm-1.6.4.jar\",\"sha256\":\"c24c8bb27bb320c4a93871501a7e5e0c61607638907b197aef675513d4c820be\",\"source_preference\":\"central\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"},{\"coordinate\":\"org.jetbrains:annotations:13.0\",\"artifact\":\"annotations-13.0.jar\",\"sha256\":\"ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478\",\"source_preference\":\"central\",\"status\":\"ORIGINAL_PIN_NOT_NEW_ADMISSION\"}]")
+          assert len(rows)==16 and all(r["status"]=="ORIGINAL_PIN_NOT_NEW_ADMISSION" for r in rows)
+          raise SystemExit(0 if acquire(rows,pathlib.Path("release-lint-pinned-cache")) else 1)
           PY
-      - name: Preserve verified acquisition only
+      - name: Preserve exact pinned bytes and receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: RD-BETA-ANDROID-PINNED-CACHE-RESIDUAL-01
-          path: android-pinned-cache/
+          name: RD-BETA-RELEASE-LINT-PINNED-CACHE-01
+          path: release-lint-pinned-cache/
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
