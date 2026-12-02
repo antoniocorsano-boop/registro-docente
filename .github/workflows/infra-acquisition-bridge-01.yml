@@ -1,0 +1,114 @@
+name: INFRA-ACQUISITION-BRIDGE-01 - Maven delta
+on:
+  push:
+    branches:
+      - infra/acquisition-bridge-01
+    paths:
+      - .github/workflows/infra-acquisition-bridge-01.yml
+permissions: {}
+concurrency:
+  group: infra-acquisition-bridge-01
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.repository == 'antoniocorsano-boop/registro-docente'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Acquire fixed public Maven coordinates into quarantine
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, pathlib, urllib.request, urllib.error, zipfile
+          from xml.etree import ElementTree as ET
+          base = 'https://repo.maven.apache.org/maven2/'
+          targets = {
+              'org.bouncycastle:bcpkix-jdk18on': '1.85',
+              'org.bouncycastle:bcprov-jdk18on': '1.85',
+              'org.bouncycastle:bcutil-jdk18on': '1.85',
+              'org.apache.commons:commons-compress': '1.26.0',
+              'com.google.guava:guava': '33.7.2-jre',
+              'org.jdom:jdom2': '2.0.6.1',
+              'org.bitbucket.b_c:jose4j': '0.9.6',
+              **{'io.netty:' + a: '4.1.137.Final' for a in (
+                  'netty-buffer', 'netty-codec', 'netty-codec-http',
+                  'netty-codec-http2', 'netty-codec-socks', 'netty-common',
+                  'netty-handler', 'netty-handler-proxy', 'netty-resolver',
+                  'netty-transport', 'netty-transport-native-unix-common')},
+          }
+          assert len(targets) == 18
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          root = pathlib.Path('maven-delta-quarantine')
+          root.mkdir(exist_ok=False)
+          rows = []
+          total = 0
+          limit = 48 * 1024 * 1024
+          def fetch(path, cap):
+              with opener.open(base + path, timeout=15) as response:
+                  data = response.read(cap + 1)
+              if not data or len(data) > cap:
+                  raise ValueError('invalid length')
+              return data
+          def optional(path, cap):
+              try:
+                  return fetch(path, cap)
+              except urllib.error.HTTPError as error:
+                  if error.code == 404:
+                      return None
+                  raise
+          for coordinate, version in sorted(targets.items()):
+              group, artifact = coordinate.split(':')
+              prefix = group.replace('.', '/') + '/' + artifact + '/' + version + '/' + artifact + '-' + version
+              for ext in ('pom', 'jar'):
+                  path = prefix + '.' + ext
+                  row = dict(coordinate=coordinate, version=version, path=path, url=base+path, status='NOT_ACQUIRED')
+                  try:
+                      data = fetch(path, min(16 * 1024 * 1024, limit-total))
+                      sha = hashlib.sha256(data).hexdigest()
+                      digest = optional(path+'.sha256', 4096)
+                      if digest is not None and digest.decode('ascii').strip().split()[0].lower() != sha:
+                          raise ValueError('publisher SHA256 mismatch')
+                      if ext == 'jar':
+                          with zipfile.ZipFile(io.BytesIO(data)) as jar:
+                              if not jar.namelist() or sum(i.file_size for i in jar.infolist()) > 128*1024*1024 or jar.testzip() is not None:
+                                  raise ValueError('invalid JAR')
+                      elif ET.fromstring(data).tag.split('}')[-1] != 'project':
+                          raise ValueError('invalid POM')
+                      signature = optional(path+'.asc', 65536)
+                      files = [(path, data)]
+                      if digest is not None: files.append((path+'.sha256', digest))
+                      if signature is not None: files.append((path+'.asc', signature))
+                      size = sum(len(content) for _, content in files)
+                      if total+size > limit: raise ValueError('total size cap')
+                      for name, content in files:
+                          target = root / name
+                          target.parent.mkdir(parents=True, exist_ok=True)
+                          target.write_bytes(content)
+                      total += size
+                      row.update(status='QUARANTINE', sha256=sha, size=len(data), publisher_sha256=digest is not None, signature_acquired=signature is not None, signature_verified=False)
+                  except Exception as error:
+                      row['error'] = str(error)
+                  rows.append(row)
+                  print(row['status'], path, flush=True)
+          (root/'acquisizioni.json').write_text(json.dumps(rows, indent=2)+'\n')
+          with (root/'SHA256SUMS').open('w') as manifest:
+              for file in sorted(root.rglob('*')):
+                  if file.is_file() and file.name != 'SHA256SUMS':
+                      manifest.write(hashlib.sha256(file.read_bytes()).hexdigest()+'  '+str(file.relative_to(root))+'\n')
+          print('Acquired', sum(r['status']=='QUARANTINE' for r in rows), '/', len(rows))
+          if not all(r['status']=='QUARANTINE' for r in rows):
+              raise SystemExit(1)
+          PY
+      - name: Preserve quarantine evidence (not admitted dependencies)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RD-SCA-04-MAVEN-DELTA-QUARANTINE
+          path: maven-delta-quarantine/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
