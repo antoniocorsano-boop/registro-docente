@@ -65,6 +65,35 @@ def capture(directory, mode, source):
     return observations, {'bomFormat':'CycloneDX','specVersion':'1.5','version':1,'components':components}
 
 
+def osv_timestamp(value):
+    # OSV's RFC3339 timestamps include up to nine fractional digits. Parse
+    # explicitly rather than relying on fromisoformat's Python-version-specific
+    # fraction handling. Preserve the final three digits for freshness ordering.
+    need(isinstance(value, str), 'Invalid OSV modified timestamp')
+    match = re.fullmatch(r'([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(Z|[+-][0-9]{2}:[0-9]{2})', value)
+    need(match is not None, 'Invalid OSV modified timestamp')
+    year, month, day, hour, minute, second = map(int, match.groups()[:6])
+    fraction = (match[7] or '').ljust(9, '0')
+    zone = match[8]
+    offset = dt.timedelta(0)
+    if zone != 'Z':
+        hours, minutes = int(zone[1:3]), int(zone[4:6])
+        need(hours < 24 and minutes < 60, 'Invalid OSV timestamp offset')
+        offset = dt.timedelta(hours=hours, minutes=minutes)
+        if zone[0] == '-':
+            offset = -offset
+    instant = dt.datetime(year, month, day, hour, minute, second,
+                          int(fraction[:6]), dt.timezone(offset)).astimezone(dt.timezone.utc)
+    return instant, int(fraction[6:])
+
+
+def osv_isoformat(timestamp):
+    instant, nanos = timestamp
+    if not nanos:
+        return instant.isoformat()
+    return instant.isoformat(timespec='microseconds').removesuffix('+00:00') + f'{nanos:03d}+00:00'
+
+
 def database_info(db, now=None):
     # The source is the official OSV Maven snapshot, not an independent authority.
     # Fail closed on empty, corrupt, truncated or stale snapshots.
@@ -76,12 +105,13 @@ def database_info(db, now=None):
             if name.endswith('.json'):
                 row=json.loads(z.read(name))
                 modified=row['modified']
-                dates.append(dt.datetime.fromisoformat(modified.replace('Z','+00:00')))
+                dates.append(osv_timestamp(modified))
         need(len(dates)>=7275, 'Insufficient OSV Maven records')
         latest=max(dates)
     now=now or dt.datetime.now(dt.timezone.utc)
-    need(dt.timedelta(days=-1)<=now-latest<=dt.timedelta(days=7), 'OSV Maven database stale or future-dated')
-    return {'sha256':contract.digest(db),'records':len(dates),'newest_modified':latest.isoformat(),'source':'https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip'}
+    need(now.tzinfo is not None and now.utcoffset() is not None, 'Invalid OSV freshness reference time')
+    need((now-dt.timedelta(days=7), 0)<=latest<=(now+dt.timedelta(days=1), 0), 'OSV Maven database stale or future-dated')
+    return {'sha256':contract.digest(db),'records':len(dates),'newest_modified':osv_isoformat(latest),'source':'https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip'}
 
 
 def scan(scanner, cache, bom, output):

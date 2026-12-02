@@ -148,11 +148,26 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                   # PROPOSAL ONLY: adopt this exact two-file delta only after
                   # explicit admission of the three additional metadata pins.
                   # The independent governance policy must pin this verifier.
-                  check_delta "$rdsca35" "$CANDIDATE_SHA" \
+                  # RD-SCA-38: exact parser-only successor of RD-SCA-37.
+                  # Preserve its authorized metadata, parent and full tree.
+                  rdsca37=ea1bccf0ae1d3cbd8d1ccac458bc48e315b45d0e
+                  rdsca37_head="$CANDIDATE_SHA"
+                  if test "$CANDIDATE_SHA" != "$rdsca37" &&
+                     git merge-base --is-ancestor "$rdsca37" "$CANDIDATE_SHA"; then
+                    test "$(git rev-parse "$rdsca37^{tree}")" = fbdd24864295dc9c819f349c03188c8c4fdc3941
+                    check_delta "$rdsca37" "$CANDIDATE_SHA" \
+                      scripts/diagnostics/android-r3-admission.sh \
+                      mobile/android-probe/verify-lint-inventory.py \
+                      mobile/android-probe/test_lint_inventory.py
+                    rdsca38_delta=$(git ls-tree "$CANDIDATE_SHA" -- mobile/android-probe/verify-lint-inventory.py mobile/android-probe/test_lint_inventory.py | sha256sum)
+                    test "${rdsca38_delta%% *}" = 57202c8d715e20d7da5e4484b416c78d9c501c7629ddcfbb194c351688a9dbf4
+                    rdsca37_head="$rdsca37"
+                  fi
+                  check_delta "$rdsca35" "$rdsca37_head" \
                     scripts/diagnostics/android-r3-admission.sh \
                     mobile/android-probe/verification-metadata.xml
-                  test "$(git ls-tree "$CANDIDATE_SHA" -- mobile/android-probe/verification-metadata.xml | cut -d ' ' -f 1)" = 100644
-                  rdsca_metadata=$(git show "$CANDIDATE_SHA:mobile/android-probe/verification-metadata.xml" | sha256sum)
+                  test "$(git ls-tree "$rdsca37_head" -- mobile/android-probe/verification-metadata.xml | cut -d ' ' -f 1)" = 100644
+                  rdsca_metadata=$(git show "$rdsca37_head:mobile/android-probe/verification-metadata.xml" | sha256sum)
                   test "${rdsca_metadata%% *}" = 54a120f07ddab6b6f40c480e002634e3aff053d804e2833982e534418e6aeb18
                   obs65_head="$obs65"
                 fi

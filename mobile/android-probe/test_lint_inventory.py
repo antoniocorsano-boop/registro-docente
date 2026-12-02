@@ -1,4 +1,6 @@
 import copy
+import datetime as dt
+import zipfile
 import json
 import tempfile
 import unittest
@@ -78,6 +80,64 @@ class LintInventory(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/'db.zip';p.write_bytes(b'bad')
             with self.assertRaises(Exception):v.database_info(p)
+
+    def test_timestamp_exact_runner_failure(self):
+        value='2026-09-10T03:50:27.862232307Z'
+        self.assertEqual(v.osv_timestamp(value),(dt.datetime(2026,9,10,3,50,27,862232,tzinfo=dt.timezone.utc),307))
+        self.assertEqual(v.osv_isoformat(v.osv_timestamp(value)),value[:-1]+'+00:00')
+
+    def test_timestamp_all_fraction_precisions(self):
+        for n in range(10):
+            with self.subTest(digits=n):
+                fraction='123456789'[:n]
+                value='2026-12-01T17:45:07'+('.'+fraction if n else '')+'Z'
+                ns=(fraction or '0').ljust(9,'0')
+                self.assertEqual(v.osv_timestamp(value),(dt.datetime(2026,12,1,17,45,7,int(ns[:6]),tzinfo=dt.timezone.utc),int(ns[6:])))
+
+    def test_timestamp_offset_and_ordering(self):
+        self.assertEqual(v.osv_timestamp('2026-12-01T18:45:07.000000001+01:00'),v.osv_timestamp('2026-12-01T17:45:07.000000001Z'))
+        self.assertEqual(v.osv_timestamp('2026-12-01T16:15:07.000000001-01:30'),v.osv_timestamp('2026-12-01T17:45:07.000000001Z'))
+        self.assertLess(v.osv_timestamp('2026-12-01T17:45:07.000000001Z'),v.osv_timestamp('2026-12-01T17:45:07.000000002Z'))
+
+    def test_timestamp_invalid(self):
+        for value in (None, 42, '2026-12-01', '2026-12-01T17:45:07', '2026-12-01T17:45:07.Z', '2026-12-01T17:45:07.1234567890Z', '2026-12-01T17:45:07+00:60', '2026-12-01T17:45:07+24:00', '2026-02-30T00:00:00Z', '2026-12-01T17:45:60Z', '2026-12-01T17:45:07Z\n', '2026-12-01 17:45:07Z'):
+            with self.subTest(value=value), self.assertRaises((ValueError, OverflowError)):
+                v.osv_timestamp(value)
+
+    def database_fixture(self, latest, *, count=7275, duplicate=False):
+        # Synthetic database: test the actual archive/freshness gate, not OSV findings.
+        with tempfile.TemporaryDirectory() as td:
+            db=Path(td)/'db.zip'
+            with zipfile.ZipFile(db,'w') as z:
+                for i in range(count):
+                    name='record-0.json' if duplicate and i==count-1 else f'record-{i}.json'
+                    z.writestr(name,json.dumps({'modified': latest if i==count-1 else '2026-01-01T00:00:00Z'}))
+            return v.database_info(db,dt.datetime(2026,12,2,tzinfo=dt.timezone.utc))
+
+    def test_database_freshness_exact_boundaries(self):
+        for value in ('2026-11-25T00:00:00Z','2026-12-03T00:00:00Z','2026-12-01T17:45:07.501432724Z'):
+            with self.subTest(value=value):
+                result=self.database_fixture(value)
+                self.assertEqual(result['records'],7275)
+                self.assertEqual(v.osv_timestamp(result['newest_modified']),v.osv_timestamp(value))
+
+    def test_database_stale_and_future_one_nanosecond(self):
+        for value in ('2026-11-24T23:59:59.999999999Z','2026-12-03T00:00:00.000000001Z'):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError,'stale or future-dated'):
+                self.database_fixture(value)
+
+    def test_database_incomplete_or_duplicate(self):
+        with self.assertRaisesRegex(ValueError,'Incomplete or corrupt'):
+            self.database_fixture('2026-12-01T00:00:00Z',count=7274)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore',UserWarning)
+            with self.assertRaisesRegex(ValueError,'Incomplete or corrupt'):
+                self.database_fixture('2026-12-01T00:00:00Z',duplicate=True)
+
+    def test_database_invalid_record(self):
+        with self.assertRaisesRegex(ValueError,'Invalid OSV modified timestamp'):
+            self.database_fixture('2026-12-01T00:00:00')
 
     def test_scanner_nonzero_and_empty_report(self):
         # Simulated scanner result tests: actual binary is independently run in local qualification.
