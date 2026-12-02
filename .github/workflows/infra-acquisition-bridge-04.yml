@@ -1,0 +1,118 @@
+name: INFRA-ACQUISITION-BRIDGE-04 - Final transitive correction
+on:
+  push:
+    branches:
+      - infra/acquisition-bridge-01
+    paths:
+      - .github/workflows/infra-acquisition-bridge-04.yml
+permissions: {}
+concurrency:
+  group: infra-acquisition-bridge-04
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.repository == 'antoniocorsano-boop/registro-docente'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Acquire fixed transitive coordinates and explicit inherited metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re,urllib.request,urllib.error,collections,subprocess
+          from xml.etree import ElementTree as ET
+          root=pathlib.Path('transitive-quarantine'); root.mkdir(exist_ok=False)
+          bases={'central':'https://repo.maven.apache.org/maven2/','google':'https://dl.google.com/dl/android/maven2/'}
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          rows=[]; total=0; unresolved=[]; signers=set()
+          def fetch(url,rel,optional=False):
+              global total
+              row={'url':url,'path':rel,'status':'ERROR'}
+              try:
+                  with opener.open(url,timeout=12) as r: data=r.read(8*1024*1024+1)
+                  if not data or len(data)>8*1024*1024 or total+len(data)>32*1024*1024: raise ValueError('size cap')
+                  p=root/rel; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(data);total+=len(data)
+                  row.update(status='QUARANTINE',sha256=hashlib.sha256(data).hexdigest(),size=len(data))
+              except urllib.error.HTTPError as e:
+                  row.update(status='ABSENT' if optional and e.code==404 else 'ERROR',error=str(e));data=None
+              except Exception as e:
+                  row.update(error=str(e));data=None
+              rows.append(row); print(row['status'],rel,flush=True)
+              return data
+          def stem(c):
+              g,a,v=c
+              if not all(re.fullmatch(r'[A-Za-z0-9_.+-]+',x or '') and '..' not in x for x in c): raise ValueError('invalid coordinate')
+              return g.replace('.','/')+'/'+a+'/'+v+'/'+a+'-'+v
+          targets=[
+            ('central',('org.apache.commons','commons-lang3','3.18.0')),
+            ('google',('com.google.android.gms','strict-version-matcher-plugin','1.2.4')),
+          ]
+          queue=collections.deque((repo,c,True) for repo,c in targets)
+          seen=set()
+          ns={'m':'http://maven.apache.org/POM/4.0.0'}
+          def val(node,k): return node.findtext('m:'+k,namespaces=ns)
+          def resolve(value,props):
+              if value is None: return ''
+              for _ in range(8):
+                  updated=re.sub(r'\$\{([^}]+)\}',lambda m:props.get(m.group(1),m.group(0)),value)
+                  if updated==value: break
+                  value=updated
+              return value
+          def acquire(repo,path,optional=False):
+              rel='maven/'+repo+'/'+path
+              data=fetch(bases[repo]+path,rel,optional)
+              if not data: return None
+              digest=fetch(bases[repo]+path+'.sha256',rel+'.sha256',True)
+              if digest is not None and digest.decode('ascii').strip().split()[0].lower()!=hashlib.sha256(data).hexdigest():
+                  unresolved.append({'path':path,'error':'publisher digest mismatch'})
+              signature=fetch(bases[repo]+path+'.asc',rel+'.asc',True)
+              if signature:
+                  p=subprocess.run(['gpg','--batch','--no-options','--list-packets',str(root/(rel+'.asc'))],capture_output=True,text=True,timeout=10)
+                  for match in re.findall(r'issuer fpr v[0-9]+ ([A-Fa-f0-9]{40,64})',p.stdout): signers.add(match.upper())
+              return data
+          while queue and len(seen)<24:
+              repo,c,binary=queue.popleft()
+              if (repo,c) in seen: continue
+              seen.add((repo,c));path=stem(c)
+              data=acquire(repo,path+'.pom')
+              if binary:
+                  acquire(repo,path+'.jar'); acquire(repo,path+'.module',True)
+              if not data: continue
+              try:
+                  node=ET.fromstring(data)
+                  if node.tag.split('}')[-1]!='project': raise ValueError('not POM')
+                  props={'project.groupId':c[0],'project.artifactId':c[1],'project.version':c[2],'pom.version':c[2]}
+                  prop=node.find('m:properties',ns)
+                  if prop is not None: props.update({x.tag.split('}')[-1]:x.text or '' for x in prop})
+                  refs=[]
+                  par=node.find('m:parent',ns)
+                  if par is not None: refs.append(par)
+                  for d in node.findall('m:dependencyManagement/m:dependencies/m:dependency',ns):
+                      if val(d,'scope')=='import' and val(d,'type')=='pom': refs.append(d)
+                  for d in refs:
+                      v=tuple(resolve(val(d,k),props) for k in ('groupId','artifactId','version'))
+                      try: stem(v);queue.append((repo,v,False))
+                      except ValueError: unresolved.append({'parent':c,'reference':v})
+              except Exception as e: unresolved.append({'parent':c,'error':str(e)})
+          signers.update(('41CD49B4EF5876F9E9F691DABAC30622339994C4','44FBDBBC1A00FE414F1C1873586654072EAD6677'))
+          for key in sorted(signers)[:16]:
+              fetch('https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x'+key,'public-keys/candidate-'+key+'.asc',True)
+          (root/'acquisizioni.json').write_text(json.dumps({'files':rows,'coordinates':[[r,*c] for r,c in sorted(seen)],'unresolved_references':unresolved,'queue_remaining':[list(x) for x in queue],'candidate_signers':sorted(signers),'trust':'NOT ESTABLISHED'},indent=2)+'\n')
+          with (root/'SHA256SUMS').open('w') as f:
+              for p in sorted(root.rglob('*')):
+                  if p.is_file() and p.name!='SHA256SUMS': f.write(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+str(p.relative_to(root))+'\n')
+          if any(r['status']=='ERROR' for r in rows if r['path'].endswith(('.pom','.jar'))) or any('error' in x for x in unresolved): raise SystemExit(1)
+          print('Acquisition only; no dependency execution, no key trust granted.')
+          PY
+      - name: Preserve quarantine
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RD-SCA-05-CORRECTION-QUARANTINE
+          path: transitive-quarantine/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
