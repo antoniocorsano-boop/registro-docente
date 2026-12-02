@@ -1,0 +1,140 @@
+name: INFRA-ACQUISITION-BRIDGE-05 - Independent source corroboration
+on:
+  push:
+    branches:
+      - infra/acquisition-bridge-01
+    paths:
+      - .github/workflows/infra-acquisition-bridge-05.yml
+permissions: {}
+concurrency:
+  group: infra-acquisition-bridge-05
+  cancel-in-progress: false
+jobs:
+  verify-source:
+    if: github.repository == 'antoniocorsano-boop/registro-docente'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Corroborate public artifacts without executing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib,urllib.request,urllib.error,concurrent.futures,base64,re
+          root=pathlib.Path('source-evidence');root.mkdir()
+          targets="""androidx.databinding:databinding-common:8.13.2 jar,pom
+          androidx.databinding:databinding-compiler-common:8.13.2 jar,pom
+          com.android.databinding:baseLibrary:8.13.2 jar,pom
+          com.android.tools.analytics-library:crash:31.13.2 jar,pom
+          com.android.tools.analytics-library:protos:31.13.2 jar,pom
+          com.android.tools.analytics-library:shared:31.13.2 jar,pom
+          com.android.tools.analytics-library:tracker:31.13.2 jar,pom
+          com.android.tools.build:aapt2-proto:8.13.2-14304508 jar,module
+          com.android.tools.build:aaptcompiler:8.13.2 jar,module
+          com.android.tools.build:apksig:8.13.2 jar,pom
+          com.android.tools.build:apkzlib:8.13.2 jar,pom
+          com.android.tools.build:builder-model:8.13.2 jar,module
+          com.android.tools.build:builder-test-api:8.13.2 jar,module
+          com.android.tools.build:builder:8.13.2 jar,module
+          com.android.tools.build:gradle-api:8.13.2 jar,module
+          com.android.tools.build:gradle-common-api:8.13.2 jar,module
+          com.android.tools.build:gradle-settings-api:8.13.2 jar,module
+          com.android.tools.build:gradle:8.13.2 jar,module
+          com.android.tools.build:manifest-merger:31.13.2 jar,module
+          com.android.tools.ddms:ddmlib:31.13.2 jar,pom
+          com.android.tools.layoutlib:layoutlib-api:31.13.2 jar,pom
+          com.android.tools.lint:lint-model:31.13.2 jar,pom
+          com.android.tools.lint:lint-typedef-remover:31.13.2 jar,pom
+          com.android.tools.utp:android-device-provider-ddmlib-proto:31.13.2 jar,pom
+          com.android.tools.utp:android-device-provider-profile-proto:31.13.2 jar,pom
+          com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.13.2 jar,pom
+          com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.13.2 jar,pom
+          com.android.tools.utp:android-test-plugin-host-coverage-proto:31.13.2 jar,pom
+          com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.13.2 jar,pom
+          com.android.tools.utp:android-test-plugin-host-logcat-proto:31.13.2 jar,pom
+          com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.13.2 jar,pom
+          com.android.tools:annotations:31.13.2 jar,pom
+          com.android.tools:common:31.13.2 jar,pom
+          com.android.tools:dvlib:31.13.2 jar,pom
+          com.android.tools:repository:31.13.2 jar,pom
+          com.android.tools:sdk-common:31.13.2 jar,pom
+          com.android.tools:sdklib:31.13.2 jar,pom
+          com.android:signflinger:8.13.2 jar,pom
+          com.android:zipflinger:8.13.2 jar,pom"""
+          tasks=[]
+          for line in targets.splitlines():
+              coord,exts=line.split()
+              g,a,v=coord.split(':')
+              for ext in exts.split(','):
+                  tasks.append((coord,a+'-'+v+'.'+ext,'https://dl.google.com/dl/android/maven2/'+g.replace('.','/')+'/'+a+'/'+v+'/'+a+'-'+v+'.'+ext))
+          assert len(tasks)==78
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          def get(url,cap):
+              with urllib.request.build_opener(NoRedirect()).open(url,timeout=25) as r:
+                  data=r.read(cap+1)
+                  if not data or len(data)>cap: raise ValueError('size cap')
+                  return data,{k:r.headers.get(k) for k in ('Date','Last-Modified','ETag','Content-Length')}
+          def inspect(t):
+              coord,artifact,url=t
+              row=dict(coordinate=coord,artifact=artifact,url=url)
+              try:
+                  data,h=get(url,96*1024*1024)
+                  row.update(status='FETCHED',size=len(data),sha256=hashlib.sha256(data).hexdigest(),sha1=hashlib.sha1(data).hexdigest(),headers=h)
+                  for alg in ('sha256','sha1'):
+                      try:
+                          b,_=get(url+'.'+alg,4096)
+                          expected=b.decode('ascii').strip().split()[0].lower()
+                          row[alg+'_published']=expected
+                          row[alg+'_published_match']=expected==row[alg]
+                      except Exception as e:row[alg+'_published_error']=str(e)
+              except Exception as e:row.update(status='ERROR',error=str(e))
+              return row
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              result=list(pool.map(inspect,tasks))
+          (root/'google-corroboration.json').write_text(json.dumps(result,indent=2)+'\n')
+          upstream='https://android.googlesource.com/platform/frameworks/support/'
+          refs={}
+          try:
+              b,h=get(upstream+'+/HEAD?format=JSON',1024*1024)
+              meta=json.loads(b.decode().split('\n',1)[1])
+              sha=meta.get('commit')
+              if not isinstance(sha,str) or not re.fullmatch('[a-f0-9]{40}',sha):raise ValueError('missing commit')
+              refs['androidx_commit']=sha
+              url=upstream+'+/'+sha+'/gradle/verification-metadata.xml?format=TEXT'
+              b,_=get(url,12*1024*1024)
+              raw=base64.b64decode(b)
+              (root/'androidx-verification-metadata.xml').write_bytes(raw)
+              refs.update(androidx_url=url,androidx_sha256=hashlib.sha256(raw).hexdigest())
+          except Exception as e:refs['androidx_error']=str(e)
+          for fpr in ('78DF98EF7F95578FD545B9A159A7C2A1BD98C013','3051D45031E13516A6E8FAFF280D66A55F5316C5'):
+              for label,url in [('ubuntu','https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x'+fpr),('openpgp','https://keys.openpgp.org/vks/v1/by-fingerprint/'+fpr)]:
+                  try:
+                      b,_=get(url,2*1024*1024)
+                      (root/(label+'-'+fpr+'.asc')).write_bytes(b)
+                      refs[label+'-'+fpr]={'url':url,'sha256':hashlib.sha256(b).hexdigest()}
+                  except Exception as e:refs[label+'-'+fpr]={'url':url,'error':str(e)}
+          for group,artifact,version in [('org.jdom','jdom2','2.0.6.1'),('org.bitbucket.b_c','jose4j','0.9.6')]:
+              url='https://repo.maven.apache.org/maven2/'+group.replace('.','/')+'/'+artifact+'/'+version+'/'+artifact+'-'+version+'.pom'
+              try:
+                  b,h=get(url,1024*1024)
+                  (root/(artifact+'-publisher.pom')).write_bytes(b)
+                  refs[artifact]={'url':url,'headers':h,'sha256':hashlib.sha256(b).hexdigest()}
+              except Exception as e:refs[artifact]={'url':url,'error':str(e)}
+          (root/'reference-sources.json').write_text(json.dumps(refs,indent=2)+'\n')
+          with (root/'SHA256SUMS').open('w') as f:
+              for p in sorted(root.iterdir()):
+                  if p.name!='SHA256SUMS':f.write(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n')
+          print('Google responses',sum(r['status']=='FETCHED' for r in result),'/',len(result))
+          print('Corroboration only: no admission, no execution of dependencies')
+          if any(r['status']!='FETCHED' or any(v is False for k,v in r.items() if k.endswith('_published_match')) for r in result):raise SystemExit(1)
+          PY
+      - name: Preserve source evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RD-SCA-06-SOURCE-CORROBORATION
+          path: source-evidence/
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
