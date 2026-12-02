@@ -1,0 +1,115 @@
+name: INFRA-ACQUISITION-BRIDGE-02 - Maven metadata and public verification material
+on:
+  push:
+    branches:
+      - infra/acquisition-bridge-01
+    paths:
+      - .github/workflows/infra-acquisition-bridge-02.yml
+permissions: {}
+concurrency:
+  group: infra-acquisition-bridge-02
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.repository == 'antoniocorsano-boop/registro-docente'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Acquire missing metadata and candidate public keys into quarantine
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re,urllib.request,urllib.error,collections
+          from xml.etree import ElementTree as ET
+          root=pathlib.Path('metadata-quarantine'); root.mkdir(exist_ok=False)
+          base='https://repo.maven.apache.org/maven2/'
+          rows=[]; total=0
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def fetch(url,rel,optional=False):
+              global total
+              row={'url':url,'path':rel,'status':'NOT_ACQUIRED'}
+              try:
+                  with opener.open(url,timeout=12) as r: data=r.read(8*1024*1024+1)
+                  if not data or len(data)>8*1024*1024 or total+len(data)>32*1024*1024: raise ValueError('size cap')
+                  p=root/rel; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(data);total+=len(data)
+                  row.update(status='QUARANTINE',sha256=hashlib.sha256(data).hexdigest(),size=len(data))
+              except urllib.error.HTTPError as e:
+                  row.update(status='ABSENT' if optional and e.code==404 else 'ERROR',error=str(e));data=None
+              except Exception as e:
+                  row.update(status='ERROR',error=str(e));data=None
+              rows.append(row); print(row['status'],rel,flush=True)
+              return data
+          def stem(c):
+              g,a,v=c
+              if not all(re.fullmatch(r'[A-Za-z0-9_.+-]+',x or '') and '..' not in x for x in c): raise ValueError('invalid coordinate')
+              return g.replace('.','/')+'/'+a+'/'+v+'/'+a+'-'+v
+          targets=[
+          ('com.google.guava','guava','33.7.2-jre'),
+          ('org.apache.commons','commons-compress','1.26.0'),
+          ('org.bitbucket.b_c','jose4j','0.9.6'),
+          ('org.jdom','jdom2','2.0.6.1'),
+          *[('org.bouncycastle',a,'1.85') for a in ('bcpkix-jdk18on','bcprov-jdk18on','bcutil-jdk18on')],
+          *[('io.netty',a,'4.1.137.Final') for a in ('netty-buffer','netty-codec','netty-codec-http','netty-codec-http2','netty-codec-socks','netty-common','netty-handler','netty-handler-proxy','netty-resolver','netty-transport','netty-transport-native-unix-common')]]
+          queue=collections.deque([('com.google.guava','guava-parent','33.7.2-jre'),('io.netty','netty-parent','4.1.137.Final'),('org.apache.commons','commons-parent','66')])
+          seen=set(); unresolved=[]
+          ns={'m':'http://maven.apache.org/POM/4.0.0'}
+          def val(node,k): return node.findtext('m:'+k,namespaces=ns)
+          def resolve(value,props):
+              if value is None: return ''
+              for _ in range(8):
+                  updated=re.sub(r'\$\{([^}]+)\}',lambda m:props.get(m.group(1),m.group(0)),value)
+                  if updated==value: break
+                  value=updated
+              return value
+          while queue and len(seen)<32:
+              c=queue.popleft()
+              if c in seen: continue
+              seen.add(c); path=stem(c)+'.pom';data=fetch(base+path,'maven/'+path)
+              if not data: continue
+              for ext in ('.sha256','.asc'): fetch(base+path+ext,'maven/'+path+ext,True)
+              try:
+                  node=ET.fromstring(data)
+                  if node.tag.split('}')[-1]!='project': raise ValueError('not POM')
+                  props={'project.groupId':c[0],'project.artifactId':c[1],'project.version':c[2],'pom.version':c[2]}
+                  prop=node.find('m:properties',ns)
+                  if prop is not None: props.update({x.tag.split('}')[-1]:x.text or '' for x in prop})
+                  candidates=[]
+                  par=node.find('m:parent',ns)
+                  if par is not None: candidates.append(par)
+                  for d in node.findall('m:dependencyManagement/m:dependencies/m:dependency',ns):
+                      if val(d,'scope')=='import' and val(d,'type')=='pom': candidates.append(d)
+                  for d in candidates:
+                      v=tuple(resolve(val(d,k),props) for k in ('groupId','artifactId','version'))
+                      try: stem(v);queue.append(v)
+                      except ValueError: unresolved.append({'parent':c,'reference':v})
+              except Exception as e: unresolved.append({'parent':c,'error':str(e)})
+          for c in targets:
+              path=stem(c)+'.module'
+              if fetch(base+path,'maven/'+path,True):
+                  for ext in ('.sha256','.asc'): fetch(base+path+ext,'maven/'+path+ext,True)
+          refs={
+            'bc-publisher.asc':'https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc',
+            'apache-publisher.KEYS':'https://downloads.apache.org/commons/KEYS',
+            'google-trust-reference.txt':'https://android.googlesource.com/platform/frameworks/support/+/HEAD/gradle/verification-metadata.xml?format=TEXT',
+          }
+          for filename,url in refs.items(): fetch(url,'public-keys/'+filename,True)
+          for key in ('BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE','F3D1600878E85A3D','2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB','3051D45031E13516A6E8FAFF280D66A55F5316C5','7B121B76A7ED6CE6E60AD51784E913A8E3A748C0','78DF98EF7F95578FD545B9A159A7C2A1BD98C013'):
+              fetch('https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x'+key,'public-keys/candidate-'+key+'.asc',True)
+          (root/'acquisizioni.json').write_text(json.dumps({'files':rows,'parents_attempted':[list(c) for c in sorted(seen)],'unresolved_references':unresolved,'queue_remaining':[list(c) for c in queue],'trust':'NOT ESTABLISHED'},indent=2)+'\n')
+          with (root/'SHA256SUMS').open('w') as f:
+              for p in sorted(root.rglob('*')):
+                  if p.is_file() and p.name!='SHA256SUMS': f.write(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+str(p.relative_to(root))+'\n')
+          print('Acquisition only; no dependency execution, no key trust granted.')
+          PY
+      - name: Preserve quarantine
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RD-SCA-04-METADATA-KEYS-QUARANTINE
+          path: metadata-quarantine/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
