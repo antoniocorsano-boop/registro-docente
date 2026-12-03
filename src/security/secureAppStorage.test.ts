@@ -9,13 +9,12 @@ import {
 } from './secureAppStorage';
 import { SecureVault } from './secureVault';
 import type { VaultStore } from './vaultStore';
+import { SyntheticVaultLifecycle } from './syntheticVaultLifecycle.test-helper';
 import type { UdaRecord } from '../types';
 import type { LibraryStateV1 } from '../library/types';
 import type { EncryptedVaultRecord, VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
-class MemoryVaultStore implements VaultStore {
-  private metadata: VaultMetadataV1 | null = null;
-  private readonly records = new Map<VaultRecordKey, EncryptedVaultRecord>();
+class MemoryVaultStore extends SyntheticVaultLifecycle implements VaultStore {
   readonly batchKeys: VaultRecordKey[][] = [];
   rejectNextBatch = false;
 
@@ -23,7 +22,8 @@ class MemoryVaultStore implements VaultStore {
   async putMetadata(metadata: VaultMetadataV1): Promise<void> { this.metadata = metadata; }
   async getRecord(key: VaultRecordKey): Promise<EncryptedVaultRecord | null> { return this.records.get(key) ?? null; }
   async putRecord(record: EncryptedVaultRecord): Promise<void> { this.records.set(record.recordKey as VaultRecordKey, record); }
-  async putRecords(records: EncryptedVaultRecord[]): Promise<void> {
+  async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
+    assertAuthorized?.();
     this.batchKeys.push(records.map(record => record.recordKey as VaultRecordKey));
     if (this.rejectNextBatch) {
       this.rejectNextBatch = false;
@@ -31,7 +31,7 @@ class MemoryVaultStore implements VaultStore {
     }
     records.forEach(record => this.records.set(record.recordKey as VaultRecordKey, record));
   }
-  async deleteRecord(key: VaultRecordKey): Promise<void> { this.records.delete(key); }
+  async deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void): Promise<void> { assertAuthorized?.(); this.records.delete(key); }
   async listRecordKeys(): Promise<VaultRecordKey[]> { return [...this.records.keys()]; }
   async clearAll(): Promise<void> { this.metadata = null; this.records.clear(); }
 }
@@ -354,4 +354,18 @@ test('BETA-1 factory reset deletes all ten records and permits a clean new profe
   await expect(vault.unlock('old-password')).rejects.toThrow();
   await vault.unlock('new-password');
   expect(await new SecureAppStorage(vault).loadSnapshot()).toEqual(createInitialArchiveSnapshot(setup));
+});
+
+// OBS-49: explicit lifecycle guard of the synthetic store, not production admission.
+test('OBS-49 refuses non-ACTIVE metadata replacement', async () => {
+  const store = new MemoryVaultStore();
+  const vault = new SecureVault(store);
+  await vault.initializeActive('synthetic-obs49');
+  const m = structuredClone((await store.getMetadata())!);
+  await expect(store.replaceActiveMetadata(m, {...m, state:'STAGING'}, () => {})).rejects.toThrow();
+  expect(await store.getMetadata()).toEqual(m);
+  await store.putMetadata({...m, state:'STAGING'});
+  const staged = structuredClone((await store.getMetadata())!);
+  await expect(store.replaceActiveMetadata(staged, m, () => {})).rejects.toThrow();
+  expect(await store.getMetadata()).toEqual(staged);
 });

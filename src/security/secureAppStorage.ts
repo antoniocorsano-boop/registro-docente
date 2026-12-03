@@ -27,6 +27,7 @@ export type VaultGateState =
   | 'SETUP_REQUIRED'
   | 'MIGRATION_REQUIRED'
   | 'LOCKED'
+  | 'RECOVERY_REQUIRED'
   | 'MIGRATING'
   | 'READY'
   | 'ERROR';
@@ -36,13 +37,18 @@ export interface VaultBootstrapInput {
   hasLegacyData: boolean;
   indexedDbAvailable: boolean;
   webCryptoAvailable: boolean;
+  /** Positive local evidence only; absence is never proof that no archive existed. */
+  archivePreviouslyEstablished?: boolean;
+  /** Outcome of a separate, read-only physical inventory; never authorizes writes. */
+  physicalArchiveStatus?: 'absent' | 'complete' | 'incomplete' | 'unverifiable';
 }
 
 export interface BackupVerificationEvidence {
   readonly bytes: number;
   readonly sha256: string;
   readonly source: 'android-readback' | 'web-readback';
-  readonly payloadVersion: 6;
+  /** 6: historical archive; 7: validated assessment evidence archive. */
+  readonly payloadVersion: 6 | 7;
   readonly checkpointAt: string;
 }
 
@@ -128,8 +134,26 @@ function requireCompleteSnapshot(snapshot: SecureAppSnapshot): CanonicalComplete
   return snapshot as CanonicalCompleteSecureAppSnapshot;
 }
 
+export async function verifyStagingSnapshot(values: Record<string, unknown>): Promise<void> {
+  const snapshot = requireCompleteSnapshot(values as unknown as SecureAppSnapshot);
+  assertNoUnsupportedDocumentHistory(snapshot);
+  if (!Array.isArray(snapshot.appData?.classes) || !Array.isArray(snapshot.udas) || !Array.isArray(snapshot.submissions) || !snapshot.settings || typeof snapshot.settings !== 'object' || !snapshot.customTests || typeof snapshot.customTests !== 'object' || !isCopilotStateV1(snapshot.copilotState)) throw new Error('Contenuto archivio non verificabile.');
+  await assertCouncilSnapshotIntegrity(snapshot.appData);
+  const canonical = canonicalizeCompleteSnapshot(snapshot);
+  if (!snapshotEquals(canonical, Object.fromEntries(SNAPSHOT_KEYS.map(k => [k,snapshot[k]])) as unknown as SecureAppSnapshot)) throw new Error('Contenuto archivio non canonico.');
+}
+
 export function decideVaultBootstrap(input: VaultBootstrapInput): VaultGateState {
   if (!input.indexedDbAvailable || !input.webCryptoAvailable) {
+    return 'ERROR';
+  }
+
+  // Classification is not authentication or authorization to create storage.
+  // In particular, a lost metadata record must never turn an established
+  // professional archive into a supposedly fresh installation.
+  if (input.physicalArchiveStatus === 'incomplete' ||
+      input.physicalArchiveStatus === 'unverifiable' ||
+      (input.archivePreviouslyEstablished === true && input.metadataState !== 'ACTIVE')) {
     return 'ERROR';
   }
 

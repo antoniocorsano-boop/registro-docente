@@ -12,7 +12,7 @@ describe('MOBILE-01/UX-QA-03 Android visual review guard', () => {
     expect(css).toContain('calc(1.25rem + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))');
     expect(css).toContain('var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))');
     const native = await load('mobile/android-probe/package.json');
-    expect(JSON.parse(native).dependencies['@capacitor/core']).toBe('8.6.0');
+    expect(JSON.parse(native).dependencies['@capacitor/core']).toBe('8.6.3');
     const browser = await load('tests/browser/header-01-navbar-integration.spec.cjs');
     expect(browser).toContain("setProperty('--safe-area-inset-top', '32px')");
     expect(browser).toContain('MOBILE-01 Android status bar:');

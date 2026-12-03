@@ -253,58 +253,79 @@ test('UXT-C strong competency profile stays relative while below-threshold evide
   await context.close();
 });
 
-test('UXT-D active UDA without formal evidence stays watch while an ended gap is critical — desktop 1280x900', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const page = await context.newPage();
-  const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error instanceof Error ? error.message : String(error)));
+// The school-month transition is part of the contract, not the runner's calendar.
+for (const scenario of [
+  {
+    name: 'active UDA without formal evidence stays watch while an ended gap is critical',
+    date: '2026-11-01T12:00:00+01:00',
+    status: 'DA MONITORARE',
+    otherStatus: 'IN SCADENZA',
+    nextStep: 'Prossimo passo: Monitora la copertura e collega evidenze coerenti man mano che emergono.',
+  },
+  {
+    name: 'UDA in its final month is due while an ended gap is critical',
+    date: '2026-12-01T12:00:00+01:00',
+    status: 'IN SCADENZA',
+    otherStatus: 'DA MONITORARE',
+    nextStep: 'Prossimo passo: Completa il piano delle evidenze mancanti e collega quelle già raccolte prima della chiusura.',
+  },
+]) {
+  test(`UXT-D ${scenario.name} — desktop 1280x900`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'Europe/Rome' });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error instanceof Error ? error.message : String(error)));
 
-  const className = 'Classe Sintetica UXT-D';
-  const activeUdaTitle = 'UDA Attiva UXT-D';
-  const endedUdaTitle = 'UDA Conclusa UXT-D';
+    const className = 'Classe Sintetica UXT-D';
+    const activeUdaTitle = 'UDA Attiva UXT-D';
+    const endedUdaTitle = 'UDA Conclusa UXT-D';
 
-  await setupFreshVault(page);
+    // Freeze Date before the application starts; leave real timers running.
+    await page.clock.setFixedTime(new Date(scenario.date));
+    await setupFreshVault(page);
 
-  page.once('dialog', dialog => dialog.accept(className));
-  await page.getByRole('button', { name: /Nuova Classe/ }).click();
-  await expect(page.getByRole('heading', { name: `Gestione Elenco Alunni: ${className}` })).toBeVisible();
-  await closePersistenceConfirmation(page);
+    page.once('dialog', dialog => dialog.accept(className));
+    await page.getByRole('button', { name: /Nuova Classe/ }).click();
+    await expect(page.getByRole('heading', { name: `Gestione Elenco Alunni: ${className}` })).toBeVisible();
+    await closePersistenceConfirmation(page);
 
-  await navigationButton(page).click();
-  await page.getByRole('button', { name: 'UDA', exact: true }).click();
+    await navigationButton(page).click();
+    await page.getByRole('button', { name: 'UDA', exact: true }).click();
 
-  const createUda = async ({ title, startMonth, duration }) => {
-    await page.getByRole('button', { name: 'Nuova UDA', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Nuova Unità Didattica (UDA)' })).toBeVisible();
-    await page.getByPlaceholder('es. UDA 4: Energie Rinnovabili e Sostenibilità').fill(title);
-    const classSelect = page.getByRole('dialog').getByRole('combobox', { name: 'Classe', exact: true });
-    await classSelect.selectOption({ label: className });
-    await page.locator('label').filter({ hasText: 'Mese Inizio' }).locator('..').locator('select').selectOption(String(startMonth));
-    const durationInput = page.locator('label').filter({ hasText: 'Durata Mesi' }).locator('..').locator('input[type="number"]');
-    await durationInput.fill(String(duration));
-    await page.getByRole('button', { name: 'Crea UDA', exact: true }).click();
-    await expect(page.getByText(`Nuova UDA "${title}" creata con successo`, { exact: true })).toBeVisible();
-  };
+    const createUda = async ({ title, startMonth, duration }) => {
+      await page.getByRole('button', { name: 'Nuova UDA', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Nuova Unità Didattica (UDA)' })).toBeVisible();
+      await page.getByPlaceholder('es. UDA 4: Energie Rinnovabili e Sostenibilità').fill(title);
+      const classSelect = page.getByRole('dialog').getByRole('combobox', { name: 'Classe', exact: true });
+      await classSelect.selectOption({ label: className });
+      await page.locator('label').filter({ hasText: 'Mese Inizio' }).locator('..').locator('select').selectOption(String(startMonth));
+      const durationInput = page.locator('label').filter({ hasText: 'Durata Mesi' }).locator('..').locator('input[type="number"]');
+      await durationInput.fill(String(duration));
+      await page.getByRole('button', { name: 'Crea UDA', exact: true }).click();
+      await expect(page.getByText(`Nuova UDA "${title}" creata con successo`, { exact: true })).toBeVisible();
+    };
 
-  await createUda({ title: activeUdaTitle, startMonth: 1, duration: 3 });
-  await createUda({ title: endedUdaTitle, startMonth: 0, duration: 1 });
+    await createUda({ title: activeUdaTitle, startMonth: 1, duration: 3 });
+    await createUda({ title: endedUdaTitle, startMonth: 0, duration: 1 });
 
-  await page.getByRole('group', { name: 'Viste UDA' }).getByRole('button', { name: 'Analisi', exact: true }).click();
-  await page.getByRole('button', { name: /Gap Analysis Competenze/ }).click();
-  await expect(page.getByRole('heading', { name: /Gap Analysis Competenze & Verifiche Oggettive/ })).toBeVisible();
+    await page.getByRole('group', { name: 'Viste UDA' }).getByRole('button', { name: 'Analisi', exact: true }).click();
+    await page.getByRole('button', { name: /Gap Analysis Competenze/ }).click();
+    await expect(page.getByRole('heading', { name: /Gap Analysis Competenze & Verifiche Oggettive/ })).toBeVisible();
 
-  const activeCard = page.getByText(activeUdaTitle, { exact: true }).last().locator('xpath=ancestor::div[contains(@class,"rounded-xl") and contains(@class,"border")][1]');
-  const endedCard = page.getByText(endedUdaTitle, { exact: true }).last().locator('xpath=ancestor::div[contains(@class,"rounded-xl") and contains(@class,"border")][1]');
+    const activeCard = page.getByText(activeUdaTitle, { exact: true }).last().locator('xpath=ancestor::div[contains(@class,"rounded-xl") and contains(@class,"border")][1]');
+    const endedCard = page.getByText(endedUdaTitle, { exact: true }).last().locator('xpath=ancestor::div[contains(@class,"rounded-xl") and contains(@class,"border")][1]');
 
-  await expect(activeCard.getByText('DA MONITORARE', { exact: true })).toBeVisible();
-  await expect(activeCard.getByText(/GAP CRITICO/)).toHaveCount(0);
-  await expect(activeCard.getByText('Prossimo passo: Monitora la copertura e collega evidenze coerenti man mano che emergono.', { exact: true })).toBeVisible();
+    await expect(activeCard.getByText(scenario.status, { exact: true })).toBeVisible();
+    await expect(activeCard.getByText(scenario.otherStatus, { exact: true })).toHaveCount(0);
+    await expect(activeCard.getByText(/GAP CRITICO|CRITICO ·/)).toHaveCount(0);
+    await expect(activeCard.getByText(scenario.nextStep, { exact: true })).toBeVisible();
 
-  await expect(endedCard.getByText(/CRITIC/)).toBeVisible();
+    await expect(endedCard.getByText(/CRITIC/)).toBeVisible();
 
-  expect(pageErrors).toEqual([]);
-  await context.close();
-});
+    expect(pageErrors).toEqual([]);
+    await context.close();
+  });
+}
 
 
 test('UXT-E mobile analytics keeps class summary first and student detail disclosed without page overflow — mobile 390x844', async ({ browser }) => {

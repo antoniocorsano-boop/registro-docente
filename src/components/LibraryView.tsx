@@ -29,7 +29,8 @@ interface LibraryViewProps {
   embeddingConfig?: LocalEmbeddingConfig;
   semanticMemoryPort?: LocalSemanticMemoryPort | null;
   semanticMemorySessionErrorCode?: string | null;
-  onSemanticMemorySessionExpired?: () => void;
+  onSemanticMemorySessionExpired?: (port: LocalSemanticMemoryPort) => void;
+  isSemanticMemoryPortCurrent?: (port: LocalSemanticMemoryPort) => boolean;
   isPending: boolean;
   errorMessage: string | null;
   onAddSource: (source: LibrarySource) => Promise<void>;
@@ -72,6 +73,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   semanticMemoryPort = null,
   semanticMemorySessionErrorCode = null,
   onSemanticMemorySessionExpired,
+  isSemanticMemoryPortCurrent,
   isPending,
   errorMessage,
   onAddSource,
@@ -220,6 +222,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     setIsSemanticPending(true);
     setSemanticResolution(null);
     setSemanticError(null);
+    const stillCurrent = () => semanticRequestRef.current === requestId &&
+      (!semanticMemoryPort || !isSemanticMemoryPortCurrent || isSemanticMemoryPortCurrent(semanticMemoryPort));
 
     try {
       const result = semanticMemoryPort
@@ -233,12 +237,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             sources: library.sources,
             config: embeddingConfig as LocalEmbeddingConfig
           });
-      if (semanticRequestRef.current !== requestId) return;
+      if (!stillCurrent()) return;
       setSemanticResolution(result);
     } catch (error) {
-      if (semanticRequestRef.current !== requestId) return;
-      if (error instanceof SemanticMemoryHttpError && error.code === 'HTTP_401') {
-        onSemanticMemorySessionExpired?.();
+      if (!stillCurrent()) return;
+      if (semanticMemoryPort && error instanceof SemanticMemoryHttpError && error.code === 'HTTP_401') {
+        onSemanticMemorySessionExpired?.(semanticMemoryPort);
         setSemanticError('La memoria locale non è più attiva. Riattivala dalle Impostazioni.');
       } else {
         setSemanticError('Il motore locale non risponde. Puoi riprovare; la ricerca normale resta disponibile.');

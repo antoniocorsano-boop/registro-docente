@@ -120,3 +120,18 @@ Ledger append-only delle lesson episodiche. Non riscrivere retroattivamente una 
 - Evidenza: PR #183, test `src/security/cdc02CouncilSnapshotsBackup.test.ts`, RED run #42688392188, GREEN Invarianti #42688544625, PREDEPLOY #42688544619, Browser #42688544626, seconda revisione Codex exact-SHA, ricevuta #6750192954.
 - Promozione candidata: nessuna nuova operating rule; controllo di identita e fail-closed gia coerenti con OR-007.
 - Sostituita da: —
+
+### LL-OBS64 — Revoca di connessione e ricevute tardive
+- Stato: REVALIDATE
+- Ciclo/data: R1-TEC/OBS-64 · 2026-12-01
+- Exact SHA/riferimento: predecessore qualificato `ceee221a74e22e2030a46b467e172d8b26454bf3`; proposta locale OBS-64, fascicolo RD-OBS64-R1-CANDIDATE (non trasferita).
+- Obiettivo: impedire che il lavoro semantico in corso sopravviva alla propria connessione o all'autorità dell'archivio; ridurre la durata dei buffer crittografici controllabili.
+- Ha funzionato: controlli prima/dopo trasporto e immediatamente prima di mutare il ledger, identità dell'operazione e del port, revoca sincrona; azzeramento in finally dopo il completamento crittografico. Prove causali su dati sintetici e collaudo UI reale con trasporto simulato.
+- È fallito: il solo azzeramento del ref lasciava un port già catturato utilizzabile; bootstrap tardivo pubblicava la connessione dopo pagehide; le primitive non azzeravano i buffer temporanei.
+- Causa reale: mancato vincolo di generazione e mancato presidio del ciclo di vita dei buffer.
+- Regola generalizzabile: verificare l'autorità anche al consumo della ricevuta e alla pubblicazione; non confondere revoca locale con rollback di un'operazione già ammessa; ridurre la vita dei buffer posseduti senza promettere cancellazione fisica.
+- Recipe: OR-001/002/003/005/007; `src/security/obs64SemanticConnection.test.ts`, `src/security/obs64CryptoBufferLifetime.test.ts`, `tests/browser/lsm-01c-consumer.spec.cjs`.
+- Non ripetere: attribuire la qualifica ufficiale del predecessore alla proposta correttiva; non aggiornare automaticamente il ledger o riprovare un conflitto CAS.
+- Evidenza: fascicolo OBS-64; riesame indipendente e qualificazione ufficiale del nuovo riferimento ancora necessari.
+- Promozione candidata: nessuna, in attesa di revisione.
+- Sostituita da: —

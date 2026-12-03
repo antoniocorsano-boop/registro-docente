@@ -1,9 +1,31 @@
 import { describe, expect, test } from 'bun:test';
 import { SecureVault } from './secureVault';
-import type { VaultStore } from './vaultStore';
+import { sameMetadata, type VaultStore } from './vaultStore';
 import type { EncryptedVaultRecord, VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
 class LockAwareBlockingStore implements VaultStore {
+  async claimInitialMetadata(metadata: VaultMetadataV1): Promise<void> {
+    if (metadata.state !== 'STAGING' || this.metadata || this.records.size) throw new Error('Archivio non vuoto.');
+    this.metadata = structuredClone(metadata);
+  }
+  async activateReservedMetadata(expected: VaultMetadataV1, assertAuthorized?: () => void, onCommitInvoked?: () => void): Promise<void> {
+    if (expected.state !== 'STAGING' || !sameMetadata(this.metadata, expected)) throw new Error('Riserva non attuale.');
+    assertAuthorized?.();
+    onCommitInvoked?.();
+    this.metadata = { ...structuredClone(expected), state: 'ACTIVE', updatedAt: new Date().toISOString() };
+  }
+  async discardReservedMetadata(expected: VaultMetadataV1): Promise<boolean> {
+    if (expected.state !== 'STAGING' || !sameMetadata(this.metadata, expected)) return false;
+    this.metadata = null;
+    this.records.clear();
+    return true;
+  }
+  async replaceActiveMetadata(expected: VaultMetadataV1, replacement: VaultMetadataV1, assertAuthorized: () => void): Promise<void> {
+    assertAuthorized();
+    if (!sameMetadata(this.metadata, expected)) throw new Error('Metadata archivio non più attuale.');
+    this.metadata = structuredClone(replacement);
+  }
+
   private metadata: VaultMetadataV1 | null = null;
   private readonly records = new Map<VaultRecordKey, EncryptedVaultRecord>();
   private putCalls = 0;
@@ -16,7 +38,8 @@ class LockAwareBlockingStore implements VaultStore {
   async putMetadata(metadata: VaultMetadataV1): Promise<void> { this.metadata = metadata; }
   async getRecord(key: VaultRecordKey): Promise<EncryptedVaultRecord | null> { return this.records.get(key) ?? null; }
   async putRecord(record: EncryptedVaultRecord): Promise<void> { await this.putRecords([record]); }
-  async putRecords(records: EncryptedVaultRecord[]): Promise<void> {
+  async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
+    assertAuthorized?.();
     this.putCalls += 1;
     if (this.putCalls === 1) {
       this.firstEnteredResolve();
@@ -26,7 +49,7 @@ class LockAwareBlockingStore implements VaultStore {
       this.records.set(record.recordKey as VaultRecordKey, record);
     }
   }
-  async deleteRecord(key: VaultRecordKey): Promise<void> { this.records.delete(key); }
+  async deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void): Promise<void> { assertAuthorized?.(); this.records.delete(key); }
   async listRecordKeys(): Promise<VaultRecordKey[]> { return [...this.records.keys()]; }
   async clearAll(): Promise<void> { this.metadata = null; this.records.clear(); }
   seed(record: EncryptedVaultRecord): void { this.records.set(record.recordKey as VaultRecordKey, record); }

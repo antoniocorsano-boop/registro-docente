@@ -7,7 +7,9 @@ const handlers = {
   onSetup: async (_password: string) => {},
   onUnlock: async (_password: string) => {},
   onMigrate: async (_password: string) => {},
-  onRetry: () => {}
+  onRetry: () => {},
+  onRecovery: async (_password: string) => {},
+  onDiscardIncomplete: async (_password: string) => {}
 };
 
 function render(state: React.ComponentProps<typeof VaultGate>['state']): string {
@@ -27,6 +29,17 @@ describe('SEC-1 VaultGate', () => {
     expect(render('MIGRATION_REQUIRED')).not.toContain('SENSITIVE_CHILD_MARKER');
     expect(render('SETUP_REQUIRED')).not.toContain('SENSITIVE_CHILD_MARKER');
     expect(render('ERROR')).not.toContain('SENSITIVE_CHILD_MARKER');
+  });
+
+  test('OBS-44 offers restart only on recovery, with disabled explicit destructive confirmation initially', () => {
+    const recovery = render('RECOVERY_REQUIRED');
+    expect(recovery).toContain('Verifica e recupera archivio');
+    expect(recovery).toContain('Confermo di annullare la configurazione incompleta');
+    expect(recovery).toMatch(/<button[^>]*type="button"[^>]*disabled=""[^>]*>Annulla configurazione incompleta<\/button>/);
+    expect(recovery).not.toContain('SENSITIVE_CHILD_MARKER');
+    for (const state of ['LOCKED','SETUP_REQUIRED','MIGRATION_REQUIRED','ERROR','READY'] as const) {
+      expect(render(state)).not.toContain('Annulla configurazione incompleta');
+    }
   });
 
   test('shows explicit secure actions for setup, migration and unlock states', () => {

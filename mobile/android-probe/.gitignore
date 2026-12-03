@@ -1,3 +1,7 @@
 /android/
 /node_modules/
-/package-lock.json
+
+/lint-observed-debug/
+/lint-observed-release/
+/lint-sca-debug/
+/lint-sca-release/

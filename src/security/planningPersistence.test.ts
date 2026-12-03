@@ -4,11 +4,10 @@ import { join } from 'node:path';
 import { SecureAppStorage } from './secureAppStorage';
 import { SecureVault } from './secureVault';
 import type { VaultStore } from './vaultStore';
+import { SyntheticVaultLifecycle } from './syntheticVaultLifecycle.test-helper';
 import type { EncryptedVaultRecord, VaultMetadataV1, VaultRecordKey } from './vaultTypes';
 
-class PlanningStore implements VaultStore {
-  private metadata: VaultMetadataV1 | null = null;
-  private readonly records = new Map<VaultRecordKey, EncryptedVaultRecord>();
+class PlanningStore extends SyntheticVaultLifecycle implements VaultStore {
   readonly batchKeys: string[][] = [];
   failNextBatch = false;
 
@@ -16,7 +15,8 @@ class PlanningStore implements VaultStore {
   async putMetadata(metadata: VaultMetadataV1): Promise<void> { this.metadata = metadata; }
   async getRecord(key: VaultRecordKey): Promise<EncryptedVaultRecord | null> { return this.records.get(key) ?? null; }
   async putRecord(record: EncryptedVaultRecord): Promise<void> { await this.putRecords([record]); }
-  async putRecords(records: EncryptedVaultRecord[]): Promise<void> {
+  async putRecords(records: EncryptedVaultRecord[], assertAuthorized?: () => void): Promise<void> {
+    assertAuthorized?.();
     this.batchKeys.push(records.map(record => record.recordKey));
     if (this.failNextBatch) {
       this.failNextBatch = false;
@@ -24,7 +24,7 @@ class PlanningStore implements VaultStore {
     }
     for (const record of records) this.records.set(record.recordKey as VaultRecordKey, record);
   }
-  async deleteRecord(key: VaultRecordKey): Promise<void> { this.records.delete(key); }
+  async deleteRecord(key: VaultRecordKey, assertAuthorized?: () => void): Promise<void> { assertAuthorized?.(); this.records.delete(key); }
   async listRecordKeys(): Promise<VaultRecordKey[]> { return [...this.records.keys()]; }
   async clearAll(): Promise<void> { this.metadata = null; this.records.clear(); }
 }
@@ -123,4 +123,18 @@ describe('EDU-PLAN-01A planning persistence', () => {
     expect(appSource).toContain('planningRef.current = candidate.planning;');
     expect(appSource).toContain('setPlanning(candidate.planning);');
   });
+});
+
+// OBS-49: explicit lifecycle guard of the synthetic store, not production admission.
+test('OBS-49 refuses non-ACTIVE metadata replacement', async () => {
+  const store = new PlanningStore();
+  const vault = new SecureVault(store);
+  await vault.initializeActive('synthetic-obs49');
+  const m = structuredClone((await store.getMetadata())!);
+  await expect(store.replaceActiveMetadata(m, {...m, state:'STAGING'}, () => {})).rejects.toThrow();
+  expect(await store.getMetadata()).toEqual(m);
+  await store.putMetadata({...m, state:'STAGING'});
+  const staged = structuredClone((await store.getMetadata())!);
+  await expect(store.replaceActiveMetadata(staged, m, () => {})).rejects.toThrow();
+  expect(await store.getMetadata()).toEqual(staged);
 });

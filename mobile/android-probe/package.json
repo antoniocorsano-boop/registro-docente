@@ -5,10 +5,10 @@
   "description": "MOBILE-01/S0: Capacitor-only isolated GitHub Actions Android debug APK probe; not a product release.",
   "type": "module",
   "dependencies": {
-    "@capacitor/android": "8.6.0",
-    "@capacitor/core": "8.6.0"
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.0"
+    "@capacitor/cli": "8.6.3"
   }
 }

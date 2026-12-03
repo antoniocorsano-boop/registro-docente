@@ -10,7 +10,8 @@ import {createDurableMutationCoordinator} from '../persistence/durableMutationCo
 import {incrementBackupChanges} from '../persistence/backupCheckpoint';
 import {SecureAppStorage,type SecureMeta} from './secureAppStorage';
 import {SecureVault} from './secureVault';
-import type {VaultStore} from './vaultStore';
+import type { VaultStore } from './vaultStore';
+import { SyntheticVaultLifecycle } from './syntheticVaultLifecycle.test-helper';
 import type {EncryptedVaultRecord,VaultMetadataV1,VaultRecordKey} from './vaultTypes';
 import {boardDocument,boardScope} from '../../tests/browser/fixtures/val01-s6c-data';
 
@@ -37,21 +38,20 @@ function revision(a:AppData,input:unknown):EvidenceCommitRequest{
 const derive=(a:AppData,r:EvidenceCommitRequest,c:unknown=confirmation)=>deriveConfirmedEvidenceMutation(a,approved,boardScope,r,c);
 const json=(v:unknown)=>JSON.stringify(v);
 
-class SyntheticVaultStore implements VaultStore{
- private metadata:VaultMetadataV1|null=null;
- private records=new Map<VaultRecordKey,EncryptedVaultRecord>();
+class SyntheticVaultStore extends SyntheticVaultLifecycle implements VaultStore {
  rejectNext=false;
  batches=0;
  async getMetadata(){return this.metadata;}
  async putMetadata(v:VaultMetadataV1){this.metadata=v;}
  async getRecord(k:VaultRecordKey){return this.records.get(k)??null;}
  async putRecord(v:EncryptedVaultRecord){this.records.set(v.recordKey as VaultRecordKey,v);}
- async putRecords(values:EncryptedVaultRecord[]){
+ async putRecords(values:EncryptedVaultRecord[], assertAuthorized?: () => void){
+    assertAuthorized?.();
   this.batches++;
   if(this.rejectNext){this.rejectNext=false;throw Error('synthetic atomic failure');}
   for(const v of values)this.records.set(v.recordKey as VaultRecordKey,v);
  }
- async deleteRecord(k:VaultRecordKey){this.records.delete(k);}
+ async deleteRecord(k:VaultRecordKey, assertAuthorized?: () => void){ assertAuthorized?.();this.records.delete(k);}
  async listRecordKeys(){return [...this.records.keys()];}
  async clearAll(){this.metadata=null;this.records.clear();}
 }
@@ -137,4 +137,18 @@ describe('VAL-01/S6d.2a — isolated confirmed evidence mutation',()=>{
   await expect(h.commit(r)).rejects.toThrow();
   expect(h.store.batches).toBe(before);expect(h.state().meta.changes).toBe(0);h.vault.lock();
  });
+});
+
+// OBS-49: explicit lifecycle guard of the synthetic store, not production admission.
+test('OBS-49 refuses non-ACTIVE metadata replacement', async () => {
+  const store = new SyntheticVaultStore();
+  const vault = new SecureVault(store);
+  await vault.initializeActive('synthetic-obs49');
+  const m = structuredClone((await store.getMetadata())!);
+  await expect(store.replaceActiveMetadata(m, {...m, state:'STAGING'}, () => {})).rejects.toThrow();
+  expect(await store.getMetadata()).toEqual(m);
+  await store.putMetadata({...m, state:'STAGING'});
+  const staged = structuredClone((await store.getMetadata())!);
+  await expect(store.replaceActiveMetadata(staged, m, () => {})).rejects.toThrow();
+  expect(await store.getMetadata()).toEqual(staged);
 });

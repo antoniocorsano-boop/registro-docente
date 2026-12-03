@@ -46,6 +46,7 @@ export interface SyncRegistroSemanticMemoryInput {
   endpoint: string;
   projections: readonly SemanticMemoryProjectionV1[];
   storage?: Storage;
+  assertCurrent?: () => void;
 }
 
 const PROFESSIONAL_MEMORY_DATA_CLASSES = new Set<SemanticMemoryProjectionV1['dataClass']>([
@@ -128,7 +129,9 @@ export async function syncRegistroSemanticMemory(
   let health: SemanticMemoryHealthV1 | null = null;
 
   try {
+    input.assertCurrent?.();
     health = await input.port.health();
+    input.assertCurrent?.();
   } catch (error) {
     return failureResult(error, null, counts);
   }
@@ -144,6 +147,7 @@ export async function syncRegistroSemanticMemory(
 
   let ledger: SemanticMemorySyncLedgerV1;
   try {
+    input.assertCurrent?.();
     if (health.indexRevision === '0') {
       clearSemanticMemorySyncLedger(input.endpoint, input.storage);
       ledger = createEmptySemanticMemorySyncLedger(input.endpoint);
@@ -187,12 +191,14 @@ export async function syncRegistroSemanticMemory(
       const source = sourceOf(projection);
       const key = semanticMemorySourceKey(source);
       const expectedRevision = ledger.sources[key]?.revision ?? null;
+      input.assertCurrent?.();
       const receipt = await input.port.upsert({
         schema: 'trama.semantic-memory-upsert-request/v1',
         projection,
         expectedRevision,
       });
 
+      input.assertCurrent?.();
       if (!sameSource(receipt.source, source) || receipt.revision !== projection.revision) {
         return {
           status: 'failed',
@@ -225,11 +231,13 @@ export async function syncRegistroSemanticMemory(
         };
       }
 
+      input.assertCurrent?.();
       const receipt = await input.port.remove({
         schema: 'trama.semantic-memory-remove-request/v1',
         source,
         expectedRevision,
       });
+      input.assertCurrent?.();
       if (!sameSource(receipt.source, source)) {
         return {
           status: 'failed',

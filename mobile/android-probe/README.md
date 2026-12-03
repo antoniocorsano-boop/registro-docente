@@ -2,7 +2,7 @@
 
 **NON È UN RILASCIO** e non è destinato a dati di studenti. L'applicazione di prova `it.trama.registrodocente.prova` viene costruita esclusivamente sui runner GitHub. Il codice dell'app rimane nel frontend Vite; **nessun server Node/Express** viene incorporato nel telefono.
 
-- `package.json`: versioni specifiche Capacitor 8.6.0, indipendenti dal package/lock del Registro.
+- `package.json`: versioni specifiche Capacitor 8.6.3, indipendenti dal package/lock del Registro.
 - `capacitor.config.json`: WebView con `webDir=../../dist`, nessun URL di distribuzione.
 - `.github/workflows/mobile-01-android-probe.yml`: costruzione debug senza chiavi segrete, verifiche, archivio SHA-256 del commit e del pacchetto.
 - La firma debug è temporanea: **non consente di promettere aggiornamenti senza perdita dati** tra esecutori.
@@ -49,3 +49,19 @@ Il manifesto registra SHA sorgente, identificativo visibile, SHA-256 del binario
 ## BETA2-UPDATE-05 — Correzione continuità RC3 (16 novembre 2026)
 
 Il predecessore professionale effettivamente installato secondo il collaudo del 12 novembre è Beta 1 RC3: `b726f4a6dc0eb90a066113bee7cceabf29c629a5`, versionCode 10003, artifact unsigned 13950428737 (run 43233573213). La Beta 2 RC1 code 10003 di #281 è tecnicamente qualificata ma non deve essere firmata/installata come aggiornamento RC3. Sostituita da Beta 2 RC2 code 10004, medesima identità e certificato proprietario preesistente. Minimo Beta2 10004 anche nella preparazione e firma; regressione esplicita rifiuta il candidato superato. Riqualificare storage RC3→RC2 e APK esatto RC3→RC2 con certificato effimero. Nessun cambio ai dati o al codice funzionale. Prima della firma reale verificare comunque versione e identità installate, confronto con precedente APK firmato e copia cifrata sintetica. Nessuna disinstallazione, nessun reset, nessun rilascio.
+
+## RD-SCA-30 — Consolidamento del contratto Android (candidato)
+
+`probe-npm.sh install` conserva il lock npm; dopo `cap add` e `cap sync`, `build-contract.py prepare` verifica i tre template Capacitor 8.6.3, calcola l'aggiornamento coordinato AGP 8.13.2 con i 20 vincoli classpath, rifiuta input divergenti e verifica le tre impronte di output. La politica Lint riusa byte per byte il correttivo RD-SCA-29; tutte le cinque invocazioni Gradle delle quattro procedure ufficiali mantengono `--dependency-verification strict` e passano `--init-script ../lint-security.init.gradle`. Non ripetere `cap sync` dopo la preparazione: rigenerare da input bloccati, preparare e verificare nuovamente. Per un'esecuzione locale utilizzare il wrapper verificato, senza modifica delle opzioni di sicurezza.
+
+La verifica del manifesto non sostituisce la governance: le ammissioni aggiuntive sono state autorizzate per collaudo tecnico locale; la proposta consolidata non è un'ammissione produttiva. Restano obbligatori revisione indipendente, inventari effettivi per i grafi pertinenti, qualificazione cumulativa sull'exact SHA e continuità dell'identità/firma. Nessuna modifica funzionale o UX prevista. Non firmare o distribuire RC2 come nuovo rilascio.
+
+## RD-SCA-31 — Evidenze Lint e contratto tassativo delle ricette
+
+Il percorso di confezionamento MOBILE-01 acquisisce separatamente le risoluzioni effettive debug e release (incluse configurazioni detached create da AGP). `lint-inventory.init.gradle` osserva, non forza risoluzioni. Le directory di osservazione devono essere nuove; ogni evento ha un file distinto. `lint-graph-reference.json` deriva dalle 21 osservazioni RD-SCA-30 riprodotte in RD-SCA-30-REV-01: 7 debug e 14 release, cinque grafi Lint completi (69 moduli/181 archi ciascuno). `verify-lint-inventory.py` rifiuta grafi mancanti, duplicati, irrisolti, scollegati, inattesi o divergenti; la numerazione delle configurazioni fa parte del riferimento. Un cambiamento legittimo richiede nuova osservazione e qualificazione, non aggiornamento automatico del riferimento.
+
+Il controllo crea l'inventario CycloneDX delle coordinate Lint effettivamente selezionate e richiede OSV-Scanner 2.7.1 con il digest già qualificato e un archivio Maven OSV integro e recente (al massimo sette giorni dal record più recente; almeno 7275 record, riferimento 1 dicembre 2026). Non interpreta un errore o un'analisi vuota senza prova di caricamento DB e conteggio pacchetti come assenza di avvisi. La CI acquisisce lo scanner esatto e una copia corrente del database ufficiale; la verifica di freschezza e struttura non è attestazione indipendente del contenuto. Risultati, inventario, impronte dei grafi e ricevuta con SHA sorgente e APK sono conservati prima del caricamento dei pacchetti. Gli inventari runtime/Gradle/npm precedenti rimangono invariati. L'osservazione non pretende copertura di tutte le configurazioni o analisi di raggiungibilità.
+
+Il contratto statico sulle cinque invocazioni Gradle delle quattro procedure accetta esclusivamente le opzioni e gli script previsti per ciascuna ricetta; le prove dei due gate MOBILE-01 rifiutano anche condizioni di salto e tolleranza degli errori. Non è un interprete shell generale né un sostituto della revisione dei workflow e dell'isolamento del runner. I tre workflow di collaudo dispositivo mantengono le invocazioni debug protette originali; l'inventario SCA obbligatorio per i pacchetti è responsabilità del workflow di confezionamento MOBILE-01.
+
+Le 831 impronte e i byte della politica Lint restano invariati. Il candidato non costituisce un'ammissione produttiva: restano revisione indipendente, qualifica CI autentica e prove di dispositivo/firma/aggiornamento.
