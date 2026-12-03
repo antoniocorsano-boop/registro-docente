@@ -1,101 +1,127 @@
-name: INFRA-ACQUISITION-BRIDGE-06 - RD-SCA-36 metadata quarantine
+name: INFRA-ACQUISITION-BRIDGE-06 - RD production evidence delta
 on:
   push:
-    branches:
-      - infra/acquisition-bridge-01
-    paths:
-      - .github/workflows/infra-acquisition-bridge-06.yml
+    branches: [infra/acquisition-bridge-01]
+    paths: [.github/workflows/infra-acquisition-bridge-06.yml]
 permissions: {}
 concurrency:
   group: infra-acquisition-bridge-06
   cancel-in-progress: false
 jobs:
   acquire:
-    if: github.repository == 'antoniocorsano-boop/registro-docente'
+    if: github.repository == 'antoniocorsano-boop/registro-docente' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 18
     steps:
-      - name: Acquire three metadata originals into quarantine
+      - name: Acquire exact residual evidence without executing dependencies
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          """RD-SCA-36 acquisition only: no execution or admission of remote bytes."""
-          import hashlib,json,pathlib,re,urllib.request,urllib.error,xml.etree.ElementTree as ET
+          python3 - <<'PYTHON'
+          import concurrent.futures, collections, hashlib, json, os, pathlib, re, socket, subprocess, threading, urllib.request, urllib.error, urllib.parse, datetime
+          BASES={'central':'https://repo.maven.apache.org/maven2/','central-mirror':'https://maven-central.storage-download.googleapis.com/maven2/','google':'https://dl.google.com/dl/android/maven2/'}
+          MAX_FILE=64*1024*1024; MAX_TOTAL=192*1024*1024; MAX_META=4*1024*1024
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*a,**k): return None
-          PRIMARY='https://repo.maven.apache.org/maven2/'
-          MIRROR='https://maven-central.storage-download.googleapis.com/maven2/'
-          TARGETS=(('com.google.guava','guava-parent','33.7.2-jre','pom'),('org.junit','junit-bom','5.10.1','module'),('org.junit','junit-bom','5.13.1','module'))
-          LIMIT=256*1024
-          TOTAL=2*1024*1024
-          
-          def path_for(t):
-              g,a,v,e=t
-              return f"{g.replace('.','/')}/{a}/{v}/{a}-{v}.{e}"
-          
-          def verify_structure(data,t):
-              if not data or len(data)>LIMIT: raise ValueError('size')
-              g,a,v,e=t
-              if e=='pom':
-                  if re.search(br'<!\s*(?:DOCTYPE|ENTITY)',data,re.I): raise ValueError('DTD')
-                  root=ET.fromstring(data); ns={'m':'http://maven.apache.org/POM/4.0.0'}
-                  if root.tag!='{'+ns['m']+'}project': raise ValueError('POM root')
-                  actual=tuple(root.findtext('m:'+k,namespaces=ns) for k in ('groupId','artifactId','version'))
-              else:
-                  m=json.loads(data); c=m['component']
-                  if m['formatVersion'] not in ('1.0','1.1') or not isinstance(m.get('variants'),list) or not m['variants']: raise ValueError('module format')
-                  actual=(c['group'],c['module'],c['version'])
-              if actual!=(g,a,v): raise ValueError('coordinate mismatch')
-          
-          def get(url,optional=False):
-              try:
-                  with urllib.request.build_opener(NoRedirect()).open(url,timeout=12) as r:
-                      if r.status!=200 or r.geturl()!=url: raise ValueError('source/status')
-                      b=r.read(LIMIT+1)
-                      if not b or len(b)>LIMIT: raise ValueError('size')
-                      return b
-              except urllib.error.HTTPError as e:
-                  if optional and e.code in (404,410): return None
-                  raise
-          
-          def acquire(fetch,out):
-              if len(TARGETS)!=3 or len(set(TARGETS))!=3: raise ValueError('scope')
-              out.mkdir(exist_ok=False); total=0; results=[]
-              def preserve(name,data):
+
+          def route(row):
+              g,a,v=row['coordinate'].split(':'); f=row['artifact']
+              if not all(re.fullmatch(r'[A-Za-z0-9_.+\-]+',s) and '..' not in s for s in (g,a,v,f)): raise ValueError('unsafe coordinate')
+              if not re.fullmatch(r'[a-f0-9]{64}',row['sha256']): raise ValueError('invalid digest')
+              if not f.startswith((a+'-'+v+'.',a+'-'+v+'-')) or not f.endswith(('.pom','.module','.jar','.aar')): raise ValueError('unexpected artifact')
+              return g.replace('.','/')+'/'+a+'/'+v+'/'+f
+
+          def validate(row,data):
+              if not data or len(data)>MAX_FILE: raise ValueError('invalid size')
+              if hashlib.sha256(data).hexdigest()!=row['sha256']: raise ValueError('digest mismatch')
+
+          def get(url,cap):
+              req=urllib.request.Request(url,headers={'User-Agent':'RD-fiduciary-evidence/1.0','Accept-Encoding':'identity'})
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=12) as r:
+                  if r.status!=200: raise ValueError('unexpected HTTP status')
+                  data=r.read(cap+1)
+                  if not data or len(data)>cap: raise ValueError('invalid size')
+                  return data, {k:r.headers[k] for k in ('Date','Last-Modified','ETag','Content-Type','Content-Length') if k in r.headers}
+
+          def failure(e):
+              return {'error':type(e).__name__,'http':getattr(e,'code',None),'detail':str(e)[:350]}
+
+          def digest(data): return hashlib.sha256(data).hexdigest()
+
+          def main(scope,root):
+              rows=scope['rows']; refs=scope['references']; counts=collections.Counter(r['group'] for r in rows)
+              if counts!={'MAVEN_MODERN':30,'NETTY_SHA1':23,'HISTORICAL_EXPIRED':4,'AAPT2_GOOGLE':2,'LINT':16}: raise ValueError('wrong scope')
+              paths=[route(r) for r in rows]
+              if len(set(paths))!=75: raise ValueError('duplicate paths')
+              root.mkdir(exist_ok=False); total=0; lock=threading.Lock()
+              def save(rel,data):
                   nonlocal total
-                  if not data or len(data)>LIMIT: raise ValueError('size')
-                  total+=len(data)
-                  if total>TOTAL: raise ValueError('total limit')
-                  (out/name).write_bytes(data)
-              for t in TARGETS:
-                  rel=path_for(t); name=pathlib.PurePosixPath(rel).name
-                  data=fetch(PRIMARY+rel); mirror=fetch(MIRROR+rel)
-                  verify_structure(data,t)
-                  if data!=mirror: raise ValueError('distribution mismatch')
-                  preserve(name,data)
-                  hashes={alg:hashlib.new(alg,data).hexdigest() for alg in ('sha256','sha512')}
-                  sidecars={}
-                  for alg,n in (('sha256',64),('sha512',128)):
-                      url=PRIMARY+rel+'.'+alg; b=fetch(url,optional=True)
-                      if b is not None:
-                          match=re.fullmatch(r'([0-9a-fA-F]{'+str(n)+r'})(?:[ \t]+\*?[^\r\n]+)?\s*',b.decode('ascii').strip())
-                          if not match or match[1].lower()!=hashes[alg]: raise ValueError('published checksum mismatch')
-                          preserve(name+'.'+alg,b)
-                      sidecars[alg]={'url':url,'available':b is not None}
-                  sig=fetch(PRIMARY+rel+'.asc',optional=True)
-                  if sig is not None: preserve(name+'.asc',sig)
-                  results.append({'coordinate':':'.join(t[:3]),'path':rel,'bytes':len(data),**hashes,'primary':PRIMARY+rel,'mirror':MIRROR+rel,'mirror_equal':True,'checksums':sidecars,'signature_url':PRIMARY+rel+'.asc','signature_available':sig is not None,'signature_verified':False,'admitted':False})
-              (out/'receipt.json').write_text(json.dumps({'scope':'QUARANTINE_ONLY','artifacts':results},indent=2)+'\n')
-              (out/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(out.iterdir())))
-              print('QUARANTINE',len(results),'BYTES',total)
-          if __name__=='__main__': acquire(get,pathlib.Path('rd-sca36-quarantine'))
-          PY
-      - name: Preserve quarantined originals and provenance
+                  with lock:
+                      if total+len(data)>MAX_TOTAL:raise ValueError('total size cap')
+                      total+=len(data)
+                  dst=root/rel;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(data)
+              def fetch(url,rel,cap=MAX_META):
+                  try:
+                      data,headers=get(url,cap);save(rel,data)
+                      return {'url':url,'file':rel,'bytes':len(data),'sha256':digest(data),'headers':headers,'status':'ACQUIRED'},data
+                  except Exception as e:return {'url':url,'status':'NOT_ACQUIRED',**failure(e)},None
+              def worker(row):
+                  rel=route(row); group=row['group']; google=group in ('AAPT2_GOOGLE','LINT'); sources=['google'] if google else ['central','central-mirror']; rec={**row,'path':rel,'fiduciary':'HOLD','raw_attempts':[],'sidecars':[]}; raw=None
+                  # Already preserved eight Lint JARs: do not download another identical copy.
+                  if group=='LINT' and row['artifact'].endswith('.jar'):
+                      rec['raw_status']='REUSE_VERIFIED_ORIGINAL';rec['source']='RD-PRODUCTION-CLOSEOUT-01 / original Lint archive'
+                  else:
+                      rec['raw_status']='NOT_ACQUIRED'
+                      for source in sources:
+                          url=BASES[source]+rel
+                          try:
+                              data,h=get(url,MAX_FILE);validate(row,data);save('maven/'+rel,data);raw=data
+                              rec.update(raw_status='MATCH',source=url,bytes=len(data),headers=h,sha512=hashlib.sha512(data).hexdigest());break
+                          except Exception as e:
+                              rec['raw_attempts'].append({'url':url,**failure(e)})
+                              # No fallback on a content mismatch; never accept replacement bytes.
+                              if isinstance(e,ValueError):rec['raw_status']='MISMATCH_OR_INVALID';break
+                  for source in sources:
+                      for suffix in ('.sha256','.sha512','.asc','.sigstore.json'):
+                          result,data=fetch(BASES[source]+rel+suffix,'sidecars/'+source+'/'+rel+suffix)
+                          if data and suffix in ('.sha256','.sha512'):
+                              n=64 if suffix=='.sha256' else 128
+                              match=re.fullmatch(rb'\s*([0-9a-fA-F]{'+str(n).encode()+rb'})(?:[ \t]+[^\r\n]+)?\s*',data)
+                              expected=row['sha256'] if n==64 else (hashlib.sha512(raw).hexdigest() if raw else None)
+                              result['comparison']='UNPARSEABLE' if not match else ('NO_LOCAL_SHA512' if expected is None else ('MATCH' if match[1].decode().lower()==expected else 'MISMATCH'))
+                          rec['sidecars'].append(result)
+                  print('ROW',group,rec['raw_status'],rel,flush=True);return rec
+              # Non-executable evidence only; retain HTTP metadata, failures and original bytes.
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex: results=list(ex.map(worker,rows))
+              def ref_worker(item):
+                  url,kind=item; r,_=fetch(url,'references/'+digest(url.encode())+'.data');r['kind']=kind;return r
+              with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex: reference_receipts=list(ex.map(ref_worker,sorted(refs.items())))
+              coords=sorted({r['coordinate'] for r in rows if r['group'] not in ('AAPT2_GOOGLE','LINT')})
+              def publication(coordinate):
+                  g,a,v=coordinate.split(':');q=f'g:"{g}" AND a:"{a}" AND v:"{v}"';url='https://search.maven.org/solrsearch/select?'+urllib.parse.urlencode({'q':q,'rows':1,'wt':'json'})
+                  r,_=fetch(url,'publication/'+digest(coordinate.encode())+'.json');r['coordinate']=coordinate;r['kind']='repository index timestamp, not trusted timestamp or publisher attestation';return r
+              with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex: publications=list(ex.map(publication,coords))
+              # Record host-level DNS separately from HTTP status. No custom resolver or TLS override.
+              dns={}
+              for host in sorted({urllib.parse.urlsplit(u).hostname for u in list(BASES.values())+list(refs)+['https://search.maven.org/']}):
+                  try:dns[host]={'addresses':sorted({x[4][0] for x in socket.getaddrinfo(host,443)})}
+                  except OSError as e:dns[host]=failure(e)
+              summary={'candidate':scope['candidate'],'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'workflow_commit':os.environ.get('GITHUB_SHA'),'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'groups':dict(counts),'raw_status':dict(collections.Counter(r['raw_status'] for r in results)),'sidecar_status':dict(collections.Counter(s['status'] for r in results for s in r['sidecars'])),'checksum_comparison':dict(collections.Counter(s['comparison'] for r in results for s in r['sidecars'] if 'comparison' in s)),'references_acquired':sum(r['status']=='ACQUIRED' for r in reference_receipts),'references_total':len(reference_receipts),'publications_acquired':sum(r['status']=='ACQUIRED' for r in publications),'publications_total':len(publications),'admitted':0,'production':'HOLD','bytes':total,'limits':'Repository/mirror and key server evidence do not establish independent publisher authority, historical revocation or trusted timestamps. No downloaded binaries executed.'}
+              for name,obj in [('scope.json',scope),('receipt.json',results),('references.json',reference_receipts),('publication.json',publications),('dns.json',dns),('summary.json',summary)]: (root/name).write_text(json.dumps(obj,indent=2,sort_keys=True)+'\n')
+              (root/'SHA256SUMS').write_text(''.join(digest(p.read_bytes())+'  '+p.relative_to(root).as_posix()+'\n' for p in sorted(root.rglob('*')) if p.is_file()))
+              print(json.dumps(summary,sort_keys=True),flush=True)
+              return all(r['raw_status'] in ('MATCH','REUSE_VERIFIED_ORIGINAL') for r in results) and not any(s.get('comparison')=='MISMATCH' for r in results for s in r['sidecars'])
+
+          SCOPE_JSON = '{"candidate":"7f84daacc54df09cbbdc232188bf352648129639","references":{"https://api.github.com/repos/netty/netty/git/ref/tags/netty-4.1.137.Final":"publisher tag metadata","https://api.github.com/repos/netty/netty/releases/tags/netty-4.1.137.Final":"publisher release metadata, not binary attestation","https://api.osv.dev/v1/vulns/CVE-2026-18036":"vulnerability record","https://developer.android.com/build/releases/agp-8-13-0-release-notes":"publisher release documentation","https://docs.gradle.org/current/userguide/dependency_verification.html":"historical publisher/affiliated/consumer reference; not automatically trusted","https://downloads.apache.org/commons/KEYS":"historical publisher/affiliated/consumer reference; not automatically trusted","https://downloads.apache.org/maven/KEYS":"historical publisher/affiliated/consumer reference; not automatically trusted","https://home.apache.org/keys/committer/ggregory.asc":"ASF committer","https://keys.openpgp.org/vks/v1/by-fingerprint/0D35D3F60078655126908E8AF3D1600878E85A3D":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/3051D45031E13516A6E8FAFF280D66A55F5316C5":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/41CD49B4EF5876F9E9F691DABAC30622339994C4":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/78DF98EF7F95578FD545B9A159A7C2A1BD98C013":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/7B121B76A7ED6CE6E60AD51784E913A8E3A748C0":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/84789D24DF77A32433CE1F079EB80E92EB2135B1":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/C3259D20DAEC4ACE6D57CC83340B090F727518D8":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/EE0CA873074092F806F59B65D364ABAA39A47320":"key distribution only; not authority or proof of nonrevocation","https://keys.openpgp.org/vks/v1/by-fingerprint/FF6E2C001948C5F2F38B0CC385911F425EC61B51":"key distribution only; not authority or proof of nonrevocation","https://nvd.nist.gov/vuln/detail/CVE-2026-18036":"vulnerability record","https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc":"historical publisher/affiliated/consumer reference; not automatically trusted","https://raw.githubusercontent.com/google/j2objc/master/README.md":"historical publisher/affiliated/consumer reference; not automatically trusted","https://raw.githubusercontent.com/google/turbine/5d422e5bc6ff4928223ea049856d27590661db04/KEYS.txt":"historical publisher/affiliated/consumer reference; not automatically trusted","https://raw.githubusercontent.com/junit-team/junit-framework/main/KEYS":"publisher key list","https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-86/":"publisher advisory"},"rows":[{"artifact":"aapt2-8.13.2-14304508-linux.jar","coordinate":"com.android.tools.build:aapt2:8.13.2-14304508","group":"AAPT2_GOOGLE","sha256":"839609d6d776d6dd60a02aa577d97193ce3e650cf1deaabf062321e23bbd6bf6"},{"artifact":"aapt2-8.13.2-14304508.pom","coordinate":"com.android.tools.build:aapt2:8.13.2-14304508","group":"AAPT2_GOOGLE","sha256":"7e085634f503d42a4f3ea14488c25d4a573914db23c64a5a05a0c5c186c93112"},{"artifact":"jose4j-0.9.6.jar","coordinate":"org.bitbucket.b_c:jose4j:0.9.6","fingerprint":"3051D45031E13516A6E8FAFF280D66A55F5316C5","group":"HISTORICAL_EXPIRED","sha256":"7314af50cde9c99e8eaf43eee617a23edcc6bb43036221064355094999d837ef"},{"artifact":"jose4j-0.9.6.pom","coordinate":"org.bitbucket.b_c:jose4j:0.9.6","fingerprint":"3051D45031E13516A6E8FAFF280D66A55F5316C5","group":"HISTORICAL_EXPIRED","sha256":"3fb7fa713e89d42784bdf4d192ece217400040bda7e933886a9f45ce8b9b557e"},{"artifact":"jdom2-2.0.6.1.jar","coordinate":"org.jdom:jdom2:2.0.6.1","fingerprint":"78DF98EF7F95578FD545B9A159A7C2A1BD98C013","group":"HISTORICAL_EXPIRED","sha256":"0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c"},{"artifact":"jdom2-2.0.6.1.pom","coordinate":"org.jdom:jdom2:2.0.6.1","fingerprint":"78DF98EF7F95578FD545B9A159A7C2A1BD98C013","group":"HISTORICAL_EXPIRED","sha256":"55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3"},{"artifact":"intellij-core-31.13.2.jar","coordinate":"com.android.tools.external.com-intellij:intellij-core:31.13.2","group":"LINT","sha256":"9a6faa6061d0f3d54a64decb61944c1b2c6927f8d325cd298c82c2a8d867ee68"},{"artifact":"intellij-core-31.13.2.pom","coordinate":"com.android.tools.external.com-intellij:intellij-core:31.13.2","group":"LINT","sha256":"21f7df870290113ee81b1c5a373c9cc99a3c252a3fbc76737c08532e5e910e51"},{"artifact":"kotlin-compiler-31.13.2.jar","coordinate":"com.android.tools.external.com-intellij:kotlin-compiler:31.13.2","group":"LINT","sha256":"552dfaffe295d08504870816c27fc09007e1231fb9b14c1ff9bbf861f9b35990"},{"artifact":"kotlin-compiler-31.13.2.pom","coordinate":"com.android.tools.external.com-intellij:kotlin-compiler:31.13.2","group":"LINT","sha256":"2b2294ed4c07646b7ca29a362e04e5fbe489c5b3cf1d2bc4620a5c317666435f"},{"artifact":"uast-31.13.2.jar","coordinate":"com.android.tools.external.org-jetbrains:uast:31.13.2","group":"LINT","sha256":"78f18ac2b2509fb6cb19058e8fc9585c361b97990dd7d5db0c2a94744dfb0a96"},{"artifact":"uast-31.13.2.pom","coordinate":"com.android.tools.external.org-jetbrains:uast:31.13.2","group":"LINT","sha256":"5b5c6c6b71f9815ee531560946bf579b7b9fa806aa9dfbf1b567ed6aa598ee18"},{"artifact":"lint-api-31.13.2.jar","coordinate":"com.android.tools.lint:lint-api:31.13.2","group":"LINT","sha256":"8f770657dba33f305e583c62953a4f174c75a7b1cd2da7d31134be36a96ae2ac"},{"artifact":"lint-api-31.13.2.pom","coordinate":"com.android.tools.lint:lint-api:31.13.2","group":"LINT","sha256":"664d7824766a943679cc031f516bd94843a8ba99cfd8ed0c33e68e8fbcc75407"},{"artifact":"lint-checks-31.13.2.jar","coordinate":"com.android.tools.lint:lint-checks:31.13.2","group":"LINT","sha256":"3b64f395ae17fcea104882b00a4acdc7dc691f5daca5dff2bdde89fa052bb199"},{"artifact":"lint-checks-31.13.2.pom","coordinate":"com.android.tools.lint:lint-checks:31.13.2","group":"LINT","sha256":"6298a80b18b08ff03b3c939424df874c68f449c1591cfa69680e93e3e516e6a2"},{"artifact":"lint-gradle-31.13.2.jar","coordinate":"com.android.tools.lint:lint-gradle:31.13.2","group":"LINT","sha256":"a42b6a41c436d90ca31a13d67afba1157b157efc892a7496f67432bf8a831cbd"},{"artifact":"lint-gradle-31.13.2.pom","coordinate":"com.android.tools.lint:lint-gradle:31.13.2","group":"LINT","sha256":"cbd02ebf01bc37b150ad7ace3f2d533c8ebb0b490e8584e09c9bc4152ad85e66"},{"artifact":"lint-31.13.2.jar","coordinate":"com.android.tools.lint:lint:31.13.2","group":"LINT","sha256":"7f875a980ee23916439d368d073cfbc2ee4e4d99ffe1b3e13da794fef347f29a"},{"artifact":"lint-31.13.2.pom","coordinate":"com.android.tools.lint:lint:31.13.2","group":"LINT","sha256":"c8a5bb4a6ffbb17c07ff72e52c446e0271fd2b3e16c08be37207fd77008ae93e"},{"artifact":"play-sdk-proto-31.13.2.jar","coordinate":"com.android.tools:play-sdk-proto:31.13.2","group":"LINT","sha256":"c6fc15a5c203064cfd2c8a176fdeac72ae0a2d743ec47a2e66a0238d8d870b6b"},{"artifact":"play-sdk-proto-31.13.2.pom","coordinate":"com.android.tools:play-sdk-proto:31.13.2","group":"LINT","sha256":"6e345e9ecc22ad3ff37ec679dd0a2f45cdcb7d6fe6aec3247b002c89b36a5461"},{"artifact":"error_prone_annotations-2.50.0.jar","coordinate":"com.google.errorprone:error_prone_annotations:2.50.0","fingerprint":"EE0CA873074092F806F59B65D364ABAA39A47320","group":"MAVEN_MODERN","historical_reference":"https://github.com/google/turbine/blob/5d422e5bc6ff4928223ea049856d27590661db04/KEYS.txt","sha256":"4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a"},{"artifact":"error_prone_annotations-2.50.0.pom","coordinate":"com.google.errorprone:error_prone_annotations:2.50.0","fingerprint":"EE0CA873074092F806F59B65D364ABAA39A47320","group":"MAVEN_MODERN","historical_reference":"https://github.com/google/turbine/blob/5d422e5bc6ff4928223ea049856d27590661db04/KEYS.txt","sha256":"71a0680d277324bab46bec4b00f6f111c1b794a931d0d8cda79bcb9246982f92"},{"artifact":"error_prone_parent-2.50.0.pom","coordinate":"com.google.errorprone:error_prone_parent:2.50.0","fingerprint":"EE0CA873074092F806F59B65D364ABAA39A47320","group":"MAVEN_MODERN","historical_reference":"https://github.com/google/turbine/blob/5d422e5bc6ff4928223ea049856d27590661db04/KEYS.txt","sha256":"abf45a019db125b50ff55134ec2af94ae3519761038adf0a60b9bd7b4b8b6254"},{"artifact":"failureaccess-1.0.3.jar","coordinate":"com.google.guava:failureaccess:1.0.3","fingerprint":"BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE","group":"MAVEN_MODERN","historical_reference":"https://docs.gradle.org/current/userguide/dependency_verification.html","sha256":"cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"},{"artifact":"failureaccess-1.0.3.pom","coordinate":"com.google.guava:failureaccess:1.0.3","fingerprint":"BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE","group":"MAVEN_MODERN","historical_reference":"https://docs.gradle.org/current/userguide/dependency_verification.html","sha256":"c54beff37f6d42d43e14722d54a522c9ad51ef97fc5b79277e62a3ebf882f3bb"},{"artifact":"guava-parent-33.4.0-android.pom","coordinate":"com.google.guava:guava-parent:33.4.0-android","fingerprint":"BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE","group":"MAVEN_MODERN","historical_reference":"https://docs.gradle.org/current/userguide/dependency_verification.html","sha256":"7220ede61026596fbc720ee4b93246fa2d14f328058532b59ef053de397c7d83"},{"artifact":"guava-parent-33.7.2-jre.pom","coordinate":"com.google.guava:guava-parent:33.7.2-jre","fingerprint":"BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE","group":"MAVEN_MODERN","sha256":"a81570d53c8710355e0216a4405afa93834b17c4cdd0ed9aa8beede3a132bbbe"},{"artifact":"guava-33.7.2-jre.jar","coordinate":"com.google.guava:guava:33.7.2-jre","fingerprint":"BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE","group":"MAVEN_MODERN","historical_reference":"https://docs.gradle.org/current/userguide/dependency_verification.html","sha256":"b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c"},{"artifact":"guava-33.7.2-jre.module","coordinate":"com.google.guava:guava:33.7.2-jre","fingerprint":"BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE","group":"MAVEN_MODERN","historical_reference":"https://docs.gradle.org/current/userguide/dependency_verification.html","sha256":"7170b42bdc6a9cbfd78a2142d6dfb423473503c584bedbae85d24359dca5029f"},{"artifact":"j2objc-annotations-3.1.jar","coordinate":"com.google.j2objc:j2objc-annotations:3.1","fingerprint":"C3259D20DAEC4ACE6D57CC83340B090F727518D8","group":"MAVEN_MODERN","historical_reference":"https://github.com/google/j2objc/blob/master/README.md","sha256":"84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"},{"artifact":"j2objc-annotations-3.1.pom","coordinate":"com.google.j2objc:j2objc-annotations:3.1","fingerprint":"C3259D20DAEC4ACE6D57CC83340B090F727518D8","group":"MAVEN_MODERN","historical_reference":"https://github.com/google/j2objc/blob/master/README.md","sha256":"14570838500034fc1b47c8205ce1c9d6b255c1ccdd2d1afdcdcbf75e89b24a33"},{"artifact":"commons-compress-1.26.0.jar","coordinate":"org.apache.commons:commons-compress:1.26.0","fingerprint":"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB","group":"MAVEN_MODERN","historical_reference":"https://downloads.apache.org/commons/KEYS","sha256":"051aceb8bbcc62d0f5b2b8ac72c53767f9c59bfbd050151e65bef6f51c8ed9c9"},{"artifact":"commons-compress-1.26.0.pom","coordinate":"org.apache.commons:commons-compress:1.26.0","fingerprint":"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB","group":"MAVEN_MODERN","historical_reference":"https://downloads.apache.org/commons/KEYS","sha256":"c1c9681f88d9421730c4da6176492bbaa54052a2326df9e40bc34f4c405227af"},{"artifact":"commons-lang3-3.18.0.jar","coordinate":"org.apache.commons:commons-lang3:3.18.0","fingerprint":"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB","group":"MAVEN_MODERN","historical_reference":"https://downloads.apache.org/commons/KEYS","sha256":"4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"},{"artifact":"commons-lang3-3.18.0.pom","coordinate":"org.apache.commons:commons-lang3:3.18.0","fingerprint":"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB","group":"MAVEN_MODERN","historical_reference":"https://downloads.apache.org/commons/KEYS","sha256":"aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16"},{"artifact":"commons-parent-66.pom","coordinate":"org.apache.commons:commons-parent:66","fingerprint":"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB","group":"MAVEN_MODERN","historical_reference":"https://downloads.apache.org/commons/KEYS","sha256":"48fd6dc846e56b1f408660d163e75300f9e384bb63be482a8082a21d72a8db9c"},{"artifact":"commons-parent-85.pom","coordinate":"org.apache.commons:commons-parent:85","fingerprint":"2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB","group":"MAVEN_MODERN","historical_reference":"https://downloads.apache.org/commons/KEYS","sha256":"d189ff2c0027e96bb65d31e6f227ed2af966169b36af1e973dd5ba08926dc7b5"},{"artifact":"apache-35.pom","coordinate":"org.apache:apache:35","fingerprint":"84789D24DF77A32433CE1F079EB80E92EB2135B1","group":"MAVEN_MODERN","historical_reference":"https://downloads.apache.org/maven/KEYS","sha256":"ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8"},{"artifact":"bcpkix-jdk18on-1.85.jar","coordinate":"org.bouncycastle:bcpkix-jdk18on:1.85","fingerprint":"7B121B76A7ED6CE6E60AD51784E913A8E3A748C0","group":"MAVEN_MODERN","historical_reference":"https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc","sha256":"c9f82b2d4e99c4bbdfccf684e52cc06ea06a0b567bfd0d08f9c5a3f417055996"},{"artifact":"bcpkix-jdk18on-1.85.pom","coordinate":"org.bouncycastle:bcpkix-jdk18on:1.85","fingerprint":"7B121B76A7ED6CE6E60AD51784E913A8E3A748C0","group":"MAVEN_MODERN","historical_reference":"https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc","sha256":"9b052b0cb85cb7d8bb0956afcc74f31c814f1c67e03498e1ca74f8fe8611d957"},{"artifact":"bcprov-jdk18on-1.85.jar","coordinate":"org.bouncycastle:bcprov-jdk18on:1.85","fingerprint":"7B121B76A7ED6CE6E60AD51784E913A8E3A748C0","group":"MAVEN_MODERN","historical_reference":"https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc","sha256":"20af26bf6060bb8005cc2389916812c1e0e998dc48d2ced7131b89461b54cff7"},{"artifact":"bcprov-jdk18on-1.85.pom","coordinate":"org.bouncycastle:bcprov-jdk18on:1.85","fingerprint":"7B121B76A7ED6CE6E60AD51784E913A8E3A748C0","group":"MAVEN_MODERN","historical_reference":"https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc","sha256":"a48e978d6b24c183c4832f5c49d71c1f84156b99c6fa9a410aafb373a254be7c"},{"artifact":"bcutil-jdk18on-1.85.jar","coordinate":"org.bouncycastle:bcutil-jdk18on:1.85","fingerprint":"7B121B76A7ED6CE6E60AD51784E913A8E3A748C0","group":"MAVEN_MODERN","historical_reference":"https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc","sha256":"590f55ed5d68529239898a4a5c4f730b6e37f45d1cfa3fbe51f8485abe32c42d"},{"artifact":"bcutil-jdk18on-1.85.pom","coordinate":"org.bouncycastle:bcutil-jdk18on:1.85","fingerprint":"7B121B76A7ED6CE6E60AD51784E913A8E3A748C0","group":"MAVEN_MODERN","historical_reference":"https://raw.githubusercontent.com/bcgit/bc-java/main/bc_maven_public_key.asc","sha256":"9f1c79a12a7c03d78860e05750dcc44e855e20205c7af7cffbf29a69448d85ea"},{"artifact":"jspecify-1.0.1.jar","coordinate":"org.jspecify:jspecify:1.0.1","fingerprint":"41CD49B4EF5876F9E9F691DABAC30622339994C4","group":"MAVEN_MODERN","historical_reference":"https://chromium.googlesource.com/external/github.com/gradle/gradle/+/17f44d541a169dc7cb1e6258877483e5969c3b34/gradle/verification-metadata.xml","sha256":"070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"},{"artifact":"jspecify-1.0.1.module","coordinate":"org.jspecify:jspecify:1.0.1","fingerprint":"41CD49B4EF5876F9E9F691DABAC30622339994C4","group":"MAVEN_MODERN","historical_reference":"https://chromium.googlesource.com/external/github.com/gradle/gradle/+/17f44d541a169dc7cb1e6258877483e5969c3b34/gradle/verification-metadata.xml","sha256":"6835d6ac762a99c85e6c3ba6c942be2c6997aaec98f07dedfe9917dae22bda96"},{"artifact":"junit-bom-5.10.1.module","coordinate":"org.junit:junit-bom:5.10.1","fingerprint":"FF6E2C001948C5F2F38B0CC385911F425EC61B51","group":"MAVEN_MODERN","sha256":"21b0afcfffe2ecb3770f5eb00ae7a19feaee94e771fa3918173850dae78067b7"},{"artifact":"junit-bom-5.10.1.pom","coordinate":"org.junit:junit-bom:5.10.1","fingerprint":"FF6E2C001948C5F2F38B0CC385911F425EC61B51","group":"MAVEN_MODERN","historical_reference":"https://github.com/junit-team/junit-framework/blob/main/KEYS","sha256":"21c4b0286f4b20069577ff4b20978a85c100ac8a46b6f1c8672fbaab337bc3f2"},{"artifact":"junit-bom-5.13.1.module","coordinate":"org.junit:junit-bom:5.13.1","fingerprint":"FF6E2C001948C5F2F38B0CC385911F425EC61B51","group":"MAVEN_MODERN","sha256":"33c07ab9724790a6e5859ba07d69117ac530439724545a81c4179e3272c75de8"},{"artifact":"junit-bom-5.13.1.pom","coordinate":"org.junit:junit-bom:5.13.1","fingerprint":"FF6E2C001948C5F2F38B0CC385911F425EC61B51","group":"MAVEN_MODERN","historical_reference":"https://github.com/junit-team/junit-framework/blob/main/KEYS","sha256":"fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3"},{"artifact":"netty-buffer-4.1.137.Final.jar","coordinate":"io.netty:netty-buffer:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"f474b14c7734f15e0540394cb6f39d67777b7581a42919e4ac89d253d4efd929"},{"artifact":"netty-buffer-4.1.137.Final.pom","coordinate":"io.netty:netty-buffer:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"5ea302272928331a37743c30f166bfbbe6c1f27e268d2c8b3e73c1e06702abf3"},{"artifact":"netty-codec-http2-4.1.137.Final.jar","coordinate":"io.netty:netty-codec-http2:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"576ddcfb51b78e86f145c9a52b60e500b1a1d5a257cafec8aa5416ffba044b49"},{"artifact":"netty-codec-http2-4.1.137.Final.pom","coordinate":"io.netty:netty-codec-http2:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"02d3f7e352077e3663bd188bf53a944a1434e410ea582e5731edac4f96a70d58"},{"artifact":"netty-codec-http-4.1.137.Final.jar","coordinate":"io.netty:netty-codec-http:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"0535bb5a736472bef5c948d15eb273c4ab9f796656fc7c5d6b982ad92bddbd49"},{"artifact":"netty-codec-http-4.1.137.Final.pom","coordinate":"io.netty:netty-codec-http:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"8b20d9e9a4b59ef8b58136e6a6d936299168960e46d66a00f2d60123f6307447"},{"artifact":"netty-codec-socks-4.1.137.Final.jar","coordinate":"io.netty:netty-codec-socks:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"4a6190e08988c058bfeef2b5965e71946439c771abf721c68f4039b4e7b023e8"},{"artifact":"netty-codec-socks-4.1.137.Final.pom","coordinate":"io.netty:netty-codec-socks:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"cdf7b6e497dce98fe6c3a0fee65e7db9697fbe5d6095e789caaa26c800e7f823"},{"artifact":"netty-codec-4.1.137.Final.jar","coordinate":"io.netty:netty-codec:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"9987b6a660b0a6b1f0d791485dae33180b3d1c63687c006fe6d3fd025e9e3798"},{"artifact":"netty-codec-4.1.137.Final.pom","coordinate":"io.netty:netty-codec:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"6d389cab868344dfe7299f5aa24f82fc0a2cac0e43fd207dd178b334c27601d8"},{"artifact":"netty-common-4.1.137.Final.jar","coordinate":"io.netty:netty-common:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"d31926b01adcc07af86f5e27b81b6d6c115df17d366e835d1fc3f5a1924e7e52"},{"artifact":"netty-common-4.1.137.Final.pom","coordinate":"io.netty:netty-common:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"143b18644fb2e533b661f97113d58e1810dc5aff8549f867f85643f267e964cc"},{"artifact":"netty-handler-proxy-4.1.137.Final.jar","coordinate":"io.netty:netty-handler-proxy:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"843de10c4cef34cbc1a5344090f1b57db532fbebf141559862da675f6b656df4"},{"artifact":"netty-handler-proxy-4.1.137.Final.pom","coordinate":"io.netty:netty-handler-proxy:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"09c22131eae983bff6f67f2b926ae326faa330d1b29049dc792ce4ded49255aa"},{"artifact":"netty-handler-4.1.137.Final.jar","coordinate":"io.netty:netty-handler:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"d0e4c6ee4779f59f6ab2fb5d388e4f57147c82270164b37945764bb9bda96a44"},{"artifact":"netty-handler-4.1.137.Final.pom","coordinate":"io.netty:netty-handler:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"4af68c10b23bdc576ec83615b3004a5433c3dfffece5891886e06bdc84bcae48"},{"artifact":"netty-parent-4.1.137.Final.pom","coordinate":"io.netty:netty-parent:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"27e3f74480fdc4bff6469ab9e9983f4a1e42fa1589a37e13b5ec290e2a913e6b"},{"artifact":"netty-resolver-4.1.137.Final.jar","coordinate":"io.netty:netty-resolver:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"b4cf2aeedd9fc7c8c439bbfe574f63cfe5b83392e88bbc07ca0e8424b7cff955"},{"artifact":"netty-resolver-4.1.137.Final.pom","coordinate":"io.netty:netty-resolver:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"c53455466bbfcae8b8694020adffe9bcf3c80522c488a35a518e0a8971c1f2aa"},{"artifact":"netty-transport-native-unix-common-4.1.137.Final.jar","coordinate":"io.netty:netty-transport-native-unix-common:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"8056e7637f9948f953314894cf995ab664711b66c73c4cd5b593ae84f0b1048c"},{"artifact":"netty-transport-native-unix-common-4.1.137.Final.pom","coordinate":"io.netty:netty-transport-native-unix-common:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"7c0b866bf08c1a00c7b9dba7810344f8aaa24e548af34f2292681e0a4cbcabf9"},{"artifact":"netty-transport-4.1.137.Final.jar","coordinate":"io.netty:netty-transport:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"6251adc2a2921572382732a2db188d4f4f2251fd6ebb49c5d44bbf33d6bfb1a7"},{"artifact":"netty-transport-4.1.137.Final.pom","coordinate":"io.netty:netty-transport:4.1.137.Final","fingerprint":"0D35D3F60078655126908E8AF3D1600878E85A3D","group":"NETTY_SHA1","sha256":"d78debcdc4e5de346f8ea6ccae493c6fc0a95608b902b0a20d0f5860d864cc1c"}],"source_ledger_sha256":"2b7bf1fdbda2d42e15f71ad6b00b316f1042cb601ce6d8a9052581b2c98777ad"}'
+          if digest(SCOPE_JSON.encode()) != 'd46b1d35158a2d3a12ba581ff03672ab3ab96a0751241d7be5713ceb2cb53214': raise SystemExit("scope mismatch")
+          raise SystemExit(0 if main(json.loads(SCOPE_JSON),pathlib.Path("rd-fiduciary-evidence")) else 1)
+          PYTHON
+      - name: Preserve original evidence and receipt
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: RD-SCA-36-MAVEN-METADATA-QUARANTINE
-          path: rd-sca36-quarantine/
+          name: RD-PRODUCTION-CLOSEOUT-01-FIDUCIARY-EVIDENCE
+          path: rd-fiduciary-evidence/
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
           compression-level: 0
