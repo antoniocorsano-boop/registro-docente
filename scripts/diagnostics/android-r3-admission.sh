@@ -155,11 +155,24 @@ if test "$CANDIDATE_SHA" != "$r3a"; then
                   if test "$CANDIDATE_SHA" != "$rdsca37" &&
                      git merge-base --is-ancestor "$rdsca37" "$CANDIDATE_SHA"; then
                     test "$(git rev-parse "$rdsca37^{tree}")" = fbdd24864295dc9c819f349c03188c8c4fdc3941
-                    check_delta "$rdsca37" "$CANDIDATE_SHA" \
+                    # RD-SCA-43: technical event recovery only. Freeze the exact
+                    # published RD-SCA-39 tree and admit at most one direct
+                    # verifier-only successor. Independent governance must pin
+                    # the successor SHA and verifier blob before admission.
+                    rdsca39=2fb2fe5864a736edf5a6d5fe424e80b69e439fc9
+                    rdsca39_head="$CANDIDATE_SHA"
+                    if test "$CANDIDATE_SHA" != "$rdsca39" &&
+                       git merge-base --is-ancestor "$rdsca39" "$CANDIDATE_SHA"; then
+                      test "$(git rev-parse "$rdsca39^{tree}")" = b606c6fa93ff18caacf154f0a5606a4d20be5d0d
+                      check_delta "$rdsca39" "$CANDIDATE_SHA" scripts/diagnostics/android-r3-admission.sh
+                      test "$(git ls-tree "$CANDIDATE_SHA" -- scripts/diagnostics/android-r3-admission.sh | cut -d ' ' -f 1)" = 100644
+                      rdsca39_head="$rdsca39"
+                    fi
+                    check_delta "$rdsca37" "$rdsca39_head" \
                       scripts/diagnostics/android-r3-admission.sh \
                       mobile/android-probe/verify-lint-inventory.py \
                       mobile/android-probe/test_lint_inventory.py
-                    rdsca38_delta=$(git ls-tree "$CANDIDATE_SHA" -- mobile/android-probe/verify-lint-inventory.py mobile/android-probe/test_lint_inventory.py | sha256sum)
+                    rdsca38_delta=$(git ls-tree "$rdsca39_head" -- mobile/android-probe/verify-lint-inventory.py mobile/android-probe/test_lint_inventory.py | sha256sum)
                     test "${rdsca38_delta%% *}" = 57202c8d715e20d7da5e4484b416c78d9c501c7629ddcfbb194c351688a9dbf4
                     rdsca37_head="$rdsca37"
                   fi
