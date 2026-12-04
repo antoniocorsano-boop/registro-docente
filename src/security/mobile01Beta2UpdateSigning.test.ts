@@ -20,6 +20,7 @@ function write(path: string, value: string, executable=false) {
 type Identity = {app:string;code:number;name:string;debug?:boolean;cert?:string;second?:string};
 const base = {app:'it.trama.registrodocente',code:10003,name:'0.1.0-beta.1-rc.3'};
 const candidate = {app:base.app,code:10004,name:'0.1.0-beta.2-rc.2'};
+const rc3 = {app:base.app,code:10005,name:'0.1.0-beta.2-rc.3'};
 // Explicit SDK doubles, not cryptographic or APK evidence.
 function signingAttempt(dir:string, next:Identity, prior:Identity|null, options:{key?:string;badHash?:boolean}={}) {
   const sdk=join(dir,'sdk'), tools=join(sdk,'build-tools','36.0.0');
@@ -56,6 +57,12 @@ function signingAttempt(dir:string, next:Identity, prior:Identity|null, options:
 describe('BETA2-UPDATE-03 owner-local signing guard behavior (SDK doubles only)',()=>{
   test('permits increasing installed Beta1 RC3 to Beta2 RC2 with matching signer',()=>withDirectory(dir=>{
     const result=signingAttempt(dir,candidate,{...base,cert:certificate});
+    expect(result.code).toBe(0);
+    expect(result.created).toBe(true);
+    expect(result.output).toContain('Signed candidate, NOT released');
+  }));
+  test('accepts RC2 to RC3 in the same Beta series with a matching certificate',()=>withDirectory(dir=>{
+    const result=signingAttempt(dir,rc3,{...candidate,cert:certificate});
     expect(result.code).toBe(0);
     expect(result.created).toBe(true);
     expect(result.output).toContain('Signed candidate, NOT released');
