@@ -1,0 +1,29 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :resolveAgp FAILED
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '<laboratory>/build.gradle' line: 60
+
+* What went wrong:
+Execution failed for task ':resolveAgp'.
+> Dependency verification failed for configuration ':runtimeClasspath'
+  4 artifacts failed verification:
+    - jdom2-2.0.6.1.jar (org.jdom:jdom2:2.0.6.1) from repository maven
+    - jdom2-2.0.6.1.pom (org.jdom:jdom2:2.0.6.1) from repository maven
+    - jose4j-0.9.6.jar (org.bitbucket.b_c:jose4j:0.9.6) from repository maven
+    - jose4j-0.9.6.pom (org.bitbucket.b_c:jose4j:0.9.6) from repository maven
+  If the artifacts are trustworthy, you will need to update the gradle/verification-metadata.xml file. For more on how to do this, please refer to https://docs.gradle.org/8.14.8/userguide/dependency_verification.html#sec:troubleshooting-verification in the Gradle documentation.
+  
+  Open this report for more details: file://<laboratory>/build/reports/dependency-verification/at-1796190071233/dependency-verification-report.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8s
+1 actionable task: 1 executed

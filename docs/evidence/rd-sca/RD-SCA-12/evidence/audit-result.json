@@ -1,0 +1,21 @@
+{
+  "original_artifacts": 681,
+  "proposed_artifacts": 813,
+  "new_exact_pins": 132,
+  "prior_unchanged": 128,
+  "residuals": 4,
+  "admitted": 0,
+  "configuration_unchanged": true,
+  "git_blob": "171aff841a11b8307f5ef1ccdece58a47615cda4",
+  "residual_local_hash_and_size_pass": 4,
+  "negative_tests_rejected": [
+    "changed-original",
+    "changed-configuration",
+    "duplicate-artifact",
+    "extra-pin",
+    "wrong-digest",
+    "unauthorized-admission",
+    "duplicate-ledger",
+    "changed-prior-basis"
+  ]
+}

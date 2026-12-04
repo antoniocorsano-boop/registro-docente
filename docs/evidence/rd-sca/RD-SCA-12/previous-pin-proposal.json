@@ -1,0 +1,1058 @@
+[
+  {
+    "coordinate": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+    "artifact": "aapt2-proto-8.13.2-14304508.jar",
+    "sha256": "a6cda82d508ec3b325a9e37f78f9fa84556ff340cf43bb23c627b0f39e746f0e",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+    "artifact": "aapt2-proto-8.13.2-14304508.module",
+    "sha256": "7d5b7285f476c82008f0d39f506b0b8c53f1b026bd624d7adc688216be8ea5be",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:aaptcompiler:8.13.2",
+    "artifact": "aaptcompiler-8.13.2.jar",
+    "sha256": "f6f6706d3b7a261e242820da5c855123d3c23738159ca3726e0c34e482b80770",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:aaptcompiler:8.13.2",
+    "artifact": "aaptcompiler-8.13.2.module",
+    "sha256": "0e3ba6b43ad98fa69131de1d8b6c6a7541b3af71443dcb5d52a2cffc2558ee6b",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-ddmlib-proto:31.13.2",
+    "artifact": "android-device-provider-ddmlib-proto-31.13.2.jar",
+    "sha256": "047aecdd66e106137f77a52c442f1b83db7d6e8496899800251f206c7f39de65",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-ddmlib-proto:31.13.2",
+    "artifact": "android-device-provider-ddmlib-proto-31.13.2.pom",
+    "sha256": "41162373faa669cfd74101077ec29cf285222e931ba889c53e60ff60ecf6631e",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-profile-proto:31.13.2",
+    "artifact": "android-device-provider-profile-proto-31.13.2.jar",
+    "sha256": "3e7b098f6e3ecae31b6f7909c343b4ec09aa18d8a89f41bf92077ba4b056f453",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-profile-proto:31.13.2",
+    "artifact": "android-device-provider-profile-proto-31.13.2.pom",
+    "sha256": "d55574b5dda6b08b76ab10a926495934c7ddc10f617d336e779b603b555e9ba2",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.13.2",
+    "artifact": "android-test-plugin-host-additional-test-output-proto-31.13.2.jar",
+    "sha256": "6ba7e6ac2208d74c1bb5f1d1464abafc6a45d8710b20455a2dc02adf8726bc83",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.13.2",
+    "artifact": "android-test-plugin-host-additional-test-output-proto-31.13.2.pom",
+    "sha256": "af2a8bbce9a376c0def4aaf287a19dce85202f127b523242ffe1f8041e14df28",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.13.2",
+    "artifact": "android-test-plugin-host-apk-installer-proto-31.13.2.jar",
+    "sha256": "4f2b610542e91a35a396b04368a784036e42b8787021460550b9a3495bb8245b",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.13.2",
+    "artifact": "android-test-plugin-host-apk-installer-proto-31.13.2.pom",
+    "sha256": "a8bd59c4d3ba1e8c1ee04266f6af2a46d2a89f209e5e596b163759c1bd480f2a",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.13.2",
+    "artifact": "android-test-plugin-host-coverage-proto-31.13.2.jar",
+    "sha256": "fa86719a3dc5de465f7e0c023184414c27f8fd53a34fd557289c0bf6df340244",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.13.2",
+    "artifact": "android-test-plugin-host-coverage-proto-31.13.2.pom",
+    "sha256": "e56dce1b6700e9fd4a1b9b4f5cadaad0864d3982ee64933922b5d4e0c08aa745",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.13.2",
+    "artifact": "android-test-plugin-host-emulator-control-proto-31.13.2.jar",
+    "sha256": "a4f34aae0f9ffa026dbf7151436dd7ae53becb72622b40f2c479cac8943d9319",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.13.2",
+    "artifact": "android-test-plugin-host-emulator-control-proto-31.13.2.pom",
+    "sha256": "8f14e76b48e46ba5264a8f8fa4d98f8085ab654c4f175a7e04f40fac6019d794",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-logcat-proto:31.13.2",
+    "artifact": "android-test-plugin-host-logcat-proto-31.13.2.jar",
+    "sha256": "c1f6ebbacdad559b6efe4eaa29561552b33156395f069cd9703fda09c462dea6",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-logcat-proto:31.13.2",
+    "artifact": "android-test-plugin-host-logcat-proto-31.13.2.pom",
+    "sha256": "ff30d1b49188298cf926a30a914db56569be02e445aa6d0356520750ac98c5a8",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.13.2",
+    "artifact": "android-test-plugin-result-listener-gradle-proto-31.13.2.jar",
+    "sha256": "d429b9312dffa0503381d1ee1b18a999bd901e7456612b2fb48c6a5d5a2caf88",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.13.2",
+    "artifact": "android-test-plugin-result-listener-gradle-proto-31.13.2.pom",
+    "sha256": "35447271757de4d1668eb1dcb4da1b876a4b944407624cbdebad5b1edb4448fa",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:annotations:31.13.2",
+    "artifact": "annotations-31.13.2.jar",
+    "sha256": "3b4bb9620c17d19e5bd91ac1988080553573b4c3b739fdd92416f42f2daf3e78",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:annotations:31.13.2",
+    "artifact": "annotations-31.13.2.pom",
+    "sha256": "eb73f215814a97af217ba71a6c6859fb1c7e57b13c5d6ccd9959de2c97424755",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "org.apache:apache:35",
+    "artifact": "apache-35.pom",
+    "sha256": "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.android.tools.build:apksig:8.13.2",
+    "artifact": "apksig-8.13.2.jar",
+    "sha256": "c070ed1394629d74641aa0906f60b2ffa1ee77e6366a1f93437f59717b1aeb89",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:apksig:8.13.2",
+    "artifact": "apksig-8.13.2.pom",
+    "sha256": "223ded8268e7f0ee9df0109d8049ced61474b5ebd848c2d3a088932a2c5cc823",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:apkzlib:8.13.2",
+    "artifact": "apkzlib-8.13.2.jar",
+    "sha256": "29091c9457252f997ddfeafb33dd65a373ad45840128f945832d8eafd9118561",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:apkzlib:8.13.2",
+    "artifact": "apkzlib-8.13.2.pom",
+    "sha256": "b3348da025b08b533f2e6e39138692ea0b1a89955ddc3e1b8db1796a553146d4",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.databinding:baseLibrary:8.13.2",
+    "artifact": "baseLibrary-8.13.2.jar",
+    "sha256": "794113709dab21b06c262b3795e73cb708fbacae61715f34361e1af6237a1870",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.databinding:baseLibrary:8.13.2",
+    "artifact": "baseLibrary-8.13.2.pom",
+    "sha256": "dff7770f15cce85e1baa862e0947a1f6e6eec4d64970bbb3ecc7af0dc14a6d1c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "org.bouncycastle:bcpkix-jdk18on:1.85",
+    "artifact": "bcpkix-jdk18on-1.85.jar",
+    "sha256": "c9f82b2d4e99c4bbdfccf684e52cc06ea06a0b567bfd0d08f9c5a3f417055996",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.bouncycastle:bcpkix-jdk18on:1.85",
+    "artifact": "bcpkix-jdk18on-1.85.pom",
+    "sha256": "9b052b0cb85cb7d8bb0956afcc74f31c814f1c67e03498e1ca74f8fe8611d957",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.bouncycastle:bcprov-jdk18on:1.85",
+    "artifact": "bcprov-jdk18on-1.85.jar",
+    "sha256": "20af26bf6060bb8005cc2389916812c1e0e998dc48d2ced7131b89461b54cff7",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.bouncycastle:bcprov-jdk18on:1.85",
+    "artifact": "bcprov-jdk18on-1.85.pom",
+    "sha256": "a48e978d6b24c183c4832f5c49d71c1f84156b99c6fa9a410aafb373a254be7c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.bouncycastle:bcutil-jdk18on:1.85",
+    "artifact": "bcutil-jdk18on-1.85.jar",
+    "sha256": "590f55ed5d68529239898a4a5c4f730b6e37f45d1cfa3fbe51f8485abe32c42d",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.bouncycastle:bcutil-jdk18on:1.85",
+    "artifact": "bcutil-jdk18on-1.85.pom",
+    "sha256": "9f1c79a12a7c03d78860e05750dcc44e855e20205c7af7cffbf29a69448d85ea",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.android.tools.build:builder:8.13.2",
+    "artifact": "builder-8.13.2.jar",
+    "sha256": "7d393f8553120c7d7a869cb33c4279aad9485986773f63af97af08ea2e1ff37a",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:builder:8.13.2",
+    "artifact": "builder-8.13.2.module",
+    "sha256": "4a8a108de5f04142a6757861a0a57a298b936b7b7f7f9c5b91e5caa9a7efda90",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-model:8.13.2",
+    "artifact": "builder-model-8.13.2.jar",
+    "sha256": "ae5e95515ab348d34a35be83ed315c5fb7e8c0667e186f4e156c65dfaa2615fe",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-model:8.13.2",
+    "artifact": "builder-model-8.13.2.module",
+    "sha256": "5ae11d7a40857e1a4b0bc6a7f4218255c96169b7011535f9a30b77b5f6e327a1",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-test-api:8.13.2",
+    "artifact": "builder-test-api-8.13.2.jar",
+    "sha256": "3cfed0baec2e7d0e64566f6808a00ef5e051ad76fc4fba9d464d11a3c2f986a9",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-test-api:8.13.2",
+    "artifact": "builder-test-api-8.13.2.module",
+    "sha256": "4f72f3a9fd3e9f516c36cefac6978dcc040496210b8cfad7d2954c83bba0e990",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:common:31.13.2",
+    "artifact": "common-31.13.2.jar",
+    "sha256": "d4ebe1711de0cf509c4d562245624ba21ab147944bcdde6351bfb6e8daccf826",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:common:31.13.2",
+    "artifact": "common-31.13.2.pom",
+    "sha256": "2613d76694fd4a45bbc68b165c14537d5b5469dbea6daa77d9c32e8f85421473",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "org.apache.commons:commons-compress:1.26.0",
+    "artifact": "commons-compress-1.26.0.jar",
+    "sha256": "051aceb8bbcc62d0f5b2b8ac72c53767f9c59bfbd050151e65bef6f51c8ed9c9",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.apache.commons:commons-compress:1.26.0",
+    "artifact": "commons-compress-1.26.0.pom",
+    "sha256": "c1c9681f88d9421730c4da6176492bbaa54052a2326df9e40bc34f4c405227af",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.apache.commons:commons-lang3:3.18.0",
+    "artifact": "commons-lang3-3.18.0.jar",
+    "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.apache.commons:commons-lang3:3.18.0",
+    "artifact": "commons-lang3-3.18.0.pom",
+    "sha256": "aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.apache.commons:commons-parent:66",
+    "artifact": "commons-parent-66.pom",
+    "sha256": "48fd6dc846e56b1f408660d163e75300f9e384bb63be482a8082a21d72a8db9c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.apache.commons:commons-parent:85",
+    "artifact": "commons-parent-85.pom",
+    "sha256": "d189ff2c0027e96bb65d31e6f227ed2af966169b36af1e973dd5ba08926dc7b5",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:crash:31.13.2",
+    "artifact": "crash-31.13.2.jar",
+    "sha256": "cca97ac29a1329bd310a3e832b6e57f46227e501aa529c00a63df217c5d7df41",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:crash:31.13.2",
+    "artifact": "crash-31.13.2.pom",
+    "sha256": "f91761f271199b088e85b6232e059833e114f56a13f11a55795c76feb9636693",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "androidx.databinding:databinding-common:8.13.2",
+    "artifact": "databinding-common-8.13.2.jar",
+    "sha256": "66cab82639dac0f6c2433464c093b074d608c4bb887ec38a9b8bc4ac98126732",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "androidx.databinding:databinding-common:8.13.2",
+    "artifact": "databinding-common-8.13.2.pom",
+    "sha256": "1d1b2c91e89310786dee770e9126f2fa20ed12e3e617e439ca289ff5df3913b1",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "androidx.databinding:databinding-compiler-common:8.13.2",
+    "artifact": "databinding-compiler-common-8.13.2.jar",
+    "sha256": "a2c3fff0c39ac72c4c21c415017066c263efe170d8aeb9d339a3eca7c0d79f1e",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "androidx.databinding:databinding-compiler-common:8.13.2",
+    "artifact": "databinding-compiler-common-8.13.2.pom",
+    "sha256": "6fe77285fff9caa61626a3fc6ff6352548f8190a2c7434be921ecfef46bea3eb",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.ddms:ddmlib:31.13.2",
+    "artifact": "ddmlib-31.13.2.jar",
+    "sha256": "839957f961100713ea0eed628a8684cc39aa479631c36249793e6df7e0cd63d8",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.ddms:ddmlib:31.13.2",
+    "artifact": "ddmlib-31.13.2.pom",
+    "sha256": "9a884b3a0ced5f197ed35d5ff28dd440824aeb6a8c421fc68276eb81922ad0c0",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:dvlib:31.13.2",
+    "artifact": "dvlib-31.13.2.jar",
+    "sha256": "e3cf3fdc947788dee8d5baa76cb72a66571174bc4741edf0e3bab97a7ca90e1b",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:dvlib:31.13.2",
+    "artifact": "dvlib-31.13.2.pom",
+    "sha256": "1caaab9022160322cb3107f3fe9e15b815ebd37f7568bc64952b590a2ddce706",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.google.errorprone:error_prone_annotations:2.50.0",
+    "artifact": "error_prone_annotations-2.50.0.jar",
+    "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.errorprone:error_prone_annotations:2.50.0",
+    "artifact": "error_prone_annotations-2.50.0.pom",
+    "sha256": "71a0680d277324bab46bec4b00f6f111c1b794a931d0d8cda79bcb9246982f92",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.errorprone:error_prone_parent:2.50.0",
+    "artifact": "error_prone_parent-2.50.0.pom",
+    "sha256": "abf45a019db125b50ff55134ec2af94ae3519761038adf0a60b9bd7b4b8b6254",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.guava:failureaccess:1.0.3",
+    "artifact": "failureaccess-1.0.3.jar",
+    "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.guava:failureaccess:1.0.3",
+    "artifact": "failureaccess-1.0.3.pom",
+    "sha256": "c54beff37f6d42d43e14722d54a522c9ad51ef97fc5b79277e62a3ebf882f3bb",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle:8.13.2",
+    "artifact": "gradle-8.13.2.jar",
+    "sha256": "e494f7ce75ca6c1abff301d4a70b18fdd3d6af855875f4f85082bb7608f041de",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle:8.13.2",
+    "artifact": "gradle-8.13.2.module",
+    "sha256": "0aac0bee1a4fc65cd69a6788548a7e21d246250c858017e11e3bf23163cb75a7",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-api:8.13.2",
+    "artifact": "gradle-api-8.13.2.jar",
+    "sha256": "a8dcdc6f1338f7055f6b1bc265317e14d65833e6c7f72b2102c5568e1df4d792",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-api:8.13.2",
+    "artifact": "gradle-api-8.13.2.module",
+    "sha256": "1be00181670666873cd0128e9dec6ee99cd2ae207bab909ecc11ff0cf729bc5d",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-common-api:8.13.2",
+    "artifact": "gradle-common-api-8.13.2.jar",
+    "sha256": "fcde805fcd5739aed607a9cdc325316f422fa05a46e140a291d2f24eca3a59fe",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-common-api:8.13.2",
+    "artifact": "gradle-common-api-8.13.2.module",
+    "sha256": "9e6edcd959f6ed87a2273b85de0f4efac26e7cdcbf4bd6a4a3f4e05c8e7e7c1c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-settings-api:8.13.2",
+    "artifact": "gradle-settings-api-8.13.2.jar",
+    "sha256": "370438bcf7782d8c5b407370365b047bf063f99a7745e1f5f1853183398d07a6",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-settings-api:8.13.2",
+    "artifact": "gradle-settings-api-8.13.2.module",
+    "sha256": "e5cac798c13234eea43adb084c5c81c20ad1c36cc4b5b57f3922d91f4ec024d6",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.google.guava:guava:33.7.2-jre",
+    "artifact": "guava-33.7.2-jre.jar",
+    "sha256": "b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.guava:guava:33.7.2-jre",
+    "artifact": "guava-33.7.2-jre.module",
+    "sha256": "7170b42bdc6a9cbfd78a2142d6dfb423473503c584bedbae85d24359dca5029f",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.guava:guava-parent:33.4.0-android",
+    "artifact": "guava-parent-33.4.0-android.pom",
+    "sha256": "7220ede61026596fbc720ee4b93246fa2d14f328058532b59ef053de397c7d83",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.j2objc:j2objc-annotations:3.1",
+    "artifact": "j2objc-annotations-3.1.jar",
+    "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.google.j2objc:j2objc-annotations:3.1",
+    "artifact": "j2objc-annotations-3.1.pom",
+    "sha256": "14570838500034fc1b47c8205ce1c9d6b255c1ccdd2d1afdcdcbf75e89b24a33",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.jdom:jdom2:2.0.6.1",
+    "artifact": "jdom2-2.0.6.1.jar",
+    "sha256": "0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c",
+    "proposed": false,
+    "admitted": false,
+    "basis": "Historical expired-key warning; hold"
+  },
+  {
+    "coordinate": "org.jdom:jdom2:2.0.6.1",
+    "artifact": "jdom2-2.0.6.1.pom",
+    "sha256": "55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3",
+    "proposed": false,
+    "admitted": false,
+    "basis": "Historical expired-key warning; hold"
+  },
+  {
+    "coordinate": "org.bitbucket.b_c:jose4j:0.9.6",
+    "artifact": "jose4j-0.9.6.jar",
+    "sha256": "7314af50cde9c99e8eaf43eee617a23edcc6bb43036221064355094999d837ef",
+    "proposed": false,
+    "admitted": false,
+    "basis": "Historical expired-key warning; hold"
+  },
+  {
+    "coordinate": "org.bitbucket.b_c:jose4j:0.9.6",
+    "artifact": "jose4j-0.9.6.pom",
+    "sha256": "3fb7fa713e89d42784bdf4d192ece217400040bda7e933886a9f45ce8b9b557e",
+    "proposed": false,
+    "admitted": false,
+    "basis": "Historical expired-key warning; hold"
+  },
+  {
+    "coordinate": "org.jspecify:jspecify:1.0.1",
+    "artifact": "jspecify-1.0.1.jar",
+    "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.jspecify:jspecify:1.0.1",
+    "artifact": "jspecify-1.0.1.module",
+    "sha256": "6835d6ac762a99c85e6c3ba6c942be2c6997aaec98f07dedfe9917dae22bda96",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.junit:junit-bom:5.10.1",
+    "artifact": "junit-bom-5.10.1.pom",
+    "sha256": "21c4b0286f4b20069577ff4b20978a85c100ac8a46b6f1c8672fbaab337bc3f2",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "org.junit:junit-bom:5.13.1",
+    "artifact": "junit-bom-5.13.1.pom",
+    "sha256": "fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+    "artifact": "layoutlib-api-31.13.2.jar",
+    "sha256": "d06bc650247632a4a4e6596b87312019f45e900267c5476c47a5bfa6e3fd3132",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+    "artifact": "layoutlib-api-31.13.2.pom",
+    "sha256": "b6d13597b292e5235c11ede0047fdce708ed9f0ade6b039c5f02770ba8d61053",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-model:31.13.2",
+    "artifact": "lint-model-31.13.2.jar",
+    "sha256": "9ee55d8fd002736ed95ee97fb05f4df7ae01f4f976f738fbf37ecab795e59319",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-model:31.13.2",
+    "artifact": "lint-model-31.13.2.pom",
+    "sha256": "9261641f5e3b5b7ce4cdcd3b75d74679bcb0acc6fae5cc8087df501893959b81",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+    "artifact": "lint-typedef-remover-31.13.2.jar",
+    "sha256": "4a3ba3babfd79e6fc67bcef647fb4ecfeaf59b481b108f7c2eba4d1c5c6dea8e",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+    "artifact": "lint-typedef-remover-31.13.2.pom",
+    "sha256": "55216e820979bb7c9503f7ea3c10298f7c418ff3bc72fb29fafed541d9f8e421",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:manifest-merger:31.13.2",
+    "artifact": "manifest-merger-31.13.2.jar",
+    "sha256": "40d25f5940c2e50bf7e18e325f7fbb9c86cf45db5a85d1cef8ef985404227a1f",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.build:manifest-merger:31.13.2",
+    "artifact": "manifest-merger-31.13.2.module",
+    "sha256": "4bd9d47df07b78174a72faa92423935af29d17c9896a84b658b921f6f1a92348",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "io.netty:netty-buffer:4.1.137.Final",
+    "artifact": "netty-buffer-4.1.137.Final.jar",
+    "sha256": "f474b14c7734f15e0540394cb6f39d67777b7581a42919e4ac89d253d4efd929",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-buffer:4.1.137.Final",
+    "artifact": "netty-buffer-4.1.137.Final.pom",
+    "sha256": "5ea302272928331a37743c30f166bfbbe6c1f27e268d2c8b3e73c1e06702abf3",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec:4.1.137.Final",
+    "artifact": "netty-codec-4.1.137.Final.jar",
+    "sha256": "9987b6a660b0a6b1f0d791485dae33180b3d1c63687c006fe6d3fd025e9e3798",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec:4.1.137.Final",
+    "artifact": "netty-codec-4.1.137.Final.pom",
+    "sha256": "6d389cab868344dfe7299f5aa24f82fc0a2cac0e43fd207dd178b334c27601d8",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec-http:4.1.137.Final",
+    "artifact": "netty-codec-http-4.1.137.Final.jar",
+    "sha256": "0535bb5a736472bef5c948d15eb273c4ab9f796656fc7c5d6b982ad92bddbd49",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec-http:4.1.137.Final",
+    "artifact": "netty-codec-http-4.1.137.Final.pom",
+    "sha256": "8b20d9e9a4b59ef8b58136e6a6d936299168960e46d66a00f2d60123f6307447",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec-http2:4.1.137.Final",
+    "artifact": "netty-codec-http2-4.1.137.Final.jar",
+    "sha256": "576ddcfb51b78e86f145c9a52b60e500b1a1d5a257cafec8aa5416ffba044b49",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec-http2:4.1.137.Final",
+    "artifact": "netty-codec-http2-4.1.137.Final.pom",
+    "sha256": "02d3f7e352077e3663bd188bf53a944a1434e410ea582e5731edac4f96a70d58",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec-socks:4.1.137.Final",
+    "artifact": "netty-codec-socks-4.1.137.Final.jar",
+    "sha256": "4a6190e08988c058bfeef2b5965e71946439c771abf721c68f4039b4e7b023e8",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-codec-socks:4.1.137.Final",
+    "artifact": "netty-codec-socks-4.1.137.Final.pom",
+    "sha256": "cdf7b6e497dce98fe6c3a0fee65e7db9697fbe5d6095e789caaa26c800e7f823",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-common:4.1.137.Final",
+    "artifact": "netty-common-4.1.137.Final.jar",
+    "sha256": "d31926b01adcc07af86f5e27b81b6d6c115df17d366e835d1fc3f5a1924e7e52",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-common:4.1.137.Final",
+    "artifact": "netty-common-4.1.137.Final.pom",
+    "sha256": "143b18644fb2e533b661f97113d58e1810dc5aff8549f867f85643f267e964cc",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-handler:4.1.137.Final",
+    "artifact": "netty-handler-4.1.137.Final.jar",
+    "sha256": "d0e4c6ee4779f59f6ab2fb5d388e4f57147c82270164b37945764bb9bda96a44",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-handler:4.1.137.Final",
+    "artifact": "netty-handler-4.1.137.Final.pom",
+    "sha256": "4af68c10b23bdc576ec83615b3004a5433c3dfffece5891886e06bdc84bcae48",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-handler-proxy:4.1.137.Final",
+    "artifact": "netty-handler-proxy-4.1.137.Final.jar",
+    "sha256": "843de10c4cef34cbc1a5344090f1b57db532fbebf141559862da675f6b656df4",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-handler-proxy:4.1.137.Final",
+    "artifact": "netty-handler-proxy-4.1.137.Final.pom",
+    "sha256": "09c22131eae983bff6f67f2b926ae326faa330d1b29049dc792ce4ded49255aa",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-parent:4.1.137.Final",
+    "artifact": "netty-parent-4.1.137.Final.pom",
+    "sha256": "27e3f74480fdc4bff6469ab9e9983f4a1e42fa1589a37e13b5ec290e2a913e6b",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-resolver:4.1.137.Final",
+    "artifact": "netty-resolver-4.1.137.Final.jar",
+    "sha256": "b4cf2aeedd9fc7c8c439bbfe574f63cfe5b83392e88bbc07ca0e8424b7cff955",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-resolver:4.1.137.Final",
+    "artifact": "netty-resolver-4.1.137.Final.pom",
+    "sha256": "c53455466bbfcae8b8694020adffe9bcf3c80522c488a35a518e0a8971c1f2aa",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-transport:4.1.137.Final",
+    "artifact": "netty-transport-4.1.137.Final.jar",
+    "sha256": "6251adc2a2921572382732a2db188d4f4f2251fd6ebb49c5d44bbf33d6bfb1a7",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-transport:4.1.137.Final",
+    "artifact": "netty-transport-4.1.137.Final.pom",
+    "sha256": "d78debcdc4e5de346f8ea6ccae493c6fc0a95608b902b0a20d0f5860d864cc1c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-transport-native-unix-common:4.1.137.Final",
+    "artifact": "netty-transport-native-unix-common-4.1.137.Final.jar",
+    "sha256": "8056e7637f9948f953314894cf995ab664711b66c73c4cd5b593ae84f0b1048c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "io.netty:netty-transport-native-unix-common:4.1.137.Final",
+    "artifact": "netty-transport-native-unix-common-4.1.137.Final.pom",
+    "sha256": "7c0b866bf08c1a00c7b9dba7810344f8aaa24e548af34f2292681e0a4cbcabf9",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Signature and immutable AndroidX reference; authorization pending"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:protos:31.13.2",
+    "artifact": "protos-31.13.2.jar",
+    "sha256": "b2ded20a897fba9649efeb18ba2fc062ee39e500d4eb712045cb0e34b43b5efb",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:protos:31.13.2",
+    "artifact": "protos-31.13.2.pom",
+    "sha256": "87e56dc6bc1e8b78760020508aa327d784ae6ce9aade6c1e9c7a4f3f26525ce0",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:repository:31.13.2",
+    "artifact": "repository-31.13.2.jar",
+    "sha256": "e9509b30d088e899948f8cb0d73293c1efd2e1f121fccbbe25d533b648b93fa1",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:repository:31.13.2",
+    "artifact": "repository-31.13.2.pom",
+    "sha256": "efee8a580eac7478c8aef9d30bce5a432753d26d940a5d953ff482ce413c663a",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:sdk-common:31.13.2",
+    "artifact": "sdk-common-31.13.2.jar",
+    "sha256": "8cfdf99d6f17689e7dd3bcf1834d734f6dd1c64d8c43904632c65d5469565934",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:sdk-common:31.13.2",
+    "artifact": "sdk-common-31.13.2.pom",
+    "sha256": "7b33d73dd42847b04f59a51eaab71b3452c0d699f7c69659152b83863cc90cc4",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:sdklib:31.13.2",
+    "artifact": "sdklib-31.13.2.jar",
+    "sha256": "def9b0e7f44e54add385cac1715483724f827f166511ebc0c10319742aa80865",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools:sdklib:31.13.2",
+    "artifact": "sdklib-31.13.2.pom",
+    "sha256": "fec69846b670ab3dbaef2067ba5f9829aefb80477c9f7680f90f4a6be3695a58",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:shared:31.13.2",
+    "artifact": "shared-31.13.2.jar",
+    "sha256": "75435816f202b7a3c84d9caf312a895625a244991f8fc52d0446239e3ae29a9c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:shared:31.13.2",
+    "artifact": "shared-31.13.2.pom",
+    "sha256": "8a8b198d97d2ea7a01a6ae53c724707d66ba37a0404cb982349cece45f550c78",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android:signflinger:8.13.2",
+    "artifact": "signflinger-8.13.2.jar",
+    "sha256": "c1dca2c683634ee1a294298f9c7179578af6a86e080bdc40f961915bc5c8142f",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android:signflinger:8.13.2",
+    "artifact": "signflinger-8.13.2.pom",
+    "sha256": "09f69f40d4e00d52072eb0dd07ac676ae82313279a608530d38dd14800f55fc4",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:tracker:31.13.2",
+    "artifact": "tracker-31.13.2.jar",
+    "sha256": "1b66514bf29152422ee8a19b98e0200d92eb0a3d28048eb4857564e9a1c7b85b",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:tracker:31.13.2",
+    "artifact": "tracker-31.13.2.pom",
+    "sha256": "7f27c95dcaaefd92dceecb37e61b1a9b70141ecee86a210d9c57f46cae4f91c9",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android:zipflinger:8.13.2",
+    "artifact": "zipflinger-8.13.2.jar",
+    "sha256": "07060069c35e469d7c343abc15f1d6362bc1356b81bf462539db88a53ed653f1",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  },
+  {
+    "coordinate": "com.android:zipflinger:8.13.2",
+    "artifact": "zipflinger-8.13.2.pom",
+    "sha256": "e2eed37782da4d8c799d4c4b737c35ad88d3912f5136cfdfe2c014ccd40b350c",
+    "proposed": true,
+    "admitted": false,
+    "basis": "Official Google Maven direct second retrieval and publisher SHA-256"
+  }
+]

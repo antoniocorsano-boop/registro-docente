@@ -1,0 +1,83 @@
+plugins {
+    id 'java'
+}
+repositories {
+    maven {
+        url = uri('/tmp/rd-sca05-work/combined')
+        metadataSources { gradleMetadata(); mavenPom() }
+        content {
+            includeVersion 'com.google.android.gms', 'strict-version-matcher-plugin', '1.2.4'
+            includeVersion 'org.apache', 'apache', '35'
+            includeVersion 'org.apache.commons', 'commons-lang3', '3.18.0'
+            includeVersion 'org.apache.commons', 'commons-parent', '85'
+            includeVersion 'org.junit', 'junit-bom', '5.13.1'
+            includeVersion 'com.google.errorprone', 'error_prone_annotations', '2.50.0'
+            includeVersion 'com.google.errorprone', 'error_prone_parent', '2.50.0'
+            includeVersion 'com.google.gms', 'google-services', '4.4.4'
+            includeVersion 'com.google.guava', 'failureaccess', '1.0.3'
+            includeVersion 'com.google.guava', 'guava-parent', '33.4.0-android'
+            includeVersion 'com.google.j2objc', 'j2objc-annotations', '3.1'
+            includeVersion 'org.apache', 'apache', '30'
+            includeVersion 'org.apache.commons', 'commons-lang3', '3.14.0'
+            includeVersion 'org.apache.commons', 'commons-parent', '64'
+            includeVersion 'org.jspecify', 'jspecify', '1.0.1'
+            includeVersion 'org.junit', 'junit-bom', '5.10.0'
+            includeVersion 'com.google.guava', 'guava-parent', '33.7.2-jre'
+            includeVersion 'io.netty', 'netty-parent', '4.1.137.Final'
+            includeVersion 'org.apache', 'apache', '31'
+            includeVersion 'org.apache.commons', 'commons-parent', '66'
+            includeVersion 'org.junit', 'junit-bom', '5.10.1'
+            includeVersion 'org.sonatype.oss', 'oss-parent', '9'
+            includeVersion 'com.google.guava', 'guava', '33.7.2-jre'
+            includeVersion 'io.netty', 'netty-buffer', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-codec', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-codec-http', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-codec-http2', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-codec-socks', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-common', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-handler', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-handler-proxy', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-resolver', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-transport', '4.1.137.Final'
+            includeVersion 'io.netty', 'netty-transport-native-unix-common', '4.1.137.Final'
+            includeVersion 'org.apache.commons', 'commons-compress', '1.26.0'
+            includeVersion 'org.bitbucket.b_c', 'jose4j', '0.9.6'
+            includeVersion 'org.bouncycastle', 'bcpkix-jdk18on', '1.85'
+            includeVersion 'org.bouncycastle', 'bcprov-jdk18on', '1.85'
+            includeVersion 'org.bouncycastle', 'bcutil-jdk18on', '1.85'
+            includeVersion 'org.jdom', 'jdom2', '2.0.6.1'
+        }
+    }
+    google()
+    mavenCentral()
+}
+dependencies {
+    runtimeOnly 'com.android.tools.build:gradle:8.13.2'
+    runtimeOnly 'com.google.gms:google-services:4.4.4'
+}
+tasks.register('resolveAgp') {
+    doLast {
+        configurations.runtimeClasspath.resolve().sort().each { println it.name }
+    }
+}
+tasks.register('listAgpCoordinates') {
+    doLast {
+        def selected = configurations.runtimeClasspath.incoming.resolutionResult.allComponents
+            .collect { it.id }
+            .findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+            .collect { [group: it.group, name: it.module, version: it.version] }
+            .sort { row -> [row.group, row.name, row.version].join(':') }
+        println('AGP_COORDINATES=' + groovy.json.JsonOutput.toJson(selected))
+    }
+}
+
+configurations.configureEach {
+    resolutionStrategy.force 'org.apache.commons:commons-lang3:3.18.0', 'com.google.guava:guava:33.7.2-jre', 'io.netty:netty-buffer:4.1.137.Final', 'io.netty:netty-codec:4.1.137.Final', 'io.netty:netty-codec-http:4.1.137.Final', 'io.netty:netty-codec-http2:4.1.137.Final', 'io.netty:netty-codec-socks:4.1.137.Final', 'io.netty:netty-common:4.1.137.Final', 'io.netty:netty-handler:4.1.137.Final', 'io.netty:netty-handler-proxy:4.1.137.Final', 'io.netty:netty-resolver:4.1.137.Final', 'io.netty:netty-transport:4.1.137.Final', 'io.netty:netty-transport-native-unix-common:4.1.137.Final', 'org.apache.commons:commons-compress:1.26.0', 'org.bitbucket.b_c:jose4j:0.9.6', 'org.bouncycastle:bcpkix-jdk18on:1.85', 'org.bouncycastle:bcprov-jdk18on:1.85', 'org.bouncycastle:bcutil-jdk18on:1.85', 'org.jdom:jdom2:2.0.6.1'
+}
+tasks.register('inspectUnresolved') {
+    doLast {
+        def result = configurations.runtimeClasspath.incoming.resolutionResult
+        def unresolved = result.allDependencies.findAll { it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult }.collect { [from:it.from.id.displayName, requested:it.requested.displayName, attempted:it.attempted.displayName, message:it.failure.message] }.sort { [it.attempted,it.from].join(':') }
+        println('UNRESOLVED=' + groovy.json.JsonOutput.toJson(unresolved))
+    }
+}

@@ -1,0 +1,1484 @@
+[
+  {
+    "coordinate": "androidx.databinding:databinding-common:8.13.2",
+    "artifact": "databinding-common-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/8.13.2/databinding-common-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 16827,
+    "sha256": "66cab82639dac0f6c2433464c093b074d608c4bb887ec38a9b8bc4ac98126732",
+    "sha1": "2be3530b78477835e69dce953b17adc1dbc5c6fa",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:28 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0fcc\"",
+      "Content-Length": "16827"
+    },
+    "sha256_published": "66cab82639dac0f6c2433464c093b074d608c4bb887ec38a9b8bc4ac98126732",
+    "sha256_published_match": true,
+    "sha1_published": "2be3530b78477835e69dce953b17adc1dbc5c6fa",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "androidx.databinding:databinding-common:8.13.2",
+    "artifact": "databinding-common-8.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/8.13.2/databinding-common-8.13.2.pom",
+    "status": "FETCHED",
+    "size": 932,
+    "sha256": "1d1b2c91e89310786dee770e9126f2fa20ed12e3e617e439ca289ff5df3913b1",
+    "sha1": "f848c41718434d1b6ac6b8afb8ec0f71fc03de5f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:28 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0fcb\"",
+      "Content-Length": "932"
+    },
+    "sha256_published": "1d1b2c91e89310786dee770e9126f2fa20ed12e3e617e439ca289ff5df3913b1",
+    "sha256_published_match": true,
+    "sha1_published": "f848c41718434d1b6ac6b8afb8ec0f71fc03de5f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "androidx.databinding:databinding-compiler-common:8.13.2",
+    "artifact": "databinding-compiler-common-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/8.13.2/databinding-compiler-common-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 835607,
+    "sha256": "a2c3fff0c39ac72c4c21c415017066c263efe170d8aeb9d339a3eca7c0d79f1e",
+    "sha1": "3b80ba24eb02d8f8b5295c1844d986b9525ed63f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:28 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0fbe\"",
+      "Content-Length": "835607"
+    },
+    "sha256_published": "a2c3fff0c39ac72c4c21c415017066c263efe170d8aeb9d339a3eca7c0d79f1e",
+    "sha256_published_match": true,
+    "sha1_published": "3b80ba24eb02d8f8b5295c1844d986b9525ed63f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "androidx.databinding:databinding-compiler-common:8.13.2",
+    "artifact": "databinding-compiler-common-8.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/8.13.2/databinding-compiler-common-8.13.2.pom",
+    "status": "FETCHED",
+    "size": 3037,
+    "sha256": "6fe77285fff9caa61626a3fc6ff6352548f8190a2c7434be921ecfef46bea3eb",
+    "sha1": "6c152b4e693b8a09edd92885cf29e4bd3a6742e5",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:28 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0fb9\"",
+      "Content-Length": "3037"
+    },
+    "sha256_published": "6fe77285fff9caa61626a3fc6ff6352548f8190a2c7434be921ecfef46bea3eb",
+    "sha256_published_match": true,
+    "sha1_published": "6c152b4e693b8a09edd92885cf29e4bd3a6742e5",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.databinding:baseLibrary:8.13.2",
+    "artifact": "baseLibrary-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/8.13.2/baseLibrary-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 16749,
+    "sha256": "794113709dab21b06c262b3795e73cb708fbacae61715f34361e1af6237a1870",
+    "sha1": "7e7399239e52d4069896277615e005add7ae8e5a",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f11e3\"",
+      "Content-Length": "16749"
+    },
+    "sha256_published": "794113709dab21b06c262b3795e73cb708fbacae61715f34361e1af6237a1870",
+    "sha256_published_match": true,
+    "sha1_published": "7e7399239e52d4069896277615e005add7ae8e5a",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.databinding:baseLibrary:8.13.2",
+    "artifact": "baseLibrary-8.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/8.13.2/baseLibrary-8.13.2.pom",
+    "status": "FETCHED",
+    "size": 924,
+    "sha256": "dff7770f15cce85e1baa862e0947a1f6e6eec4d64970bbb3ecc7af0dc14a6d1c",
+    "sha1": "067130d6a6ba216469c018dd817b97e010dcb169",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f11e1\"",
+      "Content-Length": "924"
+    },
+    "sha256_published": "dff7770f15cce85e1baa862e0947a1f6e6eec4d64970bbb3ecc7af0dc14a6d1c",
+    "sha256_published_match": true,
+    "sha1_published": "067130d6a6ba216469c018dd817b97e010dcb169",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:crash:31.13.2",
+    "artifact": "crash-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/31.13.2/crash-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 14889,
+    "sha256": "cca97ac29a1329bd310a3e832b6e57f46227e501aa529c00a63df217c5d7df41",
+    "sha1": "80c9f1f06e8d48d60fa91f4db811cf863e13c67f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1381\"",
+      "Content-Length": "14889"
+    },
+    "sha256_published": "cca97ac29a1329bd310a3e832b6e57f46227e501aa529c00a63df217c5d7df41",
+    "sha256_published_match": true,
+    "sha1_published": "80c9f1f06e8d48d60fa91f4db811cf863e13c67f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:crash:31.13.2",
+    "artifact": "crash-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/31.13.2/crash-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1875,
+    "sha256": "f91761f271199b088e85b6232e059833e114f56a13f11a55795c76feb9636693",
+    "sha1": "d6ac21e5ceacb93a1a0d8761a0a96d2baef8eba5",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f137f\"",
+      "Content-Length": "1875"
+    },
+    "sha256_published": "f91761f271199b088e85b6232e059833e114f56a13f11a55795c76feb9636693",
+    "sha256_published_match": true,
+    "sha1_published": "d6ac21e5ceacb93a1a0d8761a0a96d2baef8eba5",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:protos:31.13.2",
+    "artifact": "protos-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/31.13.2/protos-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 9027320,
+    "sha256": "b2ded20a897fba9649efeb18ba2fc062ee39e500d4eb712045cb0e34b43b5efb",
+    "sha1": "568520224f5c347add38c2bef3d0288ae11f8d31",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1392\"",
+      "Content-Length": "9027320"
+    },
+    "sha256_published": "b2ded20a897fba9649efeb18ba2fc062ee39e500d4eb712045cb0e34b43b5efb",
+    "sha256_published_match": true,
+    "sha1_published": "568520224f5c347add38c2bef3d0288ae11f8d31",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:protos:31.13.2",
+    "artifact": "protos-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/31.13.2/protos-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1140,
+    "sha256": "87e56dc6bc1e8b78760020508aa327d784ae6ce9aade6c1e9c7a4f3f26525ce0",
+    "sha1": "ba9ff39976814cdf74ba228b46fe93585b24bbb0",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1391\"",
+      "Content-Length": "1140"
+    },
+    "sha256_published": "87e56dc6bc1e8b78760020508aa327d784ae6ce9aade6c1e9c7a4f3f26525ce0",
+    "sha256_published_match": true,
+    "sha1_published": "ba9ff39976814cdf74ba228b46fe93585b24bbb0",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:shared:31.13.2",
+    "artifact": "shared-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/31.13.2/shared-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 128715,
+    "sha256": "75435816f202b7a3c84d9caf312a895625a244991f8fc52d0446239e3ae29a9c",
+    "sha1": "c151a4c2f5827b7a256cdd39e309e0a99d5d312d",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f13ca\"",
+      "Content-Length": "128715"
+    },
+    "sha256_published": "75435816f202b7a3c84d9caf312a895625a244991f8fc52d0446239e3ae29a9c",
+    "sha256_published_match": true,
+    "sha1_published": "c151a4c2f5827b7a256cdd39e309e0a99d5d312d",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:shared:31.13.2",
+    "artifact": "shared-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/31.13.2/shared-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 2240,
+    "sha256": "8a8b198d97d2ea7a01a6ae53c724707d66ba37a0404cb982349cece45f550c78",
+    "sha1": "ef13dd90407918f4cec2409c663f4d5ce49c29e7",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f13c7\"",
+      "Content-Length": "2240"
+    },
+    "sha256_published": "8a8b198d97d2ea7a01a6ae53c724707d66ba37a0404cb982349cece45f550c78",
+    "sha256_published_match": true,
+    "sha1_published": "ef13dd90407918f4cec2409c663f4d5ce49c29e7",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:tracker:31.13.2",
+    "artifact": "tracker-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/31.13.2/tracker-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 43077,
+    "sha256": "1b66514bf29152422ee8a19b98e0200d92eb0a3d28048eb4857564e9a1c7b85b",
+    "sha1": "d1c2e46c754b3e31cef44e58e391f507ca55db8f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1360\"",
+      "Content-Length": "43077"
+    },
+    "sha256_published": "1b66514bf29152422ee8a19b98e0200d92eb0a3d28048eb4857564e9a1c7b85b",
+    "sha256_published_match": true,
+    "sha1_published": "d1c2e46c754b3e31cef44e58e391f507ca55db8f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.analytics-library:tracker:31.13.2",
+    "artifact": "tracker-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/31.13.2/tracker-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 2250,
+    "sha256": "7f27c95dcaaefd92dceecb37e61b1a9b70141ecee86a210d9c57f46cae4f91c9",
+    "sha1": "31b878c54fc14752f4d3ccae5f8796e6ebfff394",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f135b\"",
+      "Content-Length": "2250"
+    },
+    "sha256_published": "7f27c95dcaaefd92dceecb37e61b1a9b70141ecee86a210d9c57f46cae4f91c9",
+    "sha256_published_match": true,
+    "sha1_published": "31b878c54fc14752f4d3ccae5f8796e6ebfff394",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+    "artifact": "aapt2-proto-8.13.2-14304508.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/8.13.2-14304508/aapt2-proto-8.13.2-14304508.jar",
+    "status": "FETCHED",
+    "size": 721157,
+    "sha256": "a6cda82d508ec3b325a9e37f78f9fa84556ff340cf43bb23c627b0f39e746f0e",
+    "sha1": "d807a3ab0226f3075f82448dcd72fe531c51f566",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1506\"",
+      "Content-Length": "721157"
+    },
+    "sha256_published": "a6cda82d508ec3b325a9e37f78f9fa84556ff340cf43bb23c627b0f39e746f0e",
+    "sha256_published_match": true,
+    "sha1_published": "d807a3ab0226f3075f82448dcd72fe531c51f566",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+    "artifact": "aapt2-proto-8.13.2-14304508.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/8.13.2-14304508/aapt2-proto-8.13.2-14304508.module",
+    "status": "FETCHED",
+    "size": 3776,
+    "sha256": "7d5b7285f476c82008f0d39f506b0b8c53f1b026bd624d7adc688216be8ea5be",
+    "sha1": "ba38cffed6a5f94b3c038007a6726045ef4858b6",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1507\"",
+      "Content-Length": "3776"
+    },
+    "sha256_published": "7d5b7285f476c82008f0d39f506b0b8c53f1b026bd624d7adc688216be8ea5be",
+    "sha256_published_match": true,
+    "sha1_published": "ba38cffed6a5f94b3c038007a6726045ef4858b6",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:aaptcompiler:8.13.2",
+    "artifact": "aaptcompiler-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/8.13.2/aaptcompiler-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 496328,
+    "sha256": "f6f6706d3b7a261e242820da5c855123d3c23738159ca3726e0c34e482b80770",
+    "sha1": "9398c61edb617cfcc1d1bbb476d5f92ab815ac89",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:29 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1560\"",
+      "Content-Length": "496328"
+    },
+    "sha256_published": "f6f6706d3b7a261e242820da5c855123d3c23738159ca3726e0c34e482b80770",
+    "sha256_published_match": true,
+    "sha1_published": "9398c61edb617cfcc1d1bbb476d5f92ab815ac89",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:aaptcompiler:8.13.2",
+    "artifact": "aaptcompiler-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/8.13.2/aaptcompiler-8.13.2.module",
+    "status": "FETCHED",
+    "size": 4761,
+    "sha256": "0e3ba6b43ad98fa69131de1d8b6c6a7541b3af71443dcb5d52a2cffc2558ee6b",
+    "sha1": "458346b95beeaa99a9da62545ae55de5cbc11f13",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1562\"",
+      "Content-Length": "4761"
+    },
+    "sha256_published": "0e3ba6b43ad98fa69131de1d8b6c6a7541b3af71443dcb5d52a2cffc2558ee6b",
+    "sha256_published_match": true,
+    "sha1_published": "458346b95beeaa99a9da62545ae55de5cbc11f13",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:apksig:8.13.2",
+    "artifact": "apksig-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/8.13.2/apksig-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 506969,
+    "sha256": "c070ed1394629d74641aa0906f60b2ffa1ee77e6366a1f93437f59717b1aeb89",
+    "sha1": "f005788487574c7d6ba23dea63bf8cb3a4f164a6",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1400\"",
+      "Content-Length": "506969"
+    },
+    "sha256_published": "c070ed1394629d74641aa0906f60b2ffa1ee77e6366a1f93437f59717b1aeb89",
+    "sha256_published_match": true,
+    "sha1_published": "f005788487574c7d6ba23dea63bf8cb3a4f164a6",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:apksig:8.13.2",
+    "artifact": "apksig-8.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/8.13.2/apksig-8.13.2.pom",
+    "status": "FETCHED",
+    "size": 933,
+    "sha256": "223ded8268e7f0ee9df0109d8049ced61474b5ebd848c2d3a088932a2c5cc823",
+    "sha1": "db2aa0f7add60b766340ee17cde7b7b5243abe0c",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f13fd\"",
+      "Content-Length": "933"
+    },
+    "sha256_published": "223ded8268e7f0ee9df0109d8049ced61474b5ebd848c2d3a088932a2c5cc823",
+    "sha256_published_match": true,
+    "sha1_published": "db2aa0f7add60b766340ee17cde7b7b5243abe0c",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:apkzlib:8.13.2",
+    "artifact": "apkzlib-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/8.13.2/apkzlib-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 210581,
+    "sha256": "29091c9457252f997ddfeafb33dd65a373ad45840128f945832d8eafd9118561",
+    "sha1": "ea2327cd7a67c0fc9a4d26f035b922dff11c7219",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f157c\"",
+      "Content-Length": "210581"
+    },
+    "sha256_published": "29091c9457252f997ddfeafb33dd65a373ad45840128f945832d8eafd9118561",
+    "sha256_published_match": true,
+    "sha1_published": "ea2327cd7a67c0fc9a4d26f035b922dff11c7219",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:apkzlib:8.13.2",
+    "artifact": "apkzlib-8.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/8.13.2/apkzlib-8.13.2.pom",
+    "status": "FETCHED",
+    "size": 1849,
+    "sha256": "b3348da025b08b533f2e6e39138692ea0b1a89955ddc3e1b8db1796a553146d4",
+    "sha1": "5e6d0f548dabc4e15c0ad3bc1a83726a8ff4c320",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1577\"",
+      "Content-Length": "1849"
+    },
+    "sha256_published": "b3348da025b08b533f2e6e39138692ea0b1a89955ddc3e1b8db1796a553146d4",
+    "sha256_published_match": true,
+    "sha1_published": "5e6d0f548dabc4e15c0ad3bc1a83726a8ff4c320",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-model:8.13.2",
+    "artifact": "builder-model-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/8.13.2/builder-model-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 138198,
+    "sha256": "ae5e95515ab348d34a35be83ed315c5fb7e8c0667e186f4e156c65dfaa2615fe",
+    "sha1": "62d41f0dd5fc87568805a7afebfdb042f1a13456",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f14e5\"",
+      "Content-Length": "138198"
+    },
+    "sha256_published": "ae5e95515ab348d34a35be83ed315c5fb7e8c0667e186f4e156c65dfaa2615fe",
+    "sha256_published_match": true,
+    "sha1_published": "62d41f0dd5fc87568805a7afebfdb042f1a13456",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-model:8.13.2",
+    "artifact": "builder-model-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/8.13.2/builder-model-8.13.2.module",
+    "status": "FETCHED",
+    "size": 4091,
+    "sha256": "5ae11d7a40857e1a4b0bc6a7f4218255c96169b7011535f9a30b77b5f6e327a1",
+    "sha1": "04152b62bbebec2a45e93ff7334dd7aeb73562f3",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f14e2\"",
+      "Content-Length": "4091"
+    },
+    "sha256_published": "5ae11d7a40857e1a4b0bc6a7f4218255c96169b7011535f9a30b77b5f6e327a1",
+    "sha256_published_match": true,
+    "sha1_published": "04152b62bbebec2a45e93ff7334dd7aeb73562f3",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-test-api:8.13.2",
+    "artifact": "builder-test-api-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/8.13.2/builder-test-api-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 15329,
+    "sha256": "3cfed0baec2e7d0e64566f6808a00ef5e051ad76fc4fba9d464d11a3c2f986a9",
+    "sha1": "d1bba492c5c36ab76d96a678d22e9125092923e3",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1492\"",
+      "Content-Length": "15329"
+    },
+    "sha256_published": "3cfed0baec2e7d0e64566f6808a00ef5e051ad76fc4fba9d464d11a3c2f986a9",
+    "sha256_published_match": true,
+    "sha1_published": "d1bba492c5c36ab76d96a678d22e9125092923e3",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:builder-test-api:8.13.2",
+    "artifact": "builder-test-api-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/8.13.2/builder-test-api-8.13.2.module",
+    "status": "FETCHED",
+    "size": 4219,
+    "sha256": "4f72f3a9fd3e9f516c36cefac6978dcc040496210b8cfad7d2954c83bba0e990",
+    "sha1": "52722b82173055b669de6de2a39787780e204300",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1496\"",
+      "Content-Length": "4219"
+    },
+    "sha256_published": "4f72f3a9fd3e9f516c36cefac6978dcc040496210b8cfad7d2954c83bba0e990",
+    "sha256_published_match": true,
+    "sha1_published": "52722b82173055b669de6de2a39787780e204300",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:builder:8.13.2",
+    "artifact": "builder-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.13.2/builder-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 15823022,
+    "sha256": "7d393f8553120c7d7a869cb33c4279aad9485986773f63af97af08ea2e1ff37a",
+    "sha1": "92e06fde9f28276c57c4c81eefce4e72ec9cefc9",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1474\"",
+      "Content-Length": "15823022"
+    },
+    "sha256_published": "7d393f8553120c7d7a869cb33c4279aad9485986773f63af97af08ea2e1ff37a",
+    "sha256_published_match": true,
+    "sha1_published": "92e06fde9f28276c57c4c81eefce4e72ec9cefc9",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:builder:8.13.2",
+    "artifact": "builder-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.13.2/builder-8.13.2.module",
+    "status": "FETCHED",
+    "size": 8034,
+    "sha256": "4a8a108de5f04142a6757861a0a57a298b936b7b7f7f9c5b91e5caa9a7efda90",
+    "sha1": "af838ed94af1181f0a4299d7789f3df7b0934d54",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1470\"",
+      "Content-Length": "8034"
+    },
+    "sha256_published": "4a8a108de5f04142a6757861a0a57a298b936b7b7f7f9c5b91e5caa9a7efda90",
+    "sha256_published_match": true,
+    "sha1_published": "af838ed94af1181f0a4299d7789f3df7b0934d54",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-api:8.13.2",
+    "artifact": "gradle-api-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/8.13.2/gradle-api-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 392742,
+    "sha256": "a8dcdc6f1338f7055f6b1bc265317e14d65833e6c7f72b2102c5568e1df4d792",
+    "sha1": "8f638fbd7f0805cb83a6487305ac84b12a321406",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1523\"",
+      "Content-Length": "392742"
+    },
+    "sha256_published": "a8dcdc6f1338f7055f6b1bc265317e14d65833e6c7f72b2102c5568e1df4d792",
+    "sha256_published_match": true,
+    "sha1_published": "8f638fbd7f0805cb83a6487305ac84b12a321406",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-api:8.13.2",
+    "artifact": "gradle-api-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/8.13.2/gradle-api-8.13.2.module",
+    "status": "FETCHED",
+    "size": 4913,
+    "sha256": "1be00181670666873cd0128e9dec6ee99cd2ae207bab909ecc11ff0cf729bc5d",
+    "sha1": "1b4ce8b124f68b3a8bf22e17eb1e97fab8d52643",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1521\"",
+      "Content-Length": "4913"
+    },
+    "sha256_published": "1be00181670666873cd0128e9dec6ee99cd2ae207bab909ecc11ff0cf729bc5d",
+    "sha256_published_match": true,
+    "sha1_published": "1b4ce8b124f68b3a8bf22e17eb1e97fab8d52643",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-common-api:8.13.2",
+    "artifact": "gradle-common-api-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/8.13.2/gradle-common-api-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 10974,
+    "sha256": "fcde805fcd5739aed607a9cdc325316f422fa05a46e140a291d2f24eca3a59fe",
+    "sha1": "75f23bc34b220dd39f03398085ccdcc82be74f7b",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:30 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f14b3\"",
+      "Content-Length": "10974"
+    },
+    "sha256_published": "fcde805fcd5739aed607a9cdc325316f422fa05a46e140a291d2f24eca3a59fe",
+    "sha256_published_match": true,
+    "sha1_published": "75f23bc34b220dd39f03398085ccdcc82be74f7b",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-common-api:8.13.2",
+    "artifact": "gradle-common-api-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/8.13.2/gradle-common-api-8.13.2.module",
+    "status": "FETCHED",
+    "size": 4731,
+    "sha256": "9e6edcd959f6ed87a2273b85de0f4efac26e7cdcbf4bd6a4a3f4e05c8e7e7c1c",
+    "sha1": "069f19985e2b5ea7e428db182dae444b79782e37",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f14ac\"",
+      "Content-Length": "4731"
+    },
+    "sha256_published": "9e6edcd959f6ed87a2273b85de0f4efac26e7cdcbf4bd6a4a3f4e05c8e7e7c1c",
+    "sha256_published_match": true,
+    "sha1_published": "069f19985e2b5ea7e428db182dae444b79782e37",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-settings-api:8.13.2",
+    "artifact": "gradle-settings-api-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/8.13.2/gradle-settings-api-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 10057,
+    "sha256": "370438bcf7782d8c5b407370365b047bf063f99a7745e1f5f1853183398d07a6",
+    "sha1": "ff95155f98723275d6c378a2fb269bcc0aa8c929",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1455\"",
+      "Content-Length": "10057"
+    },
+    "sha256_published": "370438bcf7782d8c5b407370365b047bf063f99a7745e1f5f1853183398d07a6",
+    "sha256_published_match": true,
+    "sha1_published": "ff95155f98723275d6c378a2fb269bcc0aa8c929",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle-settings-api:8.13.2",
+    "artifact": "gradle-settings-api-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/8.13.2/gradle-settings-api-8.13.2.module",
+    "status": "FETCHED",
+    "size": 4357,
+    "sha256": "e5cac798c13234eea43adb084c5c81c20ad1c36cc4b5b57f3922d91f4ec024d6",
+    "sha1": "32f99443b6fe78b3a401f3c10e5b00687a8c9cf9",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f145a\"",
+      "Content-Length": "4357"
+    },
+    "sha256_published": "e5cac798c13234eea43adb084c5c81c20ad1c36cc4b5b57f3922d91f4ec024d6",
+    "sha256_published_match": true,
+    "sha1_published": "32f99443b6fe78b3a401f3c10e5b00687a8c9cf9",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle:8.13.2",
+    "artifact": "gradle-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.13.2/gradle-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 13116808,
+    "sha256": "e494f7ce75ca6c1abff301d4a70b18fdd3d6af855875f4f85082bb7608f041de",
+    "sha1": "5975ee61ee7e3f9413fbe10270f230cfb6d227fc",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1410\"",
+      "Content-Length": "13116808"
+    },
+    "sha256_published": "e494f7ce75ca6c1abff301d4a70b18fdd3d6af855875f4f85082bb7608f041de",
+    "sha256_published_match": true,
+    "sha1_published": "5975ee61ee7e3f9413fbe10270f230cfb6d227fc",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:gradle:8.13.2",
+    "artifact": "gradle-8.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.13.2/gradle-8.13.2.module",
+    "status": "FETCHED",
+    "size": 13567,
+    "sha256": "0aac0bee1a4fc65cd69a6788548a7e21d246250c858017e11e3bf23163cb75a7",
+    "sha1": "5e05503cab8efc07a81e0aeb04193d6579f83db2",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1417\"",
+      "Content-Length": "13567"
+    },
+    "sha256_published": "0aac0bee1a4fc65cd69a6788548a7e21d246250c858017e11e3bf23163cb75a7",
+    "sha256_published_match": true,
+    "sha1_published": "5e05503cab8efc07a81e0aeb04193d6579f83db2",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:manifest-merger:31.13.2",
+    "artifact": "manifest-merger-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/31.13.2/manifest-merger-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 266733,
+    "sha256": "40d25f5940c2e50bf7e18e325f7fbb9c86cf45db5a85d1cef8ef985404227a1f",
+    "sha1": "fa72934da17790e64ffa381ad42ece197d715827",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1540\"",
+      "Content-Length": "266733"
+    },
+    "sha256_published": "40d25f5940c2e50bf7e18e325f7fbb9c86cf45db5a85d1cef8ef985404227a1f",
+    "sha256_published_match": true,
+    "sha1_published": "fa72934da17790e64ffa381ad42ece197d715827",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.build:manifest-merger:31.13.2",
+    "artifact": "manifest-merger-31.13.2.module",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/31.13.2/manifest-merger-31.13.2.module",
+    "status": "FETCHED",
+    "size": 4597,
+    "sha256": "4bd9d47df07b78174a72faa92423935af29d17c9896a84b658b921f6f1a92348",
+    "sha1": "f92de1dc4200d50e73f11e67cba7fe5145b5dc0a",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1542\"",
+      "Content-Length": "4597"
+    },
+    "sha256_published": "4bd9d47df07b78174a72faa92423935af29d17c9896a84b658b921f6f1a92348",
+    "sha256_published_match": true,
+    "sha1_published": "f92de1dc4200d50e73f11e67cba7fe5145b5dc0a",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.ddms:ddmlib:31.13.2",
+    "artifact": "ddmlib-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/31.13.2/ddmlib-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 685465,
+    "sha256": "839957f961100713ea0eed628a8684cc39aa479631c36249793e6df7e0cd63d8",
+    "sha1": "772f1af975b6cbb75b0e69727e1c2d3d58f89f3f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1299\"",
+      "Content-Length": "685465"
+    },
+    "sha256_published": "839957f961100713ea0eed628a8684cc39aa479631c36249793e6df7e0cd63d8",
+    "sha256_published_match": true,
+    "sha1_published": "772f1af975b6cbb75b0e69727e1c2d3d58f89f3f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.ddms:ddmlib:31.13.2",
+    "artifact": "ddmlib-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/31.13.2/ddmlib-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1639,
+    "sha256": "9a884b3a0ced5f197ed35d5ff28dd440824aeb6a8c421fc68276eb81922ad0c0",
+    "sha1": "9a4c1d7ef778980dd45e4d7e227f4a34b568add1",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1295\"",
+      "Content-Length": "1639"
+    },
+    "sha256_published": "9a884b3a0ced5f197ed35d5ff28dd440824aeb6a8c421fc68276eb81922ad0c0",
+    "sha256_published_match": true,
+    "sha1_published": "9a4c1d7ef778980dd45e4d7e227f4a34b568add1",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+    "artifact": "layoutlib-api-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/31.13.2/layoutlib-api-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 122828,
+    "sha256": "d06bc650247632a4a4e6596b87312019f45e900267c5476c47a5bfa6e3fd3132",
+    "sha1": "3b7f1fe9c54d6fd684a3fd3b8feffeedfe546fd4",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1287\"",
+      "Content-Length": "122828"
+    },
+    "sha256_published": "d06bc650247632a4a4e6596b87312019f45e900267c5476c47a5bfa6e3fd3132",
+    "sha256_published_match": true,
+    "sha1_published": "3b7f1fe9c54d6fd684a3fd3b8feffeedfe546fd4",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+    "artifact": "layoutlib-api-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/31.13.2/layoutlib-api-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1673,
+    "sha256": "b6d13597b292e5235c11ede0047fdce708ed9f0ade6b039c5f02770ba8d61053",
+    "sha1": "fcdcce57f1cfbbe4f892925c602921ec01e7fc2c",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1283\"",
+      "Content-Length": "1673"
+    },
+    "sha256_published": "b6d13597b292e5235c11ede0047fdce708ed9f0ade6b039c5f02770ba8d61053",
+    "sha256_published_match": true,
+    "sha1_published": "fcdcce57f1cfbbe4f892925c602921ec01e7fc2c",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-model:31.13.2",
+    "artifact": "lint-model-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/31.13.2/lint-model-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 177051,
+    "sha256": "9ee55d8fd002736ed95ee97fb05f4df7ae01f4f976f738fbf37ecab795e59319",
+    "sha1": "2a075401e908da1ee9389d5f1c7d790743158df6",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f12f1\"",
+      "Content-Length": "177051"
+    },
+    "sha256_published": "9ee55d8fd002736ed95ee97fb05f4df7ae01f4f976f738fbf37ecab795e59319",
+    "sha256_published_match": true,
+    "sha1_published": "2a075401e908da1ee9389d5f1c7d790743158df6",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-model:31.13.2",
+    "artifact": "lint-model-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/31.13.2/lint-model-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 2189,
+    "sha256": "9261641f5e3b5b7ce4cdcd3b75d74679bcb0acc6fae5cc8087df501893959b81",
+    "sha1": "d759fdf0c35a74128dc88171bc885bf37e9d3dab",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f12ef\"",
+      "Content-Length": "2189"
+    },
+    "sha256_published": "9261641f5e3b5b7ce4cdcd3b75d74679bcb0acc6fae5cc8087df501893959b81",
+    "sha256_published_match": true,
+    "sha1_published": "d759fdf0c35a74128dc88171bc885bf37e9d3dab",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+    "artifact": "lint-typedef-remover-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/31.13.2/lint-typedef-remover-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 9553,
+    "sha256": "4a3ba3babfd79e6fc67bcef647fb4ecfeaf59b481b108f7c2eba4d1c5c6dea8e",
+    "sha1": "bc9756d95080ee30b518adf2c02d70dea0930feb",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1304\"",
+      "Content-Length": "9553"
+    },
+    "sha256_published": "4a3ba3babfd79e6fc67bcef647fb4ecfeaf59b481b108f7c2eba4d1c5c6dea8e",
+    "sha256_published_match": true,
+    "sha1_published": "bc9756d95080ee30b518adf2c02d70dea0930feb",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+    "artifact": "lint-typedef-remover-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/31.13.2/lint-typedef-remover-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1493,
+    "sha256": "55216e820979bb7c9503f7ea3c10298f7c418ff3bc72fb29fafed541d9f8e421",
+    "sha1": "ed5b0a597c0ed660a446f5027930e9970061693b",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:31 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1301\"",
+      "Content-Length": "1493"
+    },
+    "sha256_published": "55216e820979bb7c9503f7ea3c10298f7c418ff3bc72fb29fafed541d9f8e421",
+    "sha256_published_match": true,
+    "sha1_published": "ed5b0a597c0ed660a446f5027930e9970061693b",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-ddmlib-proto:31.13.2",
+    "artifact": "android-device-provider-ddmlib-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/31.13.2/android-device-provider-ddmlib-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 19113,
+    "sha256": "047aecdd66e106137f77a52c442f1b83db7d6e8496899800251f206c7f39de65",
+    "sha1": "9f96225642b573079e5544a619b18b815b3dc70f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f166a\"",
+      "Content-Length": "19113"
+    },
+    "sha256_published": "047aecdd66e106137f77a52c442f1b83db7d6e8496899800251f206c7f39de65",
+    "sha256_published_match": true,
+    "sha1_published": "9f96225642b573079e5544a619b18b815b3dc70f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-ddmlib-proto:31.13.2",
+    "artifact": "android-device-provider-ddmlib-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/31.13.2/android-device-provider-ddmlib-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1211,
+    "sha256": "41162373faa669cfd74101077ec29cf285222e931ba889c53e60ff60ecf6631e",
+    "sha1": "11d5c16e951cad6d674cbb71b06d8a047ee673e9",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1667\"",
+      "Content-Length": "1211"
+    },
+    "sha256_published": "41162373faa669cfd74101077ec29cf285222e931ba889c53e60ff60ecf6631e",
+    "sha256_published_match": true,
+    "sha1_published": "11d5c16e951cad6d674cbb71b06d8a047ee673e9",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-profile-proto:31.13.2",
+    "artifact": "android-device-provider-profile-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-profile-proto/31.13.2/android-device-provider-profile-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 28629,
+    "sha256": "3e7b098f6e3ecae31b6f7909c343b4ec09aa18d8a89f41bf92077ba4b056f453",
+    "sha1": "7823ffdbacbe3e46ce243d459f946467b7126135",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1615\"",
+      "Content-Length": "28629"
+    },
+    "sha256_published": "3e7b098f6e3ecae31b6f7909c343b4ec09aa18d8a89f41bf92077ba4b056f453",
+    "sha256_published_match": true,
+    "sha1_published": "7823ffdbacbe3e46ce243d459f946467b7126135",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-device-provider-profile-proto:31.13.2",
+    "artifact": "android-device-provider-profile-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-profile-proto/31.13.2/android-device-provider-profile-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1214,
+    "sha256": "d55574b5dda6b08b76ab10a926495934c7ddc10f617d336e779b603b555e9ba2",
+    "sha1": "047bac03251ba78b68c9cf978c18fe3c6b110f4d",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1613\"",
+      "Content-Length": "1214"
+    },
+    "sha256_published": "d55574b5dda6b08b76ab10a926495934c7ddc10f617d336e779b603b555e9ba2",
+    "sha256_published_match": true,
+    "sha1_published": "047bac03251ba78b68c9cf978c18fe3c6b110f4d",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.13.2",
+    "artifact": "android-test-plugin-host-additional-test-output-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/31.13.2/android-test-plugin-host-additional-test-output-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 18464,
+    "sha256": "6ba7e6ac2208d74c1bb5f1d1464abafc6a45d8710b20455a2dc02adf8726bc83",
+    "sha1": "fe467239b47e0709ba9bf1e2e9fccaabc6cabc22",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f15e5\"",
+      "Content-Length": "18464"
+    },
+    "sha256_published": "6ba7e6ac2208d74c1bb5f1d1464abafc6a45d8710b20455a2dc02adf8726bc83",
+    "sha256_published_match": true,
+    "sha1_published": "fe467239b47e0709ba9bf1e2e9fccaabc6cabc22",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.13.2",
+    "artifact": "android-test-plugin-host-additional-test-output-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/31.13.2/android-test-plugin-host-additional-test-output-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1240,
+    "sha256": "af2a8bbce9a376c0def4aaf287a19dce85202f127b523242ffe1f8041e14df28",
+    "sha1": "91b2cf2c5ac729bd702360c2ccf13e5562076c02",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f15e3\"",
+      "Content-Length": "1240"
+    },
+    "sha256_published": "af2a8bbce9a376c0def4aaf287a19dce85202f127b523242ffe1f8041e14df28",
+    "sha256_published_match": true,
+    "sha1_published": "91b2cf2c5ac729bd702360c2ccf13e5562076c02",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.13.2",
+    "artifact": "android-test-plugin-host-apk-installer-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/31.13.2/android-test-plugin-host-apk-installer-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 52392,
+    "sha256": "4f2b610542e91a35a396b04368a784036e42b8787021460550b9a3495bb8245b",
+    "sha1": "915dc4efd7db61b0c2bb16f88dcf640e824a232d",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f167e\"",
+      "Content-Length": "52392"
+    },
+    "sha256_published": "4f2b610542e91a35a396b04368a784036e42b8787021460550b9a3495bb8245b",
+    "sha256_published_match": true,
+    "sha1_published": "915dc4efd7db61b0c2bb16f88dcf640e824a232d",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.13.2",
+    "artifact": "android-test-plugin-host-apk-installer-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/31.13.2/android-test-plugin-host-apk-installer-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1204,
+    "sha256": "a8bd59c4d3ba1e8c1ee04266f6af2a46d2a89f209e5e596b163759c1bd480f2a",
+    "sha1": "ad3a965465c1e8d90e1429c8cc2029ec2ee57411",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1679\"",
+      "Content-Length": "1204"
+    },
+    "sha256_published": "a8bd59c4d3ba1e8c1ee04266f6af2a46d2a89f209e5e596b163759c1bd480f2a",
+    "sha256_published_match": true,
+    "sha1_published": "ad3a965465c1e8d90e1429c8cc2029ec2ee57411",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.13.2",
+    "artifact": "android-test-plugin-host-coverage-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.13.2/android-test-plugin-host-coverage-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 23527,
+    "sha256": "fa86719a3dc5de465f7e0c023184414c27f8fd53a34fd557289c0bf6df340244",
+    "sha1": "001ee63a78550acb6f922531668f4eb83dddf45e",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1628\"",
+      "Content-Length": "23527"
+    },
+    "sha256_published": "fa86719a3dc5de465f7e0c023184414c27f8fd53a34fd557289c0bf6df340244",
+    "sha256_published_match": true,
+    "sha1_published": "001ee63a78550acb6f922531668f4eb83dddf45e",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.13.2",
+    "artifact": "android-test-plugin-host-coverage-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.13.2/android-test-plugin-host-coverage-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1207,
+    "sha256": "e56dce1b6700e9fd4a1b9b4f5cadaad0864d3982ee64933922b5d4e0c08aa745",
+    "sha1": "567fca8dc0efa4372898fe360db7212e3adb32ba",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1625\"",
+      "Content-Length": "1207"
+    },
+    "sha256_published": "e56dce1b6700e9fd4a1b9b4f5cadaad0864d3982ee64933922b5d4e0c08aa745",
+    "sha256_published_match": true,
+    "sha1_published": "567fca8dc0efa4372898fe360db7212e3adb32ba",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.13.2",
+    "artifact": "android-test-plugin-host-emulator-control-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/31.13.2/android-test-plugin-host-emulator-control-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 23051,
+    "sha256": "a4f34aae0f9ffa026dbf7151436dd7ae53becb72622b40f2c479cac8943d9319",
+    "sha1": "9ad66b4b96af8d226c9d899030d9acdd101d03ed",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f16be\"",
+      "Content-Length": "23051"
+    },
+    "sha256_published": "a4f34aae0f9ffa026dbf7151436dd7ae53becb72622b40f2c479cac8943d9319",
+    "sha256_published_match": true,
+    "sha1_published": "9ad66b4b96af8d226c9d899030d9acdd101d03ed",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.13.2",
+    "artifact": "android-test-plugin-host-emulator-control-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/31.13.2/android-test-plugin-host-emulator-control-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1419,
+    "sha256": "8f14e76b48e46ba5264a8f8fa4d98f8085ab654c4f175a7e04f40fac6019d794",
+    "sha1": "b9f6bceea59c5998845bdb8b4d942ff427ee2278",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f16bb\"",
+      "Content-Length": "1419"
+    },
+    "sha256_published": "8f14e76b48e46ba5264a8f8fa4d98f8085ab654c4f175a7e04f40fac6019d794",
+    "sha256_published_match": true,
+    "sha1_published": "b9f6bceea59c5998845bdb8b4d942ff427ee2278",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-logcat-proto:31.13.2",
+    "artifact": "android-test-plugin-host-logcat-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/31.13.2/android-test-plugin-host-logcat-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 13445,
+    "sha256": "c1f6ebbacdad559b6efe4eaa29561552b33156395f069cd9703fda09c462dea6",
+    "sha1": "2b1de9f172f374f9d8a0f60d0d7d556df7c30d14",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f172c\"",
+      "Content-Length": "13445"
+    },
+    "sha256_published": "c1f6ebbacdad559b6efe4eaa29561552b33156395f069cd9703fda09c462dea6",
+    "sha256_published_match": true,
+    "sha1_published": "2b1de9f172f374f9d8a0f60d0d7d556df7c30d14",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-host-logcat-proto:31.13.2",
+    "artifact": "android-test-plugin-host-logcat-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/31.13.2/android-test-plugin-host-logcat-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1202,
+    "sha256": "ff30d1b49188298cf926a30a914db56569be02e445aa6d0356520750ac98c5a8",
+    "sha1": "8b7195b0f3e579b7a63169427ed5d64a462f46fc",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1727\"",
+      "Content-Length": "1202"
+    },
+    "sha256_published": "ff30d1b49188298cf926a30a914db56569be02e445aa6d0356520750ac98c5a8",
+    "sha256_published_match": true,
+    "sha1_published": "8b7195b0f3e579b7a63169427ed5d64a462f46fc",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.13.2",
+    "artifact": "android-test-plugin-result-listener-gradle-proto-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/31.13.2/android-test-plugin-result-listener-gradle-proto-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 109814,
+    "sha256": "d429b9312dffa0503381d1ee1b18a999bd901e7456612b2fb48c6a5d5a2caf88",
+    "sha1": "dbbef067ddf95379b587f6aa2baa93d3eb3342eb",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f165a\"",
+      "Content-Length": "109814"
+    },
+    "sha256_published": "d429b9312dffa0503381d1ee1b18a999bd901e7456612b2fb48c6a5d5a2caf88",
+    "sha256_published_match": true,
+    "sha1_published": "dbbef067ddf95379b587f6aa2baa93d3eb3342eb",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.13.2",
+    "artifact": "android-test-plugin-result-listener-gradle-proto-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/31.13.2/android-test-plugin-result-listener-gradle-proto-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 2625,
+    "sha256": "35447271757de4d1668eb1dcb4da1b876a4b944407624cbdebad5b1edb4448fa",
+    "sha1": "4aeb7809202d6a1a56f211358960c9d9a58e11ca",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:32 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1655\"",
+      "Content-Length": "2625"
+    },
+    "sha256_published": "35447271757de4d1668eb1dcb4da1b876a4b944407624cbdebad5b1edb4448fa",
+    "sha256_published_match": true,
+    "sha1_published": "4aeb7809202d6a1a56f211358960c9d9a58e11ca",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:annotations:31.13.2",
+    "artifact": "annotations-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.13.2/annotations-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 10680,
+    "sha256": "3b4bb9620c17d19e5bd91ac1988080553573b4c3b739fdd92416f42f2daf3e78",
+    "sha1": "a9a04a78f42fdb0276a0fc7fd538890f856a9753",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1192\"",
+      "Content-Length": "10680"
+    },
+    "sha256_published": "3b4bb9620c17d19e5bd91ac1988080553573b4c3b739fdd92416f42f2daf3e78",
+    "sha256_published_match": true,
+    "sha1_published": "a9a04a78f42fdb0276a0fc7fd538890f856a9753",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:annotations:31.13.2",
+    "artifact": "annotations-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.13.2/annotations-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 823,
+    "sha256": "eb73f215814a97af217ba71a6c6859fb1c7e57b13c5d6ccd9959de2c97424755",
+    "sha1": "4cfe86be8b622a0a0c797375b327ee5e18a3a414",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f118d\"",
+      "Content-Length": "823"
+    },
+    "sha256_published": "eb73f215814a97af217ba71a6c6859fb1c7e57b13c5d6ccd9959de2c97424755",
+    "sha256_published_match": true,
+    "sha1_published": "4cfe86be8b622a0a0c797375b327ee5e18a3a414",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:common:31.13.2",
+    "artifact": "common-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/31.13.2/common-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 592259,
+    "sha256": "d4ebe1711de0cf509c4d562245624ba21ab147944bcdde6351bfb6e8daccf826",
+    "sha1": "7fbeeaf2a3e7a1775b5d3b4867a143449a718b56",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1180\"",
+      "Content-Length": "592259"
+    },
+    "sha256_published": "d4ebe1711de0cf509c4d562245624ba21ab147944bcdde6351bfb6e8daccf826",
+    "sha256_published_match": true,
+    "sha1_published": "7fbeeaf2a3e7a1775b5d3b4867a143449a718b56",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:common:31.13.2",
+    "artifact": "common-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/31.13.2/common-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1665,
+    "sha256": "2613d76694fd4a45bbc68b165c14537d5b5469dbea6daa77d9c32e8f85421473",
+    "sha1": "35e301a8c2f8968781bfb5284b52616133978f06",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f117b\"",
+      "Content-Length": "1665"
+    },
+    "sha256_published": "2613d76694fd4a45bbc68b165c14537d5b5469dbea6daa77d9c32e8f85421473",
+    "sha256_published_match": true,
+    "sha1_published": "35e301a8c2f8968781bfb5284b52616133978f06",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:dvlib:31.13.2",
+    "artifact": "dvlib-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/31.13.2/dvlib-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 61018,
+    "sha256": "e3cf3fdc947788dee8d5baa76cb72a66571174bc4741edf0e3bab97a7ca90e1b",
+    "sha1": "6079cc9f2fa5f5104b20779ca98faa1c495bb7f1",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f115c\"",
+      "Content-Length": "61018"
+    },
+    "sha256_published": "e3cf3fdc947788dee8d5baa76cb72a66571174bc4741edf0e3bab97a7ca90e1b",
+    "sha256_published_match": true,
+    "sha1_published": "6079cc9f2fa5f5104b20779ca98faa1c495bb7f1",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:dvlib:31.13.2",
+    "artifact": "dvlib-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/31.13.2/dvlib-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 1112,
+    "sha256": "1caaab9022160322cb3107f3fe9e15b815ebd37f7568bc64952b590a2ddce706",
+    "sha1": "a9ed68ecf8450b28ade95d7ac9e5bc748ffd86c0",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1157\"",
+      "Content-Length": "1112"
+    },
+    "sha256_published": "1caaab9022160322cb3107f3fe9e15b815ebd37f7568bc64952b590a2ddce706",
+    "sha256_published_match": true,
+    "sha1_published": "a9ed68ecf8450b28ade95d7ac9e5bc748ffd86c0",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:repository:31.13.2",
+    "artifact": "repository-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/31.13.2/repository-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 268330,
+    "sha256": "e9509b30d088e899948f8cb0d73293c1efd2e1f121fccbbe25d533b648b93fa1",
+    "sha1": "6ba0f911b4da8aaa0981d08fe80219aa476fef77",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f11a3\"",
+      "Content-Length": "268330"
+    },
+    "sha256_published": "e9509b30d088e899948f8cb0d73293c1efd2e1f121fccbbe25d533b648b93fa1",
+    "sha256_published_match": true,
+    "sha1_published": "6ba0f911b4da8aaa0981d08fe80219aa476fef77",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:repository:31.13.2",
+    "artifact": "repository-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/31.13.2/repository-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 2435,
+    "sha256": "efee8a580eac7478c8aef9d30bce5a432753d26d940a5d953ff482ce413c663a",
+    "sha1": "c36ab7578f1cdf77f12a7446dc56497ff22177d3",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f119f\"",
+      "Content-Length": "2435"
+    },
+    "sha256_published": "efee8a580eac7478c8aef9d30bce5a432753d26d940a5d953ff482ce413c663a",
+    "sha256_published_match": true,
+    "sha1_published": "c36ab7578f1cdf77f12a7446dc56497ff22177d3",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:sdk-common:31.13.2",
+    "artifact": "sdk-common-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/31.13.2/sdk-common-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 1759628,
+    "sha256": "8cfdf99d6f17689e7dd3bcf1834d734f6dd1c64d8c43904632c65d5469565934",
+    "sha1": "58ba9dc3f16bd818267502fd382aa2c5bdbd7a6f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1122\"",
+      "Content-Length": "1759628"
+    },
+    "sha256_published": "8cfdf99d6f17689e7dd3bcf1834d734f6dd1c64d8c43904632c65d5469565934",
+    "sha256_published_match": true,
+    "sha1_published": "58ba9dc3f16bd818267502fd382aa2c5bdbd7a6f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:sdk-common:31.13.2",
+    "artifact": "sdk-common-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/31.13.2/sdk-common-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 4066,
+    "sha256": "7b33d73dd42847b04f59a51eaab71b3452c0d699f7c69659152b83863cc90cc4",
+    "sha1": "c0a8129f847372504974e69e2e23fcf163ff0155",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1121\"",
+      "Content-Length": "4066"
+    },
+    "sha256_published": "7b33d73dd42847b04f59a51eaab71b3452c0d699f7c69659152b83863cc90cc4",
+    "sha256_published_match": true,
+    "sha1_published": "c0a8129f847372504974e69e2e23fcf163ff0155",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:sdklib:31.13.2",
+    "artifact": "sdklib-31.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/31.13.2/sdklib-31.13.2.jar",
+    "status": "FETCHED",
+    "size": 1738301,
+    "sha256": "def9b0e7f44e54add385cac1715483724f827f166511ebc0c10319742aa80865",
+    "sha1": "3ad84fc709b8e85533da11e91b97c88a5825ef7f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f1114\"",
+      "Content-Length": "1738301"
+    },
+    "sha256_published": "def9b0e7f44e54add385cac1715483724f827f166511ebc0c10319742aa80865",
+    "sha256_published_match": true,
+    "sha1_published": "3ad84fc709b8e85533da11e91b97c88a5825ef7f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android.tools:sdklib:31.13.2",
+    "artifact": "sdklib-31.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/31.13.2/sdklib-31.13.2.pom",
+    "status": "FETCHED",
+    "size": 2578,
+    "sha256": "fec69846b670ab3dbaef2067ba5f9829aefb80477c9f7680f90f4a6be3695a58",
+    "sha1": "c27d1d0624aa50e0c9bbd2d0b2408d07dacdfd88",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f110f\"",
+      "Content-Length": "2578"
+    },
+    "sha256_published": "fec69846b670ab3dbaef2067ba5f9829aefb80477c9f7680f90f4a6be3695a58",
+    "sha256_published_match": true,
+    "sha1_published": "c27d1d0624aa50e0c9bbd2d0b2408d07dacdfd88",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android:signflinger:8.13.2",
+    "artifact": "signflinger-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/8.13.2/signflinger-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 15339,
+    "sha256": "c1dca2c683634ee1a294298f9c7179578af6a86e080bdc40f961915bc5c8142f",
+    "sha1": "13f035dd8e7e470ff8f3216a0b46333187f26df5",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0f98\"",
+      "Content-Length": "15339"
+    },
+    "sha256_published": "c1dca2c683634ee1a294298f9c7179578af6a86e080bdc40f961915bc5c8142f",
+    "sha256_published_match": true,
+    "sha1_published": "13f035dd8e7e470ff8f3216a0b46333187f26df5",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android:signflinger:8.13.2",
+    "artifact": "signflinger-8.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/8.13.2/signflinger-8.13.2.pom",
+    "status": "FETCHED",
+    "size": 1441,
+    "sha256": "09f69f40d4e00d52072eb0dd07ac676ae82313279a608530d38dd14800f55fc4",
+    "sha1": "9c8744df7a31984c0151e7075bc24ac3a97fc954",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:33 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0f95\"",
+      "Content-Length": "1441"
+    },
+    "sha256_published": "09f69f40d4e00d52072eb0dd07ac676ae82313279a608530d38dd14800f55fc4",
+    "sha256_published_match": true,
+    "sha1_published": "9c8744df7a31984c0151e7075bc24ac3a97fc954",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android:zipflinger:8.13.2",
+    "artifact": "zipflinger-8.13.2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.13.2/zipflinger-8.13.2.jar",
+    "status": "FETCHED",
+    "size": 66972,
+    "sha256": "07060069c35e469d7c343abc15f1d6362bc1356b81bf462539db88a53ed653f1",
+    "sha1": "b0422efcca01a66e2d7d2e07dbabcfd1f5cdfd6f",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:34 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0fac\"",
+      "Content-Length": "66972"
+    },
+    "sha256_published": "07060069c35e469d7c343abc15f1d6362bc1356b81bf462539db88a53ed653f1",
+    "sha256_published_match": true,
+    "sha1_published": "b0422efcca01a66e2d7d2e07dbabcfd1f5cdfd6f",
+    "sha1_published_match": true
+  },
+  {
+    "coordinate": "com.android:zipflinger:8.13.2",
+    "artifact": "zipflinger-8.13.2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.13.2/zipflinger-8.13.2.pom",
+    "status": "FETCHED",
+    "size": 1112,
+    "sha256": "e2eed37782da4d8c799d4c4b737c35ad88d3912f5136cfdfe2c014ccd40b350c",
+    "sha1": "f121592d13932aa4c7cfc3a144ca1d70a55d5242",
+    "headers": {
+      "Date": "Wed, 02 Dec 2026 05:39:34 GMT",
+      "Last-Modified": "Thu, 11 Dec 2025 05:28:08 GMT",
+      "ETag": "\"52f0fa7\"",
+      "Content-Length": "1112"
+    },
+    "sha256_published": "e2eed37782da4d8c799d4c4b737c35ad88d3912f5136cfdfe2c014ccd40b350c",
+    "sha256_published_match": true,
+    "sha1_published": "f121592d13932aa4c7cfc3a144ca1d70a55d5242",
+    "sha1_published_match": true
+  }
+]

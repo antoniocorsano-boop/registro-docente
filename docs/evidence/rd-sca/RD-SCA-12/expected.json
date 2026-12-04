@@ -1,0 +1,38 @@
+[
+  {
+    "artifact": "jdom2-2.0.6.1.jar",
+    "coordinate": "org.jdom:jdom2:2.0.6.1",
+    "sha256": "0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c",
+    "sha1": "dc15dff8f701b227ee523eeb7a17f77c10eafe2f",
+    "size": 327806,
+    "checkpoint_match": true,
+    "admitted": false
+  },
+  {
+    "artifact": "jdom2-2.0.6.1.pom",
+    "coordinate": "org.jdom:jdom2:2.0.6.1",
+    "sha256": "55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3",
+    "sha1": "172940c5c8e5198f95111b14aa4de1cf99528073",
+    "size": 4600,
+    "checkpoint_match": true,
+    "admitted": false
+  },
+  {
+    "artifact": "jose4j-0.9.6.jar",
+    "coordinate": "org.bitbucket.b_c:jose4j:0.9.6",
+    "sha256": "7314af50cde9c99e8eaf43eee617a23edcc6bb43036221064355094999d837ef",
+    "sha1": "357a3836bb5da16f314f3a1e954518e5468cd915",
+    "size": 299502,
+    "checkpoint_match": true,
+    "admitted": false
+  },
+  {
+    "artifact": "jose4j-0.9.6.pom",
+    "coordinate": "org.bitbucket.b_c:jose4j:0.9.6",
+    "sha256": "3fb7fa713e89d42784bdf4d192ece217400040bda7e933886a9f45ce8b9b557e",
+    "sha1": "45355d60dac69a030c3d2be6386985f2a963da4c",
+    "size": 8856,
+    "checkpoint_match": true,
+    "admitted": false
+  }
+]

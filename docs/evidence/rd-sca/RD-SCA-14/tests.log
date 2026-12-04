@@ -1,0 +1,13 @@
+test_absolute (__main__.TestArchive.test_absolute) ... ok
+test_admission_not_allowed (__main__.TestArchive.test_admission_not_allowed) ... ok
+test_duplicate_manifest (__main__.TestArchive.test_duplicate_manifest) ... ok
+test_extra_member (__main__.TestArchive.test_extra_member) ... ok
+test_inner_digest (__main__.TestArchive.test_inner_digest) ... ok
+test_outer_digest (__main__.TestArchive.test_outer_digest) ... ok
+test_traversal (__main__.TestArchive.test_traversal) ... ok
+test_valid (__main__.TestArchive.test_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK

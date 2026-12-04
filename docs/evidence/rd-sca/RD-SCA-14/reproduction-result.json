@@ -1,0 +1,1875 @@
+{
+  "admitted": false,
+  "archives": [
+    {
+      "file": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "sha256": "3ac9d9a8eee0483fb2415856e6fe74d3bd50a3f3e5fc1cf457dbd5c774fe1527",
+      "members_verified": 105
+    },
+    {
+      "file": "metadata-keys-original.zip",
+      "sha256": "57c8fc29b1573d8a341342e4976d7601f055ea0de1b1289b1d0bcfa46fc8cd94",
+      "members_verified": 28
+    },
+    {
+      "file": "transitive-15572977558.zip",
+      "sha256": "92508764ae795f83a415cede0bc7533df46160b310ad5970b0ca06754ccb1f45",
+      "members_verified": 51
+    },
+    {
+      "file": "correction-15573871032.zip",
+      "sha256": "a45f5280dcb53212a4db556bd20ca79805c13cbe1a773098cfa23ad76dff48f8",
+      "members_verified": 23
+    },
+    {
+      "file": "original-source-evidence.zip",
+      "sha256": "7e26a5c41ca2eeca04e9204c4277c957399103dbed6c112a63443196e13a650e",
+      "members_verified": 5
+    }
+  ],
+  "androidx_sha256": "aab38ccec173ed8c2caa4c980d7182cd9d0ccf1a5907f916a93ba0f74f9a851c",
+  "google": [
+    {
+      "coordinate": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+      "artifact": "aapt2-proto-8.13.2-14304508.jar",
+      "sha256": "a6cda82d508ec3b325a9e37f78f9fa84556ff340cf43bb23c627b0f39e746f0e",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/8.13.2-14304508/aapt2-proto-8.13.2-14304508.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:aapt2-proto:8.13.2-14304508",
+      "artifact": "aapt2-proto-8.13.2-14304508.module",
+      "sha256": "7d5b7285f476c82008f0d39f506b0b8c53f1b026bd624d7adc688216be8ea5be",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/8.13.2-14304508/aapt2-proto-8.13.2-14304508.module"
+    },
+    {
+      "coordinate": "com.android.tools.build:aaptcompiler:8.13.2",
+      "artifact": "aaptcompiler-8.13.2.jar",
+      "sha256": "f6f6706d3b7a261e242820da5c855123d3c23738159ca3726e0c34e482b80770",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/8.13.2/aaptcompiler-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:aaptcompiler:8.13.2",
+      "artifact": "aaptcompiler-8.13.2.module",
+      "sha256": "0e3ba6b43ad98fa69131de1d8b6c6a7541b3af71443dcb5d52a2cffc2558ee6b",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/8.13.2/aaptcompiler-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-device-provider-ddmlib-proto:31.13.2",
+      "artifact": "android-device-provider-ddmlib-proto-31.13.2.jar",
+      "sha256": "047aecdd66e106137f77a52c442f1b83db7d6e8496899800251f206c7f39de65",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/31.13.2/android-device-provider-ddmlib-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-device-provider-ddmlib-proto:31.13.2",
+      "artifact": "android-device-provider-ddmlib-proto-31.13.2.pom",
+      "sha256": "41162373faa669cfd74101077ec29cf285222e931ba889c53e60ff60ecf6631e",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-ddmlib-proto/31.13.2/android-device-provider-ddmlib-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-device-provider-profile-proto:31.13.2",
+      "artifact": "android-device-provider-profile-proto-31.13.2.jar",
+      "sha256": "3e7b098f6e3ecae31b6f7909c343b4ec09aa18d8a89f41bf92077ba4b056f453",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-profile-proto/31.13.2/android-device-provider-profile-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-device-provider-profile-proto:31.13.2",
+      "artifact": "android-device-provider-profile-proto-31.13.2.pom",
+      "sha256": "d55574b5dda6b08b76ab10a926495934c7ddc10f617d336e779b603b555e9ba2",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-device-provider-profile-proto/31.13.2/android-device-provider-profile-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.13.2",
+      "artifact": "android-test-plugin-host-additional-test-output-proto-31.13.2.jar",
+      "sha256": "6ba7e6ac2208d74c1bb5f1d1464abafc6a45d8710b20455a2dc02adf8726bc83",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/31.13.2/android-test-plugin-host-additional-test-output-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.13.2",
+      "artifact": "android-test-plugin-host-additional-test-output-proto-31.13.2.pom",
+      "sha256": "af2a8bbce9a376c0def4aaf287a19dce85202f127b523242ffe1f8041e14df28",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-additional-test-output-proto/31.13.2/android-test-plugin-host-additional-test-output-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.13.2",
+      "artifact": "android-test-plugin-host-apk-installer-proto-31.13.2.jar",
+      "sha256": "4f2b610542e91a35a396b04368a784036e42b8787021460550b9a3495bb8245b",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/31.13.2/android-test-plugin-host-apk-installer-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.13.2",
+      "artifact": "android-test-plugin-host-apk-installer-proto-31.13.2.pom",
+      "sha256": "a8bd59c4d3ba1e8c1ee04266f6af2a46d2a89f209e5e596b163759c1bd480f2a",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-apk-installer-proto/31.13.2/android-test-plugin-host-apk-installer-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.13.2",
+      "artifact": "android-test-plugin-host-coverage-proto-31.13.2.jar",
+      "sha256": "fa86719a3dc5de465f7e0c023184414c27f8fd53a34fd557289c0bf6df340244",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.13.2/android-test-plugin-host-coverage-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.13.2",
+      "artifact": "android-test-plugin-host-coverage-proto-31.13.2.pom",
+      "sha256": "e56dce1b6700e9fd4a1b9b4f5cadaad0864d3982ee64933922b5d4e0c08aa745",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.13.2/android-test-plugin-host-coverage-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.13.2",
+      "artifact": "android-test-plugin-host-emulator-control-proto-31.13.2.jar",
+      "sha256": "a4f34aae0f9ffa026dbf7151436dd7ae53becb72622b40f2c479cac8943d9319",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/31.13.2/android-test-plugin-host-emulator-control-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.13.2",
+      "artifact": "android-test-plugin-host-emulator-control-proto-31.13.2.pom",
+      "sha256": "8f14e76b48e46ba5264a8f8fa4d98f8085ab654c4f175a7e04f40fac6019d794",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-emulator-control-proto/31.13.2/android-test-plugin-host-emulator-control-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-logcat-proto:31.13.2",
+      "artifact": "android-test-plugin-host-logcat-proto-31.13.2.jar",
+      "sha256": "c1f6ebbacdad559b6efe4eaa29561552b33156395f069cd9703fda09c462dea6",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/31.13.2/android-test-plugin-host-logcat-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-logcat-proto:31.13.2",
+      "artifact": "android-test-plugin-host-logcat-proto-31.13.2.pom",
+      "sha256": "ff30d1b49188298cf926a30a914db56569be02e445aa6d0356520750ac98c5a8",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-logcat-proto/31.13.2/android-test-plugin-host-logcat-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.13.2",
+      "artifact": "android-test-plugin-result-listener-gradle-proto-31.13.2.jar",
+      "sha256": "d429b9312dffa0503381d1ee1b18a999bd901e7456612b2fb48c6a5d5a2caf88",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/31.13.2/android-test-plugin-result-listener-gradle-proto-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.13.2",
+      "artifact": "android-test-plugin-result-listener-gradle-proto-31.13.2.pom",
+      "sha256": "35447271757de4d1668eb1dcb4da1b876a4b944407624cbdebad5b1edb4448fa",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-result-listener-gradle-proto/31.13.2/android-test-plugin-result-listener-gradle-proto-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools:annotations:31.13.2",
+      "artifact": "annotations-31.13.2.jar",
+      "sha256": "3b4bb9620c17d19e5bd91ac1988080553573b4c3b739fdd92416f42f2daf3e78",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.13.2/annotations-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools:annotations:31.13.2",
+      "artifact": "annotations-31.13.2.pom",
+      "sha256": "eb73f215814a97af217ba71a6c6859fb1c7e57b13c5d6ccd9959de2c97424755",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/31.13.2/annotations-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.build:apksig:8.13.2",
+      "artifact": "apksig-8.13.2.jar",
+      "sha256": "c070ed1394629d74641aa0906f60b2ffa1ee77e6366a1f93437f59717b1aeb89",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/8.13.2/apksig-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:apksig:8.13.2",
+      "artifact": "apksig-8.13.2.pom",
+      "sha256": "223ded8268e7f0ee9df0109d8049ced61474b5ebd848c2d3a088932a2c5cc823",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/8.13.2/apksig-8.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.build:apkzlib:8.13.2",
+      "artifact": "apkzlib-8.13.2.jar",
+      "sha256": "29091c9457252f997ddfeafb33dd65a373ad45840128f945832d8eafd9118561",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/8.13.2/apkzlib-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:apkzlib:8.13.2",
+      "artifact": "apkzlib-8.13.2.pom",
+      "sha256": "b3348da025b08b533f2e6e39138692ea0b1a89955ddc3e1b8db1796a553146d4",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/8.13.2/apkzlib-8.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.databinding:baseLibrary:8.13.2",
+      "artifact": "baseLibrary-8.13.2.jar",
+      "sha256": "794113709dab21b06c262b3795e73cb708fbacae61715f34361e1af6237a1870",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/8.13.2/baseLibrary-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.databinding:baseLibrary:8.13.2",
+      "artifact": "baseLibrary-8.13.2.pom",
+      "sha256": "dff7770f15cce85e1baa862e0947a1f6e6eec4d64970bbb3ecc7af0dc14a6d1c",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/8.13.2/baseLibrary-8.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.build:builder:8.13.2",
+      "artifact": "builder-8.13.2.jar",
+      "sha256": "7d393f8553120c7d7a869cb33c4279aad9485986773f63af97af08ea2e1ff37a",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.13.2/builder-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:builder:8.13.2",
+      "artifact": "builder-8.13.2.module",
+      "sha256": "4a8a108de5f04142a6757861a0a57a298b936b7b7f7f9c5b91e5caa9a7efda90",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.13.2/builder-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.build:builder-model:8.13.2",
+      "artifact": "builder-model-8.13.2.jar",
+      "sha256": "ae5e95515ab348d34a35be83ed315c5fb7e8c0667e186f4e156c65dfaa2615fe",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/8.13.2/builder-model-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:builder-model:8.13.2",
+      "artifact": "builder-model-8.13.2.module",
+      "sha256": "5ae11d7a40857e1a4b0bc6a7f4218255c96169b7011535f9a30b77b5f6e327a1",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/8.13.2/builder-model-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.build:builder-test-api:8.13.2",
+      "artifact": "builder-test-api-8.13.2.jar",
+      "sha256": "3cfed0baec2e7d0e64566f6808a00ef5e051ad76fc4fba9d464d11a3c2f986a9",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/8.13.2/builder-test-api-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:builder-test-api:8.13.2",
+      "artifact": "builder-test-api-8.13.2.module",
+      "sha256": "4f72f3a9fd3e9f516c36cefac6978dcc040496210b8cfad7d2954c83bba0e990",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/8.13.2/builder-test-api-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools:common:31.13.2",
+      "artifact": "common-31.13.2.jar",
+      "sha256": "d4ebe1711de0cf509c4d562245624ba21ab147944bcdde6351bfb6e8daccf826",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/31.13.2/common-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools:common:31.13.2",
+      "artifact": "common-31.13.2.pom",
+      "sha256": "2613d76694fd4a45bbc68b165c14537d5b5469dbea6daa77d9c32e8f85421473",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/31.13.2/common-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:crash:31.13.2",
+      "artifact": "crash-31.13.2.jar",
+      "sha256": "cca97ac29a1329bd310a3e832b6e57f46227e501aa529c00a63df217c5d7df41",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/31.13.2/crash-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:crash:31.13.2",
+      "artifact": "crash-31.13.2.pom",
+      "sha256": "f91761f271199b088e85b6232e059833e114f56a13f11a55795c76feb9636693",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/31.13.2/crash-31.13.2.pom"
+    },
+    {
+      "coordinate": "androidx.databinding:databinding-common:8.13.2",
+      "artifact": "databinding-common-8.13.2.jar",
+      "sha256": "66cab82639dac0f6c2433464c093b074d608c4bb887ec38a9b8bc4ac98126732",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/8.13.2/databinding-common-8.13.2.jar"
+    },
+    {
+      "coordinate": "androidx.databinding:databinding-common:8.13.2",
+      "artifact": "databinding-common-8.13.2.pom",
+      "sha256": "1d1b2c91e89310786dee770e9126f2fa20ed12e3e617e439ca289ff5df3913b1",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/8.13.2/databinding-common-8.13.2.pom"
+    },
+    {
+      "coordinate": "androidx.databinding:databinding-compiler-common:8.13.2",
+      "artifact": "databinding-compiler-common-8.13.2.jar",
+      "sha256": "a2c3fff0c39ac72c4c21c415017066c263efe170d8aeb9d339a3eca7c0d79f1e",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/8.13.2/databinding-compiler-common-8.13.2.jar"
+    },
+    {
+      "coordinate": "androidx.databinding:databinding-compiler-common:8.13.2",
+      "artifact": "databinding-compiler-common-8.13.2.pom",
+      "sha256": "6fe77285fff9caa61626a3fc6ff6352548f8190a2c7434be921ecfef46bea3eb",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/8.13.2/databinding-compiler-common-8.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.ddms:ddmlib:31.13.2",
+      "artifact": "ddmlib-31.13.2.jar",
+      "sha256": "839957f961100713ea0eed628a8684cc39aa479631c36249793e6df7e0cd63d8",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/31.13.2/ddmlib-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.ddms:ddmlib:31.13.2",
+      "artifact": "ddmlib-31.13.2.pom",
+      "sha256": "9a884b3a0ced5f197ed35d5ff28dd440824aeb6a8c421fc68276eb81922ad0c0",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/31.13.2/ddmlib-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools:dvlib:31.13.2",
+      "artifact": "dvlib-31.13.2.jar",
+      "sha256": "e3cf3fdc947788dee8d5baa76cb72a66571174bc4741edf0e3bab97a7ca90e1b",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/31.13.2/dvlib-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools:dvlib:31.13.2",
+      "artifact": "dvlib-31.13.2.pom",
+      "sha256": "1caaab9022160322cb3107f3fe9e15b815ebd37f7568bc64952b590a2ddce706",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/31.13.2/dvlib-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle:8.13.2",
+      "artifact": "gradle-8.13.2.jar",
+      "sha256": "e494f7ce75ca6c1abff301d4a70b18fdd3d6af855875f4f85082bb7608f041de",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.13.2/gradle-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle:8.13.2",
+      "artifact": "gradle-8.13.2.module",
+      "sha256": "0aac0bee1a4fc65cd69a6788548a7e21d246250c858017e11e3bf23163cb75a7",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.13.2/gradle-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle-api:8.13.2",
+      "artifact": "gradle-api-8.13.2.jar",
+      "sha256": "a8dcdc6f1338f7055f6b1bc265317e14d65833e6c7f72b2102c5568e1df4d792",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/8.13.2/gradle-api-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle-api:8.13.2",
+      "artifact": "gradle-api-8.13.2.module",
+      "sha256": "1be00181670666873cd0128e9dec6ee99cd2ae207bab909ecc11ff0cf729bc5d",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/8.13.2/gradle-api-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle-common-api:8.13.2",
+      "artifact": "gradle-common-api-8.13.2.jar",
+      "sha256": "fcde805fcd5739aed607a9cdc325316f422fa05a46e140a291d2f24eca3a59fe",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/8.13.2/gradle-common-api-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle-common-api:8.13.2",
+      "artifact": "gradle-common-api-8.13.2.module",
+      "sha256": "9e6edcd959f6ed87a2273b85de0f4efac26e7cdcbf4bd6a4a3f4e05c8e7e7c1c",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/8.13.2/gradle-common-api-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle-settings-api:8.13.2",
+      "artifact": "gradle-settings-api-8.13.2.jar",
+      "sha256": "370438bcf7782d8c5b407370365b047bf063f99a7745e1f5f1853183398d07a6",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/8.13.2/gradle-settings-api-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle-settings-api:8.13.2",
+      "artifact": "gradle-settings-api-8.13.2.module",
+      "sha256": "e5cac798c13234eea43adb084c5c81c20ad1c36cc4b5b57f3922d91f4ec024d6",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/8.13.2/gradle-settings-api-8.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+      "artifact": "layoutlib-api-31.13.2.jar",
+      "sha256": "d06bc650247632a4a4e6596b87312019f45e900267c5476c47a5bfa6e3fd3132",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/31.13.2/layoutlib-api-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.13.2",
+      "artifact": "layoutlib-api-31.13.2.pom",
+      "sha256": "b6d13597b292e5235c11ede0047fdce708ed9f0ade6b039c5f02770ba8d61053",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/31.13.2/layoutlib-api-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.lint:lint-model:31.13.2",
+      "artifact": "lint-model-31.13.2.jar",
+      "sha256": "9ee55d8fd002736ed95ee97fb05f4df7ae01f4f976f738fbf37ecab795e59319",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/31.13.2/lint-model-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.lint:lint-model:31.13.2",
+      "artifact": "lint-model-31.13.2.pom",
+      "sha256": "9261641f5e3b5b7ce4cdcd3b75d74679bcb0acc6fae5cc8087df501893959b81",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/31.13.2/lint-model-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+      "artifact": "lint-typedef-remover-31.13.2.jar",
+      "sha256": "4a3ba3babfd79e6fc67bcef647fb4ecfeaf59b481b108f7c2eba4d1c5c6dea8e",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/31.13.2/lint-typedef-remover-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.lint:lint-typedef-remover:31.13.2",
+      "artifact": "lint-typedef-remover-31.13.2.pom",
+      "sha256": "55216e820979bb7c9503f7ea3c10298f7c418ff3bc72fb29fafed541d9f8e421",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/31.13.2/lint-typedef-remover-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.build:manifest-merger:31.13.2",
+      "artifact": "manifest-merger-31.13.2.jar",
+      "sha256": "40d25f5940c2e50bf7e18e325f7fbb9c86cf45db5a85d1cef8ef985404227a1f",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/31.13.2/manifest-merger-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.build:manifest-merger:31.13.2",
+      "artifact": "manifest-merger-31.13.2.module",
+      "sha256": "4bd9d47df07b78174a72faa92423935af29d17c9896a84b658b921f6f1a92348",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/31.13.2/manifest-merger-31.13.2.module"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:protos:31.13.2",
+      "artifact": "protos-31.13.2.jar",
+      "sha256": "b2ded20a897fba9649efeb18ba2fc062ee39e500d4eb712045cb0e34b43b5efb",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/31.13.2/protos-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:protos:31.13.2",
+      "artifact": "protos-31.13.2.pom",
+      "sha256": "87e56dc6bc1e8b78760020508aa327d784ae6ce9aade6c1e9c7a4f3f26525ce0",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/31.13.2/protos-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools:repository:31.13.2",
+      "artifact": "repository-31.13.2.jar",
+      "sha256": "e9509b30d088e899948f8cb0d73293c1efd2e1f121fccbbe25d533b648b93fa1",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/31.13.2/repository-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools:repository:31.13.2",
+      "artifact": "repository-31.13.2.pom",
+      "sha256": "efee8a580eac7478c8aef9d30bce5a432753d26d940a5d953ff482ce413c663a",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/31.13.2/repository-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools:sdk-common:31.13.2",
+      "artifact": "sdk-common-31.13.2.jar",
+      "sha256": "8cfdf99d6f17689e7dd3bcf1834d734f6dd1c64d8c43904632c65d5469565934",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/31.13.2/sdk-common-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools:sdk-common:31.13.2",
+      "artifact": "sdk-common-31.13.2.pom",
+      "sha256": "7b33d73dd42847b04f59a51eaab71b3452c0d699f7c69659152b83863cc90cc4",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/31.13.2/sdk-common-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools:sdklib:31.13.2",
+      "artifact": "sdklib-31.13.2.jar",
+      "sha256": "def9b0e7f44e54add385cac1715483724f827f166511ebc0c10319742aa80865",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/31.13.2/sdklib-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools:sdklib:31.13.2",
+      "artifact": "sdklib-31.13.2.pom",
+      "sha256": "fec69846b670ab3dbaef2067ba5f9829aefb80477c9f7680f90f4a6be3695a58",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/31.13.2/sdklib-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:shared:31.13.2",
+      "artifact": "shared-31.13.2.jar",
+      "sha256": "75435816f202b7a3c84d9caf312a895625a244991f8fc52d0446239e3ae29a9c",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/31.13.2/shared-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:shared:31.13.2",
+      "artifact": "shared-31.13.2.pom",
+      "sha256": "8a8b198d97d2ea7a01a6ae53c724707d66ba37a0404cb982349cece45f550c78",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/31.13.2/shared-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android:signflinger:8.13.2",
+      "artifact": "signflinger-8.13.2.jar",
+      "sha256": "c1dca2c683634ee1a294298f9c7179578af6a86e080bdc40f961915bc5c8142f",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/8.13.2/signflinger-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android:signflinger:8.13.2",
+      "artifact": "signflinger-8.13.2.pom",
+      "sha256": "09f69f40d4e00d52072eb0dd07ac676ae82313279a608530d38dd14800f55fc4",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/8.13.2/signflinger-8.13.2.pom"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:tracker:31.13.2",
+      "artifact": "tracker-31.13.2.jar",
+      "sha256": "1b66514bf29152422ee8a19b98e0200d92eb0a3d28048eb4857564e9a1c7b85b",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/31.13.2/tracker-31.13.2.jar"
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:tracker:31.13.2",
+      "artifact": "tracker-31.13.2.pom",
+      "sha256": "7f27c95dcaaefd92dceecb37e61b1a9b70141ecee86a210d9c57f46cae4f91c9",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/31.13.2/tracker-31.13.2.pom"
+    },
+    {
+      "coordinate": "com.android:zipflinger:8.13.2",
+      "artifact": "zipflinger-8.13.2.jar",
+      "sha256": "07060069c35e469d7c343abc15f1d6362bc1356b81bf462539db88a53ed653f1",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.13.2/zipflinger-8.13.2.jar"
+    },
+    {
+      "coordinate": "com.android:zipflinger:8.13.2",
+      "artifact": "zipflinger-8.13.2.pom",
+      "sha256": "e2eed37782da4d8c799d4c4b737c35ad88d3912f5136cfdfe2c014ccd40b350c",
+      "receipt_consistent": true,
+      "raw_bytes_rechecked": false,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.13.2/zipflinger-8.13.2.pom"
+    }
+  ],
+  "maven": [
+    {
+      "coordinate": "org.apache:apache:35",
+      "artifact": "apache-35.pom",
+      "sha256": "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8",
+      "archive": "correction-15573871032.zip",
+      "member": "maven/central/org/apache/apache/35/apache-35.pom",
+      "signature_sha256": "e6d1a588c97eb66e80adbd4df33ec441826ca10fd1f0d841c2f0489b1d8d6fb1",
+      "signer_fingerprint": "84789D24DF77A32433CE1F079EB80E92EB2135B1",
+      "primary_fingerprint": "84789D24DF77A32433CE1F079EB80E92EB2135B1",
+      "declared_signature_time": 1749502119,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1640178088,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcpkix-jdk18on:1.85",
+      "artifact": "bcpkix-jdk18on-1.85.jar",
+      "sha256": "c9f82b2d4e99c4bbdfccf684e52cc06ea06a0b567bfd0d08f9c5a3f417055996",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bouncycastle/bcpkix-jdk18on/1.85/bcpkix-jdk18on-1.85.jar",
+      "signature_sha256": "ac1fddb65ffc6193397363a565d92731a89b53b6f730f8d963ad3dc320040b41",
+      "signer_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "primary_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "declared_signature_time": 1783820498,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1686106229,
+        "expires": 1843786229
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcpkix-jdk18on:1.85",
+      "artifact": "bcpkix-jdk18on-1.85.pom",
+      "sha256": "9b052b0cb85cb7d8bb0956afcc74f31c814f1c67e03498e1ca74f8fe8611d957",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bouncycastle/bcpkix-jdk18on/1.85/bcpkix-jdk18on-1.85.pom",
+      "signature_sha256": "4eb80d5a398cc603f7d53c20424bb40a53de8e74384633db1e4b25a1bb0fd172",
+      "signer_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "primary_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "declared_signature_time": 1783820499,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1686106229,
+        "expires": 1843786229
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcprov-jdk18on:1.85",
+      "artifact": "bcprov-jdk18on-1.85.jar",
+      "sha256": "20af26bf6060bb8005cc2389916812c1e0e998dc48d2ced7131b89461b54cff7",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bouncycastle/bcprov-jdk18on/1.85/bcprov-jdk18on-1.85.jar",
+      "signature_sha256": "4061e1994e47fa8e7fc3f95eba8ea25f93b69b0e657b2a132a44529949c46ad2",
+      "signer_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "primary_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "declared_signature_time": 1783820495,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1686106229,
+        "expires": 1843786229
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcprov-jdk18on:1.85",
+      "artifact": "bcprov-jdk18on-1.85.pom",
+      "sha256": "a48e978d6b24c183c4832f5c49d71c1f84156b99c6fa9a410aafb373a254be7c",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bouncycastle/bcprov-jdk18on/1.85/bcprov-jdk18on-1.85.pom",
+      "signature_sha256": "cba296c4432f6801b255ff93c5b06a4df82223e8f3aabfe395bc8da601326e35",
+      "signer_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "primary_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "declared_signature_time": 1783820496,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1686106229,
+        "expires": 1843786229
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcutil-jdk18on:1.85",
+      "artifact": "bcutil-jdk18on-1.85.jar",
+      "sha256": "590f55ed5d68529239898a4a5c4f730b6e37f45d1cfa3fbe51f8485abe32c42d",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bouncycastle/bcutil-jdk18on/1.85/bcutil-jdk18on-1.85.jar",
+      "signature_sha256": "b81b169bd4a450f68bf7aafe98ab6f4ab9e34bc634aae3c187b3557b45941996",
+      "signer_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "primary_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "declared_signature_time": 1783820496,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1686106229,
+        "expires": 1843786229
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcutil-jdk18on:1.85",
+      "artifact": "bcutil-jdk18on-1.85.pom",
+      "sha256": "9f1c79a12a7c03d78860e05750dcc44e855e20205c7af7cffbf29a69448d85ea",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bouncycastle/bcutil-jdk18on/1.85/bcutil-jdk18on-1.85.pom",
+      "signature_sha256": "2ebdf2f2db1b44a74acab47b70e81f09d6d5ce4843dc00ca9da00e4f73687672",
+      "signer_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "primary_fingerprint": "7B121B76A7ED6CE6E60AD51784E913A8E3A748C0",
+      "declared_signature_time": 1783820498,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1686106229,
+        "expires": 1843786229
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.apache.commons:commons-compress:1.26.0",
+      "artifact": "commons-compress-1.26.0.jar",
+      "sha256": "051aceb8bbcc62d0f5b2b8ac72c53767f9c59bfbd050151e65bef6f51c8ed9c9",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar",
+      "signature_sha256": "9c61ff98d8e2a3bf075f492305cb0773c9140fab4119f83d66fc9a699617b4f1",
+      "signer_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "primary_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "declared_signature_time": 1708213837,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1302646508,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.apache.commons:commons-compress:1.26.0",
+      "artifact": "commons-compress-1.26.0.pom",
+      "sha256": "c1c9681f88d9421730c4da6176492bbaa54052a2326df9e40bc34f4c405227af",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.pom",
+      "signature_sha256": "32a0c8ed06b58bc8c7d3f35cbcfec9fcd8ed94a3a3314a25911a7a49a52059a2",
+      "signer_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "primary_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "declared_signature_time": 1708213837,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1302646508,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.apache.commons:commons-lang3:3.18.0",
+      "artifact": "commons-lang3-3.18.0.jar",
+      "sha256": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
+      "archive": "correction-15573871032.zip",
+      "member": "maven/central/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar",
+      "signature_sha256": "6ae695bbbb9c2101aba87d2bea0ed5d36017d10f3838e89860fa52e66c89bbae",
+      "signer_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "primary_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "declared_signature_time": 1751823783,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1302646508,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.apache.commons:commons-lang3:3.18.0",
+      "artifact": "commons-lang3-3.18.0.pom",
+      "sha256": "aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16",
+      "archive": "correction-15573871032.zip",
+      "member": "maven/central/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.pom",
+      "signature_sha256": "9a1c8a94a2ed8cc2c86d653c53b479adc31ea91b539b70d460bd384798098fa9",
+      "signer_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "primary_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "declared_signature_time": 1751823783,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1302646508,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.apache.commons:commons-parent:66",
+      "artifact": "commons-parent-66.pom",
+      "sha256": "48fd6dc846e56b1f408660d163e75300f9e384bb63be482a8082a21d72a8db9c",
+      "archive": "metadata-keys-original.zip",
+      "member": "maven/org/apache/commons/commons-parent/66/commons-parent-66.pom",
+      "signature_sha256": "f00747404382bf51f74f7452c97b71c30fc72435cde4470254abb727fbd00bd2",
+      "signer_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "primary_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "declared_signature_time": 1706534497,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1302646508,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.apache.commons:commons-parent:85",
+      "artifact": "commons-parent-85.pom",
+      "sha256": "d189ff2c0027e96bb65d31e6f227ed2af966169b36af1e973dd5ba08926dc7b5",
+      "archive": "correction-15573871032.zip",
+      "member": "maven/central/org/apache/commons/commons-parent/85/commons-parent-85.pom",
+      "signature_sha256": "bd37214b95e99149fb16f94c12c849203b696b2251fc7ae6f49794bada4f8eed",
+      "signer_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "primary_fingerprint": "2DB4F1EF0FA761ECC4EA935C86FDC7E2A11262CB",
+      "declared_signature_time": 1749998205,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1302646508,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.errorprone:error_prone_annotations:2.50.0",
+      "artifact": "error_prone_annotations-2.50.0.jar",
+      "sha256": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/errorprone/error_prone_annotations/2.50.0/error_prone_annotations-2.50.0.jar",
+      "signature_sha256": "f4a2bd6eb722e61065207129b1527aadb060c3daea0d947626d211284824794e",
+      "signer_fingerprint": "EE0CA873074092F806F59B65D364ABAA39A47320",
+      "primary_fingerprint": "EE0CA873074092F806F59B65D364ABAA39A47320",
+      "declared_signature_time": 1781087427,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1643394651,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.errorprone:error_prone_annotations:2.50.0",
+      "artifact": "error_prone_annotations-2.50.0.pom",
+      "sha256": "71a0680d277324bab46bec4b00f6f111c1b794a931d0d8cda79bcb9246982f92",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/errorprone/error_prone_annotations/2.50.0/error_prone_annotations-2.50.0.pom",
+      "signature_sha256": "87858ab2689b55375a404aea65c4ef100dece1f13db74de512e4181d18c5ac72",
+      "signer_fingerprint": "EE0CA873074092F806F59B65D364ABAA39A47320",
+      "primary_fingerprint": "EE0CA873074092F806F59B65D364ABAA39A47320",
+      "declared_signature_time": 1781087427,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1643394651,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.errorprone:error_prone_parent:2.50.0",
+      "artifact": "error_prone_parent-2.50.0.pom",
+      "sha256": "abf45a019db125b50ff55134ec2af94ae3519761038adf0a60b9bd7b4b8b6254",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/errorprone/error_prone_parent/2.50.0/error_prone_parent-2.50.0.pom",
+      "signature_sha256": "2d77b042b438af3ccc966edbe89b2445c8049f0cd51e2ec289f0c1594ea7433a",
+      "signer_fingerprint": "EE0CA873074092F806F59B65D364ABAA39A47320",
+      "primary_fingerprint": "EE0CA873074092F806F59B65D364ABAA39A47320",
+      "declared_signature_time": 1781087416,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1643394651,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.guava:failureaccess:1.0.3",
+      "artifact": "failureaccess-1.0.3.jar",
+      "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
+      "signature_sha256": "ef574c929c1424c4943aa49b17f79d5bfbcdec0966bff161ef16d336913755c5",
+      "signer_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "primary_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "declared_signature_time": 1742400934,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1329409707,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.guava:failureaccess:1.0.3",
+      "artifact": "failureaccess-1.0.3.pom",
+      "sha256": "c54beff37f6d42d43e14722d54a522c9ad51ef97fc5b79277e62a3ebf882f3bb",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.pom",
+      "signature_sha256": "38247a0ed0c5d5d3b3e7fdd6e16c3caca1be331c98d9e5db225c600aa9831add",
+      "signer_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "primary_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "declared_signature_time": 1742400934,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1329409707,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.guava:guava:33.7.2-jre",
+      "artifact": "guava-33.7.2-jre.jar",
+      "sha256": "b530942257fb935f8b2cfaa5f8eb5bd59c555fd8e8d01b8ce98912e077ea606c",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "com/google/guava/guava/33.7.2-jre/guava-33.7.2-jre.jar",
+      "signature_sha256": "a8fae73e59a3921fbf242b8d6aa6d4e46c42927ea625db5065038c25189fb130",
+      "signer_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "primary_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "declared_signature_time": 1790691528,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1329409707,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.guava:guava:33.7.2-jre",
+      "artifact": "guava-33.7.2-jre.module",
+      "sha256": "7170b42bdc6a9cbfd78a2142d6dfb423473503c584bedbae85d24359dca5029f",
+      "archive": "metadata-keys-original.zip",
+      "member": "maven/com/google/guava/guava/33.7.2-jre/guava-33.7.2-jre.module",
+      "signature_sha256": "c83a761d15d1be784d85d34f4392aaea698bce2fd03da563504e9381209cc726",
+      "signer_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "primary_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "declared_signature_time": 1790691528,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1329409707,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.guava:guava-parent:33.4.0-android",
+      "artifact": "guava-parent-33.4.0-android.pom",
+      "sha256": "7220ede61026596fbc720ee4b93246fa2d14f328058532b59ef053de397c7d83",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/guava/guava-parent/33.4.0-android/guava-parent-33.4.0-android.pom",
+      "signature_sha256": "b6a9a15a9456a11452630ce0d3e8b710191eea7f2bcc3390cbd5382fde2d41a8",
+      "signer_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "primary_fingerprint": "BDB5FA4FE719D787FB3D3197F6D4A1D411E9D1AE",
+      "declared_signature_time": 1734385551,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1329409707,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.j2objc:j2objc-annotations:3.1",
+      "artifact": "j2objc-annotations-3.1.jar",
+      "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+      "signature_sha256": "69277e1ec3360cdf9caec6a1a3e4e2b0b3ecbfab755d9636d912f1e2b79946af",
+      "signer_fingerprint": "C3259D20DAEC4ACE6D57CC83340B090F727518D8",
+      "primary_fingerprint": "C3259D20DAEC4ACE6D57CC83340B090F727518D8",
+      "declared_signature_time": 1755193755,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1755115703,
+        "expires": 1849723703
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "com.google.j2objc:j2objc-annotations:3.1",
+      "artifact": "j2objc-annotations-3.1.pom",
+      "sha256": "14570838500034fc1b47c8205ce1c9d6b255c1ccdd2d1afdcdcbf75e89b24a33",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.pom",
+      "signature_sha256": "5c2a03cfb8ad6e7e0c555ffdca50c55e2deed283ee508965fcbe0d49877adfb3",
+      "signer_fingerprint": "C3259D20DAEC4ACE6D57CC83340B090F727518D8",
+      "primary_fingerprint": "C3259D20DAEC4ACE6D57CC83340B090F727518D8",
+      "declared_signature_time": 1755193755,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1755115703,
+        "expires": 1849723703
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.jdom:jdom2:2.0.6.1",
+      "artifact": "jdom2-2.0.6.1.jar",
+      "sha256": "0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar",
+      "signature_sha256": "8f5e447cbaf12d1e0b93d6270ddbdb494fe7d8b80b5fb08e22c266aa2f03f95e",
+      "signer_fingerprint": "78DF98EF7F95578FD545B9A159A7C2A1BD98C013",
+      "primary_fingerprint": "78DF98EF7F95578FD545B9A159A7C2A1BD98C013",
+      "declared_signature_time": 1638828392,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "e",
+        "created": 1638826448,
+        "expires": 1701898448
+      },
+      "warnings": [
+        "EXPKEYSIG",
+        "KEYEXPIRED"
+      ],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.jdom:jdom2:2.0.6.1",
+      "artifact": "jdom2-2.0.6.1.pom",
+      "sha256": "55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom",
+      "signature_sha256": "31d4d50d41f71347cd93d5dbb6e7a68dffff9996a8c32ce665b9f68ee78c265b",
+      "signer_fingerprint": "78DF98EF7F95578FD545B9A159A7C2A1BD98C013",
+      "primary_fingerprint": "78DF98EF7F95578FD545B9A159A7C2A1BD98C013",
+      "declared_signature_time": 1638828391,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "e",
+        "created": 1638826448,
+        "expires": 1701898448
+      },
+      "warnings": [
+        "EXPKEYSIG",
+        "KEYEXPIRED"
+      ],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bitbucket.b_c:jose4j:0.9.6",
+      "artifact": "jose4j-0.9.6.jar",
+      "sha256": "7314af50cde9c99e8eaf43eee617a23edcc6bb43036221064355094999d837ef",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.jar",
+      "signature_sha256": "f26b00f12058c86514ac0873b2536bb9ba14949213ff4a1a11bd53773606d1a6",
+      "signer_fingerprint": "3051D45031E13516A6E8FAFF280D66A55F5316C5",
+      "primary_fingerprint": "3051D45031E13516A6E8FAFF280D66A55F5316C5",
+      "declared_signature_time": 1709750916,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "e",
+        "created": 1401821528,
+        "expires": 1717181528
+      },
+      "warnings": [
+        "EXPKEYSIG",
+        "KEYEXPIRED"
+      ],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.bitbucket.b_c:jose4j:0.9.6",
+      "artifact": "jose4j-0.9.6.pom",
+      "sha256": "3fb7fa713e89d42784bdf4d192ece217400040bda7e933886a9f45ce8b9b557e",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.pom",
+      "signature_sha256": "8459b38b255fe9bc32f4f7239473d66741d6c1555190567105df9230c9c0e515",
+      "signer_fingerprint": "3051D45031E13516A6E8FAFF280D66A55F5316C5",
+      "primary_fingerprint": "3051D45031E13516A6E8FAFF280D66A55F5316C5",
+      "declared_signature_time": 1709750917,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "e",
+        "created": 1401821528,
+        "expires": 1717181528
+      },
+      "warnings": [
+        "EXPKEYSIG",
+        "KEYEXPIRED"
+      ],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.jspecify:jspecify:1.0.1",
+      "artifact": "jspecify-1.0.1.jar",
+      "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+      "signature_sha256": "46bd8c8b3292ba1dc6ed61b9ad094a16d088bdc2f02e2af2c6fcf677e2bef4be",
+      "signer_fingerprint": "41CD49B4EF5876F9E9F691DABAC30622339994C4",
+      "primary_fingerprint": "41CD49B4EF5876F9E9F691DABAC30622339994C4",
+      "declared_signature_time": 1785364858,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1498157846,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.jspecify:jspecify:1.0.1",
+      "artifact": "jspecify-1.0.1.module",
+      "sha256": "6835d6ac762a99c85e6c3ba6c942be2c6997aaec98f07dedfe9917dae22bda96",
+      "archive": "transitive-15572977558.zip",
+      "member": "maven/central/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.module",
+      "signature_sha256": "fa6181684dbf49a6ae35dfab6d2b1d2637d7b826dc7c638ebf670a96e5c428f2",
+      "signer_fingerprint": "41CD49B4EF5876F9E9F691DABAC30622339994C4",
+      "primary_fingerprint": "41CD49B4EF5876F9E9F691DABAC30622339994C4",
+      "declared_signature_time": 1785364858,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1498157846,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.junit:junit-bom:5.10.1",
+      "artifact": "junit-bom-5.10.1.pom",
+      "sha256": "21c4b0286f4b20069577ff4b20978a85c100ac8a46b6f1c8672fbaab337bc3f2",
+      "archive": "metadata-keys-original.zip",
+      "member": "maven/org/junit/junit-bom/5.10.1/junit-bom-5.10.1.pom",
+      "signature_sha256": "8316b1a6607dd734f62edc855ddecd76fc338ce12a0a135f85a819c622c99a43",
+      "signer_fingerprint": "FF6E2C001948C5F2F38B0CC385911F425EC61B51",
+      "primary_fingerprint": "FF6E2C001948C5F2F38B0CC385911F425EC61B51",
+      "declared_signature_time": 1699202959,
+      "openpgp_hash_algorithm": 8,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1523211218,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "org.junit:junit-bom:5.13.1",
+      "artifact": "junit-bom-5.13.1.pom",
+      "sha256": "fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3",
+      "archive": "correction-15573871032.zip",
+      "member": "maven/central/org/junit/junit-bom/5.13.1/junit-bom-5.13.1.pom",
+      "signature_sha256": "64d3961e4de85730a4e2383ebf18785e70bff1a8daa9c10dad7f5b9c6a623630",
+      "signer_fingerprint": "FF6E2C001948C5F2F38B0CC385911F425EC61B51",
+      "primary_fingerprint": "FF6E2C001948C5F2F38B0CC385911F425EC61B51",
+      "declared_signature_time": 1749282540,
+      "openpgp_hash_algorithm": 10,
+      "weak_hash_algorithm": false,
+      "key_state": {
+        "state": "-",
+        "created": 1523211218,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-buffer:4.1.137.Final",
+      "artifact": "netty-buffer-4.1.137.Final.jar",
+      "sha256": "f474b14c7734f15e0540394cb6f39d67777b7581a42919e4ac89d253d4efd929",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-buffer/4.1.137.Final/netty-buffer-4.1.137.Final.jar",
+      "signature_sha256": "fb1c2edf70e54afa3b39418a41f9f88fda91020c04e0b949ced4ef0fa1f1e874",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021469,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-buffer:4.1.137.Final",
+      "artifact": "netty-buffer-4.1.137.Final.pom",
+      "sha256": "5ea302272928331a37743c30f166bfbbe6c1f27e268d2c8b3e73c1e06702abf3",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-buffer/4.1.137.Final/netty-buffer-4.1.137.Final.pom",
+      "signature_sha256": "81375f928b3b768a598dc2a28910b843031e3293887263a3e4fcbc48fd2c56de",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021469,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec:4.1.137.Final",
+      "artifact": "netty-codec-4.1.137.Final.jar",
+      "sha256": "9987b6a660b0a6b1f0d791485dae33180b3d1c63687c006fe6d3fd025e9e3798",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec/4.1.137.Final/netty-codec-4.1.137.Final.jar",
+      "signature_sha256": "1f69b848959084bbcc7fba2bd73b0823f7ba92435c77be9fb39e75aa7d2f8031",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021490,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec:4.1.137.Final",
+      "artifact": "netty-codec-4.1.137.Final.pom",
+      "sha256": "6d389cab868344dfe7299f5aa24f82fc0a2cac0e43fd207dd178b334c27601d8",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec/4.1.137.Final/netty-codec-4.1.137.Final.pom",
+      "signature_sha256": "dbc34d1ced51f7f4f5db727e35bec2313a5bf37570b9e2343246a04fbf65e684",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021491,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec-http:4.1.137.Final",
+      "artifact": "netty-codec-http-4.1.137.Final.jar",
+      "sha256": "0535bb5a736472bef5c948d15eb273c4ab9f796656fc7c5d6b982ad92bddbd49",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec-http/4.1.137.Final/netty-codec-http-4.1.137.Final.jar",
+      "signature_sha256": "1a647e7c7344216ec6ff000e5115964e161ef89718e9a6f36b5ccf404ee1445a",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021526,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec-http:4.1.137.Final",
+      "artifact": "netty-codec-http-4.1.137.Final.pom",
+      "sha256": "8b20d9e9a4b59ef8b58136e6a6d936299168960e46d66a00f2d60123f6307447",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec-http/4.1.137.Final/netty-codec-http-4.1.137.Final.pom",
+      "signature_sha256": "828eddf7bbcc13bd644c3ee8d4c43c44dc20c2bcee03bb3b58b2eb7fd770c2c6",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021526,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec-http2:4.1.137.Final",
+      "artifact": "netty-codec-http2-4.1.137.Final.jar",
+      "sha256": "576ddcfb51b78e86f145c9a52b60e500b1a1d5a257cafec8aa5416ffba044b49",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec-http2/4.1.137.Final/netty-codec-http2-4.1.137.Final.jar",
+      "signature_sha256": "4c7c64104c08132e8f63550b67885e78c87ec49d6ad94eec431a7ceb988fc208",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021536,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec-http2:4.1.137.Final",
+      "artifact": "netty-codec-http2-4.1.137.Final.pom",
+      "sha256": "02d3f7e352077e3663bd188bf53a944a1434e410ea582e5731edac4f96a70d58",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec-http2/4.1.137.Final/netty-codec-http2-4.1.137.Final.pom",
+      "signature_sha256": "8810c123578a19fa66ebb9d06531e1e4810bc77cc1d0a7ec5148170925d3e21e",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021536,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec-socks:4.1.137.Final",
+      "artifact": "netty-codec-socks-4.1.137.Final.jar",
+      "sha256": "4a6190e08988c058bfeef2b5965e71946439c771abf721c68f4039b4e7b023e8",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec-socks/4.1.137.Final/netty-codec-socks-4.1.137.Final.jar",
+      "signature_sha256": "84553445c5e6c83c8b6f50a336b132c4590871c97ba9b61e868c841d6e2d8496",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021558,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-codec-socks:4.1.137.Final",
+      "artifact": "netty-codec-socks-4.1.137.Final.pom",
+      "sha256": "cdf7b6e497dce98fe6c3a0fee65e7db9697fbe5d6095e789caaa26c800e7f823",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-codec-socks/4.1.137.Final/netty-codec-socks-4.1.137.Final.pom",
+      "signature_sha256": "8d3825e69900980020135e301869b9687284c9f93ad955ccf1c8e6ffa3c9a321",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021558,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-common:4.1.137.Final",
+      "artifact": "netty-common-4.1.137.Final.jar",
+      "sha256": "d31926b01adcc07af86f5e27b81b6d6c115df17d366e835d1fc3f5a1924e7e52",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-common/4.1.137.Final/netty-common-4.1.137.Final.jar",
+      "signature_sha256": "da52e3414bdc84f8da636bdb033c93b951ef24cddd24f1b9670c94f16e584c9c",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021459,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-common:4.1.137.Final",
+      "artifact": "netty-common-4.1.137.Final.pom",
+      "sha256": "143b18644fb2e533b661f97113d58e1810dc5aff8549f867f85643f267e964cc",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-common/4.1.137.Final/netty-common-4.1.137.Final.pom",
+      "signature_sha256": "6102633da06807cdb001b3620ebbbd46f0fa22d80713ce869559470a50c78d9d",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021459,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-handler:4.1.137.Final",
+      "artifact": "netty-handler-4.1.137.Final.jar",
+      "sha256": "d0e4c6ee4779f59f6ab2fb5d388e4f57147c82270164b37945764bb9bda96a44",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-handler/4.1.137.Final/netty-handler-4.1.137.Final.jar",
+      "signature_sha256": "c8af851a625dcc7e5aad70298206de9a5d61169e35a6e2ede6e85440d319f4c9",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021515,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-handler:4.1.137.Final",
+      "artifact": "netty-handler-4.1.137.Final.pom",
+      "sha256": "4af68c10b23bdc576ec83615b3004a5433c3dfffece5891886e06bdc84bcae48",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-handler/4.1.137.Final/netty-handler-4.1.137.Final.pom",
+      "signature_sha256": "02b182de4bc46bd2862ae7fe5804ca0382faa7d31e2dcac9d3f19f560820f60a",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021515,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-handler-proxy:4.1.137.Final",
+      "artifact": "netty-handler-proxy-4.1.137.Final.jar",
+      "sha256": "843de10c4cef34cbc1a5344090f1b57db532fbebf141559862da675f6b656df4",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-handler-proxy/4.1.137.Final/netty-handler-proxy-4.1.137.Final.jar",
+      "signature_sha256": "48cf441ca3f9271e4b63e79ce563e19e82c46c2d03b8fb7e0518a497ba85bdde",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021570,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-handler-proxy:4.1.137.Final",
+      "artifact": "netty-handler-proxy-4.1.137.Final.pom",
+      "sha256": "09c22131eae983bff6f67f2b926ae326faa330d1b29049dc792ce4ded49255aa",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-handler-proxy/4.1.137.Final/netty-handler-proxy-4.1.137.Final.pom",
+      "signature_sha256": "ad1a29864ca6072607651670004f10be0f1a77c435542885925654b9e3f6ddab",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021570,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-parent:4.1.137.Final",
+      "artifact": "netty-parent-4.1.137.Final.pom",
+      "sha256": "27e3f74480fdc4bff6469ab9e9983f4a1e42fa1589a37e13b5ec290e2a913e6b",
+      "archive": "metadata-keys-original.zip",
+      "member": "maven/io/netty/netty-parent/4.1.137.Final/netty-parent-4.1.137.Final.pom",
+      "signature_sha256": "51602c588a685db2274b0a829f7e05837b3e116cf9b3e6cbc1e55993336d4bb9",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021443,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-resolver:4.1.137.Final",
+      "artifact": "netty-resolver-4.1.137.Final.jar",
+      "sha256": "b4cf2aeedd9fc7c8c439bbfe574f63cfe5b83392e88bbc07ca0e8424b7cff955",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-resolver/4.1.137.Final/netty-resolver-4.1.137.Final.jar",
+      "signature_sha256": "06cd0f8931ed1ef1f393bce4be898f4145709233d4120962accd84309c47b9de",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021472,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-resolver:4.1.137.Final",
+      "artifact": "netty-resolver-4.1.137.Final.pom",
+      "sha256": "c53455466bbfcae8b8694020adffe9bcf3c80522c488a35a518e0a8971c1f2aa",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-resolver/4.1.137.Final/netty-resolver-4.1.137.Final.pom",
+      "signature_sha256": "9dfbbec8e69daa1abf794891bd65f9e5f824d25451d7d8700d991d8926788cf7",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021473,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-transport:4.1.137.Final",
+      "artifact": "netty-transport-4.1.137.Final.jar",
+      "sha256": "6251adc2a2921572382732a2db188d4f4f2251fd6ebb49c5d44bbf33d6bfb1a7",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-transport/4.1.137.Final/netty-transport-4.1.137.Final.jar",
+      "signature_sha256": "8464756da8b98adf48ecb1f7edc064949fc95c5ac7f743fd43d57f7fc26735af",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021482,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-transport:4.1.137.Final",
+      "artifact": "netty-transport-4.1.137.Final.pom",
+      "sha256": "d78debcdc4e5de346f8ea6ccae493c6fc0a95608b902b0a20d0f5860d864cc1c",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-transport/4.1.137.Final/netty-transport-4.1.137.Final.pom",
+      "signature_sha256": "39df10e0eaee3bf87c6bb5e0c821e3c3ebddc574180711a86aece4ec42e8d3fa",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021482,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-transport-native-unix-common:4.1.137.Final",
+      "artifact": "netty-transport-native-unix-common-4.1.137.Final.jar",
+      "sha256": "8056e7637f9948f953314894cf995ab664711b66c73c4cd5b593ae84f0b1048c",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-transport-native-unix-common/4.1.137.Final/netty-transport-native-unix-common-4.1.137.Final.jar",
+      "signature_sha256": "918b3077b644887664358f90e83c838ccd4ecb15821e1fd9110386c91f2b5f93",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021505,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    },
+    {
+      "coordinate": "io.netty:netty-transport-native-unix-common:4.1.137.Final",
+      "artifact": "netty-transport-native-unix-common-4.1.137.Final.pom",
+      "sha256": "7c0b866bf08c1a00c7b9dba7810344f8aaa24e548af34f2292681e0a4cbcabf9",
+      "archive": "RD-SCA-04-MAVEN-DELTA-QUARANTINE.zip",
+      "member": "io/netty/netty-transport-native-unix-common/4.1.137.Final/netty-transport-native-unix-common-4.1.137.Final.pom",
+      "signature_sha256": "0999e6d5552f314c1187ac318092b124791dda79b5149010cff353a7d2b6a9da",
+      "signer_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "primary_fingerprint": "0D35D3F60078655126908E8AF3D1600878E85A3D",
+      "declared_signature_time": 1786021505,
+      "openpgp_hash_algorithm": 2,
+      "weak_hash_algorithm": true,
+      "key_state": {
+        "state": "-",
+        "created": 1612790545,
+        "expires": 0
+      },
+      "warnings": [],
+      "scope_match": true,
+      "mathematical_signature_valid": true,
+      "admitted": false
+    }
+  ],
+  "summary": {
+    "google_receipts": 78,
+    "google_raw_bytes_rechecked": 0,
+    "maven_original_hash_and_signature": 54,
+    "maven_expired_warnings": 4,
+    "maven_weak_hash_algorithm": 23,
+    "maven_strong_without_expiry_warning": 27,
+    "admitted": 0,
+    "status": "HOLD",
+    "limits": [
+      "No independent trusted timestamp or global non-revocation assertion",
+      "AndroidX scope is third-party reference, not administrative trust",
+      "Google raw evidence requires original cache or a separately acquired directory",
+      "Not a Gradle or Android qualification"
+    ]
+  }
+}
